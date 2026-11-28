@@ -13,7 +13,11 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PrescriptionController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Store\AccountController;
+use App\Http\Controllers\Store\AuthController as StoreAuthController;
 use App\Http\Controllers\Store\CartController;
+use App\Http\Controllers\Store\CheckoutController;
+use App\Http\Controllers\Store\PrescriptionController as StorePrescriptionController;
 use App\Http\Controllers\Store\HomeController;
 use App\Http\Controllers\Store\ProductController as StoreProductController;
 use App\Http\Controllers\Store\ShopController;
@@ -33,6 +37,39 @@ Route::name('store.')->group(function () {
     Route::post('cart', [CartController::class, 'add'])->name('cart.add');
     Route::patch('cart/{product}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('cart/{productId}', [CartController::class, 'remove'])->name('cart.remove')->whereNumber('productId');
+
+    // تسجيل ودخول العملاء
+    Route::middleware('guest')->group(function () {
+        Route::get('login', [StoreAuthController::class, 'showLogin'])->name('login');
+        Route::post('login', [StoreAuthController::class, 'login'])->name('login.store')->middleware('throttle:20,1');
+        Route::get('register', [StoreAuthController::class, 'showRegister'])->name('register');
+        Route::post('register', [StoreAuthController::class, 'register'])->name('register.store')->middleware('throttle:10,1');
+    });
+    Route::post('logout', [StoreAuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+    // للعميل المسجّل بس
+    Route::middleware('customer')->group(function () {
+        Route::get('checkout', [CheckoutController::class, 'show'])->name('checkout');
+        Route::post('checkout/quote', [CheckoutController::class, 'quote'])->name('checkout.quote');
+        Route::post('checkout', [CheckoutController::class, 'place'])->name('checkout.place')->middleware('throttle:10,1');
+
+        Route::get('prescriptions/upload', [StorePrescriptionController::class, 'create'])->name('prescriptions.upload');
+        Route::post('prescriptions', [StorePrescriptionController::class, 'store'])->name('prescriptions.store')->middleware('throttle:10,1');
+
+        Route::prefix('account')->name('account')->group(function () {
+            Route::get('/', [AccountController::class, 'orders']);
+            Route::get('orders/{order:number}', [AccountController::class, 'order'])->name('.order');
+            Route::post('orders/{order:number}/cancel', [AccountController::class, 'cancel'])->name('.order.cancel');
+            Route::get('prescriptions', [StorePrescriptionController::class, 'index'])->name('.prescriptions');
+            Route::get('prescriptions/{prescription}/image', [StorePrescriptionController::class, 'image'])->name('.prescriptions.image');
+            Route::get('profile', [AccountController::class, 'profile'])->name('.profile');
+            Route::put('profile', [AccountController::class, 'updateProfile'])->name('.profile.update');
+            Route::put('password', [AccountController::class, 'updatePassword'])->name('.password.update');
+            Route::post('addresses', [AccountController::class, 'storeAddress'])->name('.addresses.store');
+            Route::patch('addresses/{address}/default', [AccountController::class, 'defaultAddress'])->name('.addresses.default');
+            Route::delete('addresses/{address}', [AccountController::class, 'destroyAddress'])->name('.addresses.destroy');
+        });
+    });
 });
 
 // تبديل اللغة (عربي / إنجليزي)

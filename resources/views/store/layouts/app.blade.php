@@ -69,6 +69,36 @@
         </form>
 
         <div class="d-flex align-items-center gap-1 ms-auto">
+            <a href="{{ route('store.prescriptions.upload') }}" class="header-icon d-none d-xl-inline-flex" title="{{ __('account.upload_rx') }}">
+                <i class="bi bi-file-earmark-medical"></i><span class="ms-1 small fw-semibold">{{ __('account.upload_rx') }}</span>
+            </a>
+            @auth
+                @if (auth()->user()->isStaff())
+                    <a href="{{ route('admin.dashboard') }}" class="header-icon" title="{{ __('admin.dashboard') }}"><i class="bi bi-speedometer2"></i></a>
+                @else
+                    <div class="dropdown">
+                        <a href="#" class="header-icon" data-bs-toggle="dropdown" aria-label="{{ __('account.my_account') }}">
+                            <i class="bi bi-person-circle"></i>
+                            <span class="d-none d-lg-inline ms-1 small fw-semibold">{{ \Illuminate\Support\Str::words(auth()->user()->name, 1, '') }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><a class="dropdown-item" href="{{ route('store.account') }}"><i class="bi bi-bag-check me-2"></i>{{ __('account.my_orders') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('store.account.prescriptions') }}"><i class="bi bi-file-earmark-medical me-2"></i>{{ __('account.my_prescriptions') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('store.account.profile') }}"><i class="bi bi-person me-2"></i>{{ __('account.profile') }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="POST" action="{{ route('store.logout') }}">@csrf
+                                    <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>{{ __('admin.logout') }}</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                @endif
+            @else
+                <a href="{{ route('store.login') }}" class="header-icon" aria-label="{{ __('account.login_btn') }}">
+                    <i class="bi bi-person"></i><span class="d-none d-lg-inline ms-1 small fw-semibold">{{ __('account.login_btn') }}</span>
+                </a>
+            @endauth
             <a href="{{ route('store.cart') }}" class="header-icon position-relative" aria-label="{{ __('store.cart') }}">
                 <i class="bi bi-bag"></i>
                 <span class="cart-badge {{ $cartCount ? '' : 'd-none' }}" data-cart-count>{{ $cartCount }}</span>

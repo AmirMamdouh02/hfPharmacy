@@ -94,10 +94,14 @@
                         <div class="alert alert-warning small mt-3 mb-0">{{ __('store.min_order', ['amount' => $money($minOrder)]) }}</div>
                     @endif
 
-                    <button class="btn btn-primary btn-lg w-100 mt-3" disabled title="{{ __('store.checkout_soon') }}">
-                        <i class="bi bi-lock"></i> {{ __('store.checkout') }}
-                    </button>
-                    <div class="small text-muted text-center mt-2">{{ __('store.checkout_soon') }}</div>
+                    @if ($minOrder > 0 && $subtotal < $minOrder)
+                        <button class="btn btn-primary btn-lg w-100 mt-3" disabled><i class="bi bi-lock"></i> {{ __('store.checkout') }}</button>
+                    @else
+                        <a href="{{ route('store.checkout') }}" class="btn btn-primary btn-lg w-100 mt-3"><i class="bi bi-lock"></i> {{ __('store.checkout') }}</a>
+                        @guest
+                            <div class="small text-muted text-center mt-2">{{ __('checkout.login_hint') }}</div>
+                        @endguest
+                    @endif
                 </div>
             </div>
         </div>

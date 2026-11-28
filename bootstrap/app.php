@@ -18,12 +18,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'staff' => \App\Http\Middleware\EnsureUserIsStaff::class,
+            'customer' => \App\Http\Middleware\EnsureActiveCustomer::class,
         ]);
 
-        // الزائر اللي مش مسجّل دخول يروح لصفحة دخول الأدمن
-        // (لما نعمل تسجيل دخول العملاء هنضيف شرط للمتجر)
-        $middleware->redirectGuestsTo(fn () => route('admin.login'));
-        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        // الزائر اللي مش مسجّل دخول: لوحة التحكم -> دخول الأدمن، المتجر -> دخول العملاء
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*')
+            ? route('admin.login')
+            : route('store.login'));
+
+        // المسجّل دخول لو فتح صفحة الدخول تاني
+        $middleware->redirectUsersTo(fn (Request $request) => $request->is('admin', 'admin/*')
+            ? ($request->user()?->isStaff() ? route('admin.dashboard') : route('store.home'))
+            : route('store.account'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

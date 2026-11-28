@@ -25,11 +25,12 @@
                     <div class="hero-card-icon"><i class="bi bi-file-earmark-medical"></i></div>
                     <h5 class="fw-bold mb-2">{{ __('store.rx_card_title') }}</h5>
                     <p class="small mb-3 opacity-75">{{ __('store.rx_card_text') }}</p>
-                    <ol class="small mb-0 ps-3">
+                    <ol class="small mb-3 ps-3">
                         <li>{{ __('store.rx_step_1') }}</li>
                         <li>{{ __('store.rx_step_2') }}</li>
                         <li>{{ __('store.rx_step_3') }}</li>
                     </ol>
+                    <a href="{{ route('store.prescriptions.upload') }}" class="btn btn-light fw-bold w-100"><i class="bi bi-cloud-arrow-up"></i> {{ __('account.upload_rx') }}</a>
                 </div>
             </div>
         </div>
