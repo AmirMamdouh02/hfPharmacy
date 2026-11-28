@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PrescriptionController;
@@ -61,6 +62,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::patch('categories/{category}/toggle', [CategoryController::class, 'toggle'])->name('categories.toggle');
             Route::resource('brands', BrandController::class)->except(['create', 'show']);
             Route::patch('brands/{brand}/toggle', [BrandController::class, 'toggle'])->name('brands.toggle');
+
+            // الكوبونات (أدمن بس)
+            Route::resource('coupons', CouponController::class)->except(['show']);
+            Route::patch('coupons/{coupon}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
         });
     });
 });

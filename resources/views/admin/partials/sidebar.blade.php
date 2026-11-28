@@ -13,7 +13,7 @@
         ]],
         ['route' => 'admin.orders.index', 'active' => 'admin.orders.*', 'icon' => 'bi-cart3', 'label' => 'orders'],
         ['route' => 'admin.prescriptions.index', 'active' => 'admin.prescriptions.*', 'icon' => 'bi-file-earmark-medical', 'label' => 'prescriptions'],
-        ['icon' => 'bi-ticket-perforated', 'label' => 'coupons'],
+        ['route' => 'admin.coupons.index', 'active' => 'admin.coupons.*', 'icon' => 'bi-ticket-perforated', 'label' => 'coupons', 'admin' => true],
 
         ['heading' => 'management'],
         ['icon' => 'bi-people', 'label' => 'customers'],
