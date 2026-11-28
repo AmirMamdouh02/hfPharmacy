@@ -71,6 +71,18 @@ class User extends Authenticatable
         return $this->hasMany(CartItem::class);
     }
 
+    /** الروشتات اللي الموظف راجعها */
+    public function reviewedPrescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class, 'reviewed_by');
+    }
+
+    /** تغييرات حالات الطلبات اللي الموظف عملها */
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class, 'changed_by');
+    }
+
     public function wishlist(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'wishlists')->withTimestamps();

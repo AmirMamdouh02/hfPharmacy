@@ -47,6 +47,7 @@ return [
     'coupons' => 'Coupons',
     'customers' => 'Customers',
     'branches' => 'Branches',
+    'staff' => 'Staff',
     'reports' => 'Reports',
     'settings' => 'Settings',
 

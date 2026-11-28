@@ -47,6 +47,7 @@ return [
     'coupons' => 'الكوبونات',
     'customers' => 'العملاء',
     'branches' => 'الفروع',
+    'staff' => 'الموظفين',
     'reports' => 'التقارير',
     'settings' => 'الإعدادات',
 

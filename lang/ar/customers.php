@@ -1,0 +1,42 @@
+<?php
+
+return [
+    'title' => 'العملاء',
+    'empty' => 'لا يوجد عملاء.',
+    'showing' => 'عرض :from إلى :to من :total عميل',
+    'search_placeholder' => 'الاسم، الإيميل، أو الموبايل',
+    'contact' => 'التواصل',
+    'spent' => 'إجمالي المشتريات',
+    'last_order' => 'آخر طلب',
+    'joined' => 'انضم',
+    'active' => 'نشط',
+    'blocked_label' => 'محظور',
+    'sort' => 'الترتيب',
+    'sort_newest' => 'الأحدث تسجيلاً',
+    'sort_orders' => 'الأكثر طلبات',
+    'sort_spent' => 'الأعلى مشتريات',
+    'sort_last_order' => 'آخر طلب',
+
+    'count_total' => 'إجمالي العملاء',
+    'count_new_month' => 'جديد هذا الشهر',
+    'count_with_orders' => 'عملوا طلبات',
+    'count_blocked' => 'محظور',
+
+    'avg_order' => 'متوسط الطلب',
+    'cancelled_orders' => 'طلبات ملغية',
+    'coupon_orders' => 'طلبات بكوبون',
+    'addresses' => 'العناوين',
+    'default' => 'الافتراضي',
+    'no_addresses' => 'مفيش عناوين محفوظة.',
+    'latest' => 'آخر :count',
+    'no_orders' => 'العميل ده لسه ما عملش طلبات.',
+    'frequent_products' => 'بيشتري دايمًا',
+    'bought_times' => ':times مرة (:qty قطعة)',
+
+    'block' => 'حظر العميل',
+    'unblock' => 'فك الحظر',
+    'confirm_block' => 'حظر ":name"؟ مش هيقدر يدخل أو يعمل طلبات.',
+    'confirm_unblock' => 'فك الحظر عن ":name"؟',
+    'blocked' => 'تم حظر ":name".',
+    'unblocked' => 'تم فك الحظر عن ":name".',
+];

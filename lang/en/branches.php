@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'title' => 'Branches',
+    'add' => 'Add Branch',
+    'edit' => 'Edit Branch',
+    'save' => 'Save Branch',
+    'empty' => 'No branches.',
+    'map' => 'On map',
+    'orders_month' => 'Orders this month',
+    'revenue_month' => 'Revenue this month',
+    'pharmacists' => 'Pharmacists',
+    'no_pharmacists' => 'No pharmacists in this branch.',
+    'section_info' => 'Branch details',
+    'section_contact' => 'Contact & delivery',
+    'coords_hint' => 'Coordinates from Google Maps: right-click the branch location and copy both numbers.',
+    'active_hint' => 'Inactive branches are hidden from customers and take no new orders.',
+
+    'created' => ':name was added.',
+    'updated' => ':name was saved.',
+    'deleted' => ':name was deleted.',
+    'err_delete_orders' => 'Cannot delete :name because it has orders. Deactivate it instead.',
+    'err_delete_staff' => 'Cannot delete :name because it has pharmacists. Move them to another branch first.',
+
+    'fields' => [
+        'name_ar' => 'Arabic name',
+        'name_en' => 'English name',
+        'city_ar' => 'City (Arabic)',
+        'city_en' => 'City (English)',
+        'address_ar' => 'Address (Arabic)',
+        'address_en' => 'Address (English)',
+        'phone' => 'Phone',
+        'whatsapp' => 'WhatsApp',
+        'working_hours' => 'Working hours',
+        'delivery_fee' => 'Delivery fee',
+        'latitude' => 'Latitude',
+        'longitude' => 'Longitude',
+        'is_active' => 'Branch is open',
+    ],
+];

@@ -1,0 +1,42 @@
+<?php
+
+return [
+    'title' => 'Customers',
+    'empty' => 'No customers.',
+    'showing' => 'Showing :from to :to of :total customers',
+    'search_placeholder' => 'Name, email or phone',
+    'contact' => 'Contact',
+    'spent' => 'Total spent',
+    'last_order' => 'Last order',
+    'joined' => 'Joined',
+    'active' => 'Active',
+    'blocked_label' => 'Blocked',
+    'sort' => 'Sort by',
+    'sort_newest' => 'Newest',
+    'sort_orders' => 'Most orders',
+    'sort_spent' => 'Top spenders',
+    'sort_last_order' => 'Last order',
+
+    'count_total' => 'Total customers',
+    'count_new_month' => 'New this month',
+    'count_with_orders' => 'Have ordered',
+    'count_blocked' => 'Blocked',
+
+    'avg_order' => 'Average order',
+    'cancelled_orders' => 'Cancelled orders',
+    'coupon_orders' => 'Orders with coupon',
+    'addresses' => 'Addresses',
+    'default' => 'Default',
+    'no_addresses' => 'No saved addresses.',
+    'latest' => 'Latest :count',
+    'no_orders' => 'This customer has no orders yet.',
+    'frequent_products' => 'Buys regularly',
+    'bought_times' => ':times times (:qty pcs)',
+
+    'block' => 'Block customer',
+    'unblock' => 'Unblock',
+    'confirm_block' => 'Block ":name"? They will not be able to sign in or order.',
+    'confirm_unblock' => 'Unblock ":name"?',
+    'blocked' => '":name" was blocked.',
+    'unblocked' => '":name" was unblocked.',
+];

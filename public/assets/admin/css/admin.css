@@ -505,3 +505,17 @@ html[dir="rtl"] .tree-arrow { transform: scaleX(-1); }
 .coupon-stats > div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f2f8; }
 .coupon-stats > div:last-child { border-bottom: 0; }
 .coupon-stats span { color: var(--hf-muted); }
+
+/* ---------- Customers / branches / staff ---------- */
+.avatar-circle { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; background: #e8ebfd; color: var(--hf-primary); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.avatar-circle.avatar-lg { width: 72px; height: 72px; font-size: 28px; display: flex; }
+.avatar-circle.avatar-admin { background: var(--hf-primary); color: #fff; }
+.address-item { padding: 8px 0; border-bottom: 1px solid #f0f2f8; }
+.address-item:last-child { border-bottom: 0; }
+.branch-card.inactive { opacity: .6; }
+.branch-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--hf-muted); }
+.branch-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.branch-stats > * { background: var(--hf-bg); border-radius: 8px; padding: 8px; text-align: center; color: inherit; }
+.branch-stats > a:hover { background: #e8ebfd; }
+.branch-stats strong { display: block; font-size: 16px; color: var(--hf-navy); }
+.branch-stats span { font-size: 11px; color: var(--hf-muted); }

@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -66,6 +69,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             // الكوبونات (أدمن بس)
             Route::resource('coupons', CouponController::class)->except(['show']);
             Route::patch('coupons/{coupon}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
+
+            // العملاء والفروع والموظفين (أدمن بس)
+            Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+            Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+            Route::patch('customers/{customer}/toggle', [CustomerController::class, 'toggle'])->name('customers.toggle');
+
+            Route::resource('branches', BranchController::class)->except(['show']);
+            Route::patch('branches/{branch}/toggle', [BranchController::class, 'toggle'])->name('branches.toggle');
+
+            Route::resource('staff', StaffController::class)->except(['show', 'destroy']);
+            Route::patch('staff/{staff}/toggle', [StaffController::class, 'toggle'])->name('staff.toggle');
         });
     });
 });

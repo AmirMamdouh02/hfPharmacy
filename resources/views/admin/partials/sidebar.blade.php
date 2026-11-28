@@ -16,8 +16,9 @@
         ['route' => 'admin.coupons.index', 'active' => 'admin.coupons.*', 'icon' => 'bi-ticket-perforated', 'label' => 'coupons', 'admin' => true],
 
         ['heading' => 'management'],
-        ['icon' => 'bi-people', 'label' => 'customers'],
-        ['icon' => 'bi-shop', 'label' => 'branches'],
+        ['route' => 'admin.customers.index', 'active' => 'admin.customers.*', 'icon' => 'bi-people', 'label' => 'customers', 'admin' => true],
+        ['route' => 'admin.branches.index', 'active' => 'admin.branches.*', 'icon' => 'bi-shop', 'label' => 'branches', 'admin' => true],
+        ['route' => 'admin.staff.index', 'active' => 'admin.staff.*', 'icon' => 'bi-person-badge', 'label' => 'staff', 'admin' => true],
         ['icon' => 'bi-bar-chart-line', 'label' => 'reports'],
         ['icon' => 'bi-gear', 'label' => 'settings'],
     ];
