@@ -486,3 +486,9 @@ html[dir="rtl"] .tree-arrow { transform: scaleX(-1); }
 .order-timeline li:last-child { padding-bottom: 0; }
 .order-timeline .t-dot { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; border: 3px solid #fff; }
 .order-timeline .t-note { background: var(--hf-bg); border-radius: 6px; padding: 6px 10px; }
+
+/* ---------- Prescriptions ---------- */
+.rx-viewer { background: #f1f3f9; border-radius: 10px; min-height: 420px; max-height: 75vh; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.rx-viewer img { max-width: 100%; transition: transform .2s; transform-origin: center; box-shadow: 0 4px 20px rgba(1,41,112,.15); background: #fff; }
+.search-results { position: absolute; z-index: 20; inset-inline: 0; top: 100%; max-height: 320px; overflow-y: auto; box-shadow: 0 8px 30px rgba(1,41,112,.15); }
+.search-results .list-group-item { text-align: start; }

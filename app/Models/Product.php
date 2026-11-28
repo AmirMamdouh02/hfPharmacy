@@ -46,6 +46,21 @@ class Product extends Model
         return $this->image ? Storage::disk('public')->url($this->image) : null;
     }
 
+    /** شكل المنتج في أداة اختيار المنتجات (بحث الروشتات/الطلبات) — محتاج stock محمّل لفرع واحد */
+    public function toPickerArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'sku' => $this->sku,
+            'strength' => $this->strength,
+            'ingredient' => $this->active_ingredient,
+            'price' => (float) $this->final_price,
+            'rx' => $this->requires_prescription,
+            'stock' => (int) ($this->relationLoaded('stock') ? ($this->stock->first()->quantity ?? 0) : 0),
+        ];
+    }
+
     public function isOnSale(): bool
     {
         return $this->sale_price !== null && (float) $this->sale_price < (float) $this->price;

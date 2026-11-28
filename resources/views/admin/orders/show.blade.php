@@ -248,7 +248,11 @@
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title"><i class="bi bi-file-earmark-medical me-1 text-primary"></i> {{ __('admin.prescriptions') }}</h5>
-                        <div class="small">RX-{{ $order->prescription->id }} · {{ __('orders.rx_status_'.$order->prescription->status) }}</div>
+                        <div class="small">
+                            <a href="{{ route('admin.prescriptions.show', $order->prescription) }}" class="fw-bold"><bdi>{{ $order->prescription->code }}</bdi></a>
+                            · {{ __('prescriptions.status_'.$order->prescription->status) }}
+                            <a href="{{ route('admin.prescriptions.image', $order->prescription) }}" target="_blank" class="ms-1" title="{{ __('prescriptions.open_full') }}"><i class="bi bi-image"></i></a>
+                        </div>
                     </div>
                 </div>
             @endif

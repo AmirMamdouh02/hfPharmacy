@@ -64,6 +64,36 @@ class ProductController extends Controller
         ]);
     }
 
+    /**
+     * بحث سريع (JSON) لاختيار المنتجات في الروشتات والطلبات.
+     * بيرجّع المخزون المتاح في الفرع المطلوب.
+     */
+    public function search(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $term = trim((string) $request->input('q'));
+        $branchId = (int) $request->input('branch_id');
+
+        if (mb_strlen($term) < 2) {
+            return response()->json([]);
+        }
+
+        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
+
+        $products = Product::active()
+            ->where(fn (Builder $w) => $w
+                ->where('name_ar', 'like', $like)
+                ->orWhere('name_en', 'like', $like)
+                ->orWhere('sku', 'like', $like)
+                ->orWhere('barcode', 'like', $like)
+                ->orWhere('active_ingredient', 'like', $like))
+            ->with(['stock' => fn ($q) => $q->where('branch_id', $branchId)])
+            ->orderBy('name_en')
+            ->limit(15)
+            ->get();
+
+        return response()->json($products->map->toPickerArray());
+    }
+
     public function create(): View
     {
         return view('admin.products.create', $this->formData(new Product([
