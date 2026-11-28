@@ -13,11 +13,26 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PrescriptionController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Store\CartController;
+use App\Http\Controllers\Store\HomeController;
+use App\Http\Controllers\Store\ProductController as StoreProductController;
+use App\Http\Controllers\Store\ShopController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// ===== المتجر =====
+Route::name('store.')->group(function () {
+    Route::get('/', HomeController::class)->name('home');
+    Route::get('shop', [ShopController::class, 'index'])->name('shop');
+    Route::get('category/{category:slug}', [ShopController::class, 'category'])->name('category');
+    Route::get('brand/{brand:slug}', [ShopController::class, 'brand'])->name('brand');
+    Route::get('search/suggest', [ShopController::class, 'suggest'])->name('search.suggest')->middleware('throttle:60,1');
+    Route::get('product/{slug}', [StoreProductController::class, 'show'])->name('product');
+
+    Route::get('cart', [CartController::class, 'index'])->name('cart');
+    Route::post('cart', [CartController::class, 'add'])->name('cart.add');
+    Route::patch('cart/{product}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('cart/{productId}', [CartController::class, 'remove'])->name('cart.remove')->whereNumber('productId');
 });
 
 // تبديل اللغة (عربي / إنجليزي)

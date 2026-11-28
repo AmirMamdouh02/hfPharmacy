@@ -64,7 +64,8 @@
     const refresh = async () => {
       if (document.hidden) return;
       try {
-        const res = await fetch(alertsEl.dataset.url, { headers: { Accept: "application/json" }, credentials: "same-origin" });
+        // X-Requested-With: علشان Laravel ما يعتبرش الطلب ده "آخر صفحة" (back() بيرجعلها)
+        const res = await fetch(alertsEl.dataset.url, { headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" }, credentials: "same-origin" });
         if (res.ok) render(await res.json());
       } catch (e) { /* offline: keep the last state */ }
     };

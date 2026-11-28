@@ -103,4 +103,47 @@ class Product extends Model
     {
         return $query->where('is_active', true);
     }
+
+    /** المنتجات اللي تظهر في المتجر: مفعّلة + قسمها مفعّل (+ الأب) + الماركة مفعّلة أو مفيش */
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('products.is_active', true)
+            ->whereHas('category', fn ($c) => $c->where('is_active', true)
+                ->where(fn ($p) => $p->whereNull('parent_id')->orWhereHas('parent', fn ($pp) => $pp->where('is_active', true))))
+            ->where(fn ($b) => $b->whereNull('brand_id')->orWhereHas('brand', fn ($bb) => $bb->where('is_active', true)));
+    }
+
+    /**
+     * أقصى كمية متاحة للطلب = أكبر مخزون في فرع واحد شغال
+     * (الطلب بيتجهز من فرع واحد). بيتحسب كـ عمود available_qty.
+     */
+    public function scopeWithAvailability(Builder $query): Builder
+    {
+        return $query->withMax(['stock as available_qty' => fn ($s) => $s
+            ->whereHas('branch', fn ($b) => $b->where('is_active', true))
+            ->where(fn ($e) => $e->whereNull('expiry_date')->orWhereDate('expiry_date', '>=', today())),
+        ], 'quantity');
+    }
+
+    public function availableQty(): int
+    {
+        if (! array_key_exists('available_qty', $this->attributes)) {
+            $this->attributes['available_qty'] = $this->stock()
+                ->whereHas('branch', fn ($b) => $b->where('is_active', true))
+                ->where(fn ($e) => $e->whereNull('expiry_date')->orWhereDate('expiry_date', '>=', today()))
+                ->max('quantity');
+        }
+
+        return (int) ($this->attributes['available_qty'] ?? 0);
+    }
+
+    public function inStock(): bool
+    {
+        return $this->availableQty() > 0;
+    }
+
+    public function discountPercent(): ?int
+    {
+        return $this->isOnSale() ? (int) round((1 - (float) $this->sale_price / (float) $this->price) * 100) : null;
+    }
 }

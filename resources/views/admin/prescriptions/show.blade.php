@@ -360,7 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // تغيير الفرع بيغيّر المخزون المعروض: نعيد تحميل بيانات المنتجات المختارة
     branch.addEventListener('change', async () => {
         for (const [id, it] of items) {
-            const res = await fetch(`${searchUrl}?q=${encodeURIComponent(it.data.sku)}&branch_id=${branch.value}`, {headers: {'Accept': 'application/json'}});
+            const res = await fetch(`${searchUrl}?q=${encodeURIComponent(it.data.sku)}&branch_id=${branch.value}`, {headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}});
             const fresh = (await res.json()).find(p => p.id === id);
             if (fresh) it.data = fresh;
         }
