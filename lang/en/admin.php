@@ -26,6 +26,8 @@ return [
     'auth_not_allowed' => 'This account is not allowed to access the dashboard.',
     'my_profile' => 'My Profile',
     'logout' => 'Sign Out',
+    'soon' => 'Soon',
+    'form_errors' => 'Please fix the following errors:',
     'notifications_count' => 'You have :count new notifications',
     'notif_low_stock' => '18 products are running low',
     'notif_prescription' => 'A new prescription is awaiting review',

@@ -1,0 +1,222 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ProductRequest;
+use App\Models\Branch;
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class ProductController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $filters = $request->only(['q', 'category_id', 'brand_id', 'status', 'rx', 'stock']);
+
+        $products = Product::query()
+            ->with(['category.parent', 'brand'])
+            ->withSum('stock as total_stock', 'quantity')
+            ->withCount(['stock as low_branches' => fn (Builder $q) => $q->whereColumn('quantity', '<=', 'low_stock_threshold')])
+            ->when($filters['q'] ?? null, function (Builder $q, string $term) {
+                $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
+                $q->where(fn (Builder $w) => $w
+                    ->where('name_ar', 'like', $like)
+                    ->orWhere('name_en', 'like', $like)
+                    ->orWhere('sku', 'like', $like)
+                    ->orWhere('barcode', 'like', $like)
+                    ->orWhere('active_ingredient', 'like', $like));
+            })
+            ->when($filters['category_id'] ?? null, function (Builder $q, $id) {
+                // القسم + أقسامه الفرعية
+                $ids = Category::where('id', $id)->orWhere('parent_id', $id)->pluck('id');
+                $q->whereIn('category_id', $ids);
+            })
+            ->when($filters['brand_id'] ?? null, fn (Builder $q, $id) => $q->where('brand_id', $id))
+            ->when(($filters['status'] ?? '') !== '', fn (Builder $q) => $q->where('is_active', $filters['status'] === 'active'))
+            ->when(($filters['rx'] ?? '') !== '', fn (Builder $q) => $q->where('requires_prescription', $filters['rx'] === '1'))
+            ->when(($filters['stock'] ?? '') === 'low', fn (Builder $q) => $q->whereHas('stock', fn (Builder $s) => $s->whereColumn('quantity', '<=', 'low_stock_threshold')))
+            ->when(($filters['stock'] ?? '') === 'out', fn (Builder $q) => $q->whereDoesntHave('stock', fn (Builder $s) => $s->where('quantity', '>', 0)))
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.products.index', [
+            'products' => $products,
+            'filters' => $filters,
+            'categories' => $this->categoryOptions(),
+            'brands' => Brand::orderBy('name_en')->get(),
+            'counts' => [
+                'all' => Product::count(),
+                'active' => Product::where('is_active', true)->count(),
+                'rx' => Product::where('requires_prescription', true)->count(),
+                'low' => Product::whereHas('stock', fn (Builder $s) => $s->whereColumn('quantity', '<=', 'low_stock_threshold'))->count(),
+            ],
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.products.create', $this->formData(new Product([
+            'is_active' => true,
+            'sku' => $this->nextSku(),
+        ])));
+    }
+
+    public function store(ProductRequest $request): RedirectResponse
+    {
+        $product = DB::transaction(function () use ($request) {
+            $data = $this->productData($request);
+            $data['sku'] ??= $this->nextSku();
+            $data['slug'] = $this->uniqueSlug($data['name_en']);
+
+            $product = Product::create($data);
+            $this->saveImages($request, $product);
+            $this->saveStock($request, $product);
+
+            return $product;
+        });
+
+        return redirect()->route('admin.products.edit', $product)
+            ->with('success', __('products.created', ['name' => $product->name]));
+    }
+
+    public function edit(Product $product): View
+    {
+        return view('admin.products.edit', $this->formData($product->load(['images', 'branches'])));
+    }
+
+    public function update(ProductRequest $request, Product $product): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $product) {
+            $data = $this->productData($request);
+            $data['sku'] ??= $product->sku;
+            if ($product->name_en !== $data['name_en']) {
+                $data['slug'] = $this->uniqueSlug($data['name_en'], $product->id);
+            }
+
+            $product->update($data);
+            $this->saveImages($request, $product);
+            $this->saveStock($request, $product);
+        });
+
+        return redirect()->route('admin.products.edit', $product)
+            ->with('success', __('products.updated'));
+    }
+
+    public function destroy(Product $product): RedirectResponse
+    {
+        // حذف ناعم: المنتج بيختفي من المتجر بس بيفضل في الطلبات القديمة
+        $product->delete();
+
+        return redirect()->route('admin.products.index')
+            ->with('success', __('products.deleted', ['name' => $product->name]));
+    }
+
+    public function toggle(Product $product): RedirectResponse
+    {
+        $product->update(['is_active' => ! $product->is_active]);
+
+        return back()->with('success', __($product->is_active ? 'products.activated' : 'products.deactivated', ['name' => $product->name]));
+    }
+
+    // ===================== Helpers =====================
+
+    private function formData(Product $product): array
+    {
+        return [
+            'product' => $product,
+            'categories' => $this->categoryOptions(),
+            'brands' => Brand::where('is_active', true)->orderBy('name_en')->get(),
+            'branches' => Branch::orderBy('id')->get(),
+            'dosageForms' => ['Tablets', 'Capsules', 'Syrup', 'Suspension', 'Injection', 'Cream', 'Gel', 'Ointment', 'Drops', 'Spray', 'Powder', 'Device'],
+        ];
+    }
+
+    /** الأقسام مترتبة: الرئيسي وتحته الفرعي */
+    private function categoryOptions()
+    {
+        return Category::whereNull('parent_id')->with('children')->orderBy('sort_order')->get();
+    }
+
+    private function productData(ProductRequest $request): array
+    {
+        return collect($request->validated())
+            ->except(['image', 'gallery', 'remove_gallery', 'remove_image', 'stock'])
+            ->all();
+    }
+
+    private function saveImages(ProductRequest $request, Product $product): void
+    {
+        $disk = Storage::disk('public');
+
+        if ($request->boolean('remove_image') && $product->image) {
+            $disk->delete($product->image);
+            $product->update(['image' => null]);
+        }
+
+        if ($request->hasFile('image')) {
+            if ($product->image) {
+                $disk->delete($product->image);
+            }
+            $product->update(['image' => $request->file('image')->store('products', 'public')]);
+        }
+
+        if ($ids = $request->input('remove_gallery')) {
+            $product->images()->whereIn('id', $ids)->get()->each(function ($img) use ($disk) {
+                $disk->delete($img->path);
+                $img->delete();
+            });
+        }
+
+        $order = (int) $product->images()->max('sort_order');
+        foreach ($request->file('gallery', []) as $file) {
+            $product->images()->create([
+                'path' => $file->store('products/gallery', 'public'),
+                'sort_order' => ++$order,
+            ]);
+        }
+    }
+
+    private function saveStock(ProductRequest $request, Product $product): void
+    {
+        $sync = [];
+        foreach (Branch::pluck('id') as $branchId) {
+            $row = $request->input("stock.$branchId", []);
+            $sync[$branchId] = [
+                'quantity' => (int) ($row['quantity'] ?? 0),
+                'low_stock_threshold' => (int) ($row['low_stock_threshold'] ?? 10),
+                'expiry_date' => $row['expiry_date'] ?? null,
+            ];
+        }
+        $product->branches()->sync($sync);
+    }
+
+    private function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'product';
+        $slug = $base;
+        $i = 2;
+        while (Product::withTrashed()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+
+        return $slug;
+    }
+
+    private function nextSku(): string
+    {
+        $last = Product::withTrashed()->where('sku', 'like', 'HF-%')->orderByDesc('sku')->value('sku');
+        $n = $last ? (int) Str::after($last, 'HF-') + 1 : 1;
+
+        return 'HF-'.str_pad($n, 5, '0', STR_PAD_LEFT);
+    }
+}

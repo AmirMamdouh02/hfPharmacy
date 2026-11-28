@@ -26,6 +26,8 @@ return [
     'auth_not_allowed' => 'هذا الحساب ليس له صلاحية دخول لوحة التحكم.',
     'my_profile' => 'الملف الشخصي',
     'logout' => 'تسجيل الخروج',
+    'soon' => 'قريبًا',
+    'form_errors' => 'برجاء مراجعة الأخطاء التالية:',
     'notifications_count' => 'لديك :count إشعارات جديدة',
     'notif_low_stock' => '18 منتج قارب على النفاد',
     'notif_prescription' => 'روشتة جديدة في انتظار المراجعة',

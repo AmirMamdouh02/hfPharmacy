@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'category_id', 'brand_id', 'name_ar', 'name_en', 'slug', 'sku', 'barcode',
@@ -37,6 +38,17 @@ class Product extends Model
     public function getFinalPriceAttribute(): string
     {
         return $this->sale_price ?? $this->price;
+    }
+
+    /** رابط الصورة الرئيسية (أو null) */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image ? Storage::disk('public')->url($this->image) : null;
+    }
+
+    public function isOnSale(): bool
+    {
+        return $this->sale_price !== null && (float) $this->sale_price < (float) $this->price;
     }
 
     public function category(): BelongsTo

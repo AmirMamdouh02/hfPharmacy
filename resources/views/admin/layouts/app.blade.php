@@ -32,7 +32,8 @@
     @include('admin.partials.sidebar')
 
     <main id="main" class="main">
-        <div class="pagetitle">
+        <div class="pagetitle d-flex flex-wrap align-items-end justify-content-between gap-2">
+            <div>
             <h1>@yield('title', __('admin.dashboard'))</h1>
             <nav>
                 <ol class="breadcrumb">
@@ -40,9 +41,12 @@
                     @yield('breadcrumb')
                 </ol>
             </nav>
+            </div>
+            <div class="pagetitle-actions mb-3">@yield('actions')</div>
         </div>
 
         <section class="section">
+            @include('admin.partials.flash')
             @yield('content')
         </section>
     </main>

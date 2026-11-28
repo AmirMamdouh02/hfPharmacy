@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // الترقيم بستايل Bootstrap 5 (متوافق مع لوحة التحكم)
+        \Illuminate\Pagination\Paginator::useBootstrapFive();
     }
 }

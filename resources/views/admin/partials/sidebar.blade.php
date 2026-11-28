@@ -1,12 +1,13 @@
 @php
-    // كل عنصر: [route أو null, أيقونة, مفتاح الترجمة, عناصر فرعية]
+    // route: اسم الروت (أو null لو الصفحة لسه ما اتعملتش)
+    // active: نمط الروتس اللي تخلي العنصر متعلّم
     $menu = [
         ['heading' => 'main'],
-        ['route' => 'admin.dashboard', 'icon' => 'bi-grid', 'label' => 'dashboard'],
+        ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'bi-grid', 'label' => 'dashboard'],
 
         ['heading' => 'store'],
         ['icon' => 'bi-box-seam', 'label' => 'catalog', 'id' => 'catalog-nav', 'children' => [
-            ['label' => 'products'],
+            ['route' => 'admin.products.index', 'active' => 'admin.products.*', 'label' => 'products'],
             ['label' => 'categories'],
             ['label' => 'brands'],
         ]],
@@ -20,6 +21,9 @@
         ['icon' => 'bi-bar-chart-line', 'label' => 'reports'],
         ['icon' => 'bi-gear', 'label' => 'settings'],
     ];
+
+    $isActive = fn (array $item) => isset($item['active']) && request()->routeIs($item['active']);
+    $href = fn (array $item) => isset($item['route']) ? route($item['route']) : '#';
 @endphp
 
 <aside id="sidebar" class="sidebar">
@@ -28,21 +32,27 @@
             @if (isset($item['heading']))
                 <li class="nav-heading">{{ __('admin.nav_'.$item['heading']) }}</li>
             @elseif (! empty($item['children']))
+                @php $open = collect($item['children'])->contains(fn ($c) => $isActive($c)); @endphp
                 <li class="nav-item">
-                    <a class="nav-link collapsed" data-bs-target="#{{ $item['id'] }}" data-bs-toggle="collapse" href="#">
+                    <a class="nav-link {{ $open ? '' : 'collapsed' }}" data-bs-target="#{{ $item['id'] }}" data-bs-toggle="collapse" href="#">
                         <i class="bi {{ $item['icon'] }}"></i><span>{{ __('admin.'.$item['label']) }}</span><i class="bi bi-chevron-down chevron"></i>
                     </a>
-                    <ul id="{{ $item['id'] }}" class="nav-content collapse" data-bs-parent="#sidebar-nav">
+                    <ul id="{{ $item['id'] }}" class="nav-content collapse {{ $open ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
                         @foreach ($item['children'] as $child)
-                            <li><a href="#"><i class="bi bi-circle"></i><span>{{ __('admin.'.$child['label']) }}</span></a></li>
+                            <li>
+                                <a href="{{ $href($child) }}" class="{{ $isActive($child) ? 'active' : '' }} {{ isset($child['route']) ? '' : 'disabled-link' }}">
+                                    <i class="bi bi-circle"></i><span>{{ __('admin.'.$child['label']) }}</span>
+                                    @unless (isset($child['route']))<small class="soon">{{ __('admin.soon') }}</small>@endunless
+                                </a>
+                            </li>
                         @endforeach
                     </ul>
                 </li>
             @else
-                @php $active = isset($item['route']) && request()->routeIs($item['route']); @endphp
                 <li class="nav-item">
-                    <a class="nav-link {{ $active ? '' : 'collapsed' }}" href="{{ isset($item['route']) ? route($item['route']) : '#' }}">
+                    <a class="nav-link {{ $isActive($item) ? '' : 'collapsed' }} {{ isset($item['route']) ? '' : 'disabled-link' }}" href="{{ $href($item) }}">
                         <i class="bi {{ $item['icon'] }}"></i><span>{{ __('admin.'.$item['label']) }}</span>
+                        @unless (isset($item['route']))<small class="soon">{{ __('admin.soon') }}</small>@endunless
                     </a>
                 </li>
             @endif

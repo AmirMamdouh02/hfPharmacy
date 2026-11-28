@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -30,5 +31,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth', 'staff'])->group(function () {
         Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // المنتجات: العرض للأدمن والصيدلي، والتعديل للأدمن بس
+        Route::get('products', [ProductController::class, 'index'])->name('products.index');
+        Route::middleware('staff:admin')->group(function () {
+            Route::resource('products', ProductController::class)->except(['index', 'show']);
+            Route::patch('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
+        });
     });
 });
