@@ -8,8 +8,8 @@
         ['heading' => 'store'],
         ['icon' => 'bi-box-seam', 'label' => 'catalog', 'id' => 'catalog-nav', 'children' => [
             ['route' => 'admin.products.index', 'active' => 'admin.products.*', 'label' => 'products'],
-            ['label' => 'categories'],
-            ['label' => 'brands'],
+            ['route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'label' => 'categories', 'admin' => true],
+            ['route' => 'admin.brands.index', 'active' => 'admin.brands.*', 'label' => 'brands', 'admin' => true],
         ]],
         ['icon' => 'bi-cart3', 'label' => 'orders'],
         ['icon' => 'bi-file-earmark-medical', 'label' => 'prescriptions'],
@@ -21,6 +21,15 @@
         ['icon' => 'bi-bar-chart-line', 'label' => 'reports'],
         ['icon' => 'bi-gear', 'label' => 'settings'],
     ];
+
+    // إخفاء العناصر الخاصة بالأدمن عن الصيدلي
+    $canSee = fn (array $item) => empty($item['admin']) || auth()->user()->isAdmin();
+    $menu = collect($menu)->filter($canSee)->map(function ($item) use ($canSee) {
+        if (! empty($item['children'])) {
+            $item['children'] = array_values(array_filter($item['children'], $canSee));
+        }
+        return $item;
+    })->all();
 
     $isActive = fn (array $item) => isset($item['active']) && request()->routeIs($item['active']);
     $href = fn (array $item) => isset($item['route']) ? route($item['route']) : '#';

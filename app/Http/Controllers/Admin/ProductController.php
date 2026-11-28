@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use App\Support\ImageField;
+use App\Support\Slug;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -135,7 +136,10 @@ class ProductController extends Controller
         return [
             'product' => $product,
             'categories' => $this->categoryOptions(),
-            'brands' => Brand::where('is_active', true)->orderBy('name_en')->get(),
+            // الماركات المفعّلة + ماركة المنتج الحالية حتى لو متوقفة (علشان ما تتمسحش بالغلط عند الحفظ)
+            'brands' => Brand::where('is_active', true)
+                ->when($product->brand_id, fn ($q) => $q->orWhere('id', $product->brand_id))
+                ->orderBy('name_en')->get(),
             'branches' => Branch::orderBy('id')->get(),
             'dosageForms' => ['Tablets', 'Capsules', 'Syrup', 'Suspension', 'Injection', 'Cream', 'Gel', 'Ointment', 'Drops', 'Spray', 'Powder', 'Device'],
         ];
@@ -156,23 +160,11 @@ class ProductController extends Controller
 
     private function saveImages(ProductRequest $request, Product $product): void
     {
-        $disk = Storage::disk('public');
-
-        if ($request->boolean('remove_image') && $product->image) {
-            $disk->delete($product->image);
-            $product->update(['image' => null]);
-        }
-
-        if ($request->hasFile('image')) {
-            if ($product->image) {
-                $disk->delete($product->image);
-            }
-            $product->update(['image' => $request->file('image')->store('products', 'public')]);
-        }
+        ImageField::sync($request, $product, 'image', 'products');
 
         if ($ids = $request->input('remove_gallery')) {
-            $product->images()->whereIn('id', $ids)->get()->each(function ($img) use ($disk) {
-                $disk->delete($img->path);
+            $product->images()->whereIn('id', $ids)->get()->each(function ($img) {
+                ImageField::delete($img->path);
                 $img->delete();
             });
         }
@@ -202,14 +194,7 @@ class ProductController extends Controller
 
     private function uniqueSlug(string $name, ?int $ignoreId = null): string
     {
-        $base = Str::slug($name) ?: 'product';
-        $slug = $base;
-        $i = 2;
-        while (Product::withTrashed()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
-            $slug = $base.'-'.$i++;
-        }
-
-        return $slug;
+        return Slug::unique(Product::class, $name, $ignoreId, 'product');
     }
 
     private function nextSku(): string

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Middleware\SetLocale;
@@ -37,6 +39,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('staff:admin')->group(function () {
             Route::resource('products', ProductController::class)->except(['index', 'show']);
             Route::patch('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
+
+            // الأقسام والماركات (أدمن بس)
+            Route::resource('categories', CategoryController::class)->except(['create', 'show']);
+            Route::patch('categories/{category}/toggle', [CategoryController::class, 'toggle'])->name('categories.toggle');
+            Route::resource('brands', BrandController::class)->except(['create', 'show']);
+            Route::patch('brands/{brand}/toggle', [BrandController::class, 'toggle'])->name('brands.toggle');
         });
     });
 });

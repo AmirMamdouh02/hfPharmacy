@@ -35,6 +35,7 @@ return [
         'string' => 'يجب ألا يقل :attribute عن :min حروف.',
     ],
     'numeric' => 'يجب أن يكون :attribute رقمًا.',
+    'regex' => 'صيغة :attribute غير صحيحة.',
     'required' => 'حقل :attribute مطلوب.',
     'string' => 'يجب أن يكون :attribute نصًا.',
     'unique' => ':attribute مستخدم من قبل.',

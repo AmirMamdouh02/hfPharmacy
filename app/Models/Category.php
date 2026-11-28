@@ -20,6 +20,11 @@ class Category extends Model
         return ['is_active' => 'boolean'];
     }
 
+    public function getImageUrlAttribute(): ?string
+    {
+        return \App\Support\ImageField::url($this->image);
+    }
+
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'parent_id');

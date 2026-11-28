@@ -19,6 +19,11 @@ class Brand extends Model
         return ['is_active' => 'boolean'];
     }
 
+    public function getLogoUrlAttribute(): ?string
+    {
+        return \App\Support\ImageField::url($this->logo);
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
