@@ -52,6 +52,7 @@ return [
     'string' => 'يجب أن يكون :attribute نصًا.',
     'unique' => ':attribute مستخدم من قبل.',
     'uploaded' => 'فشل رفع :attribute.',
+    'url' => ':attribute لازم يكون رابط صحيح (يبدأ بـ https://).',
 
     'attributes' => [],
 ];

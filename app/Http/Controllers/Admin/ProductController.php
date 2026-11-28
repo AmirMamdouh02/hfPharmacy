@@ -211,11 +211,12 @@ class ProductController extends Controller
     private function saveStock(ProductRequest $request, Product $product): void
     {
         $sync = [];
+        $defaultThreshold = (int) \App\Models\Setting::get('low_stock_threshold', 10);
         foreach (Branch::pluck('id') as $branchId) {
             $row = $request->input("stock.$branchId", []);
             $sync[$branchId] = [
                 'quantity' => (int) ($row['quantity'] ?? 0),
-                'low_stock_threshold' => (int) ($row['low_stock_threshold'] ?? 10),
+                'low_stock_threshold' => (int) ($row['low_stock_threshold'] ?? $defaultThreshold),
                 'expiry_date' => $row['expiry_date'] ?? null,
             ];
         }

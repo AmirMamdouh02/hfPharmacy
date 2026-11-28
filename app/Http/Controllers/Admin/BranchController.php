@@ -48,9 +48,10 @@ class BranchController extends Controller
 
             // صفوف مخزون (صفر) لكل المنتجات، علشان الفرع يظهر في صفحة المنتج ويتملى بعدين
             $now = now();
+            $threshold = (int) \App\Models\Setting::get('low_stock_threshold', 10);
             Stock::insert(Product::pluck('id')->map(fn ($id) => [
                 'branch_id' => $branch->id, 'product_id' => $id, 'quantity' => 0,
-                'low_stock_threshold' => 10, 'created_at' => $now, 'updated_at' => $now,
+                'low_stock_threshold' => $threshold, 'created_at' => $now, 'updated_at' => $now,
             ])->all());
 
             return $branch;

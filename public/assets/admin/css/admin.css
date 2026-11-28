@@ -519,3 +519,11 @@ html[dir="rtl"] .tree-arrow { transform: scaleX(-1); }
 .branch-stats > a:hover { background: #e8ebfd; }
 .branch-stats strong { display: block; font-size: 16px; color: var(--hf-navy); }
 .branch-stats span { font-size: 11px; color: var(--hf-muted); }
+
+/* ---------- Reports & settings ---------- */
+.kpi-card .kpi-value { font-size: 20px; font-weight: 700; color: var(--hf-navy); line-height: 1.2; }
+.kpi-card .kpi-label { font-size: 13px; color: var(--hf-muted); }
+.kpi-card .stat-icon { width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+.settings-nav .nav-link { color: var(--hf-navy); font-weight: 600; border-radius: 6px; padding: 8px 12px; }
+.settings-nav .nav-link:hover { background: var(--hf-bg); color: var(--hf-primary); }
+.logo-img { height: 38px; max-width: 120px; object-fit: contain; margin-inline-end: 8px; }

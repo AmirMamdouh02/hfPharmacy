@@ -19,8 +19,8 @@
         ['route' => 'admin.customers.index', 'active' => 'admin.customers.*', 'icon' => 'bi-people', 'label' => 'customers', 'admin' => true],
         ['route' => 'admin.branches.index', 'active' => 'admin.branches.*', 'icon' => 'bi-shop', 'label' => 'branches', 'admin' => true],
         ['route' => 'admin.staff.index', 'active' => 'admin.staff.*', 'icon' => 'bi-person-badge', 'label' => 'staff', 'admin' => true],
-        ['icon' => 'bi-bar-chart-line', 'label' => 'reports'],
-        ['icon' => 'bi-gear', 'label' => 'settings'],
+        ['route' => 'admin.reports.index', 'active' => 'admin.reports.*', 'icon' => 'bi-bar-chart-line', 'label' => 'reports', 'admin' => true],
+        ['route' => 'admin.settings.edit', 'active' => 'admin.settings.*', 'icon' => 'bi-gear', 'label' => 'settings', 'admin' => true],
     ];
 
     // إخفاء العناصر الخاصة بالأدمن عن الصيدلي

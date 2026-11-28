@@ -1,9 +1,17 @@
 <header id="header" class="header fixed-top d-flex align-items-center">
 
     <div class="d-flex align-items-center justify-content-between">
+        @php
+            $storeLogo = \App\Support\ImageField::url(\App\Models\Setting::get('store_logo'));
+            $storeName = \App\Models\Setting::get('store_name_'.app()->getLocale()) ?: __('admin.brand');
+        @endphp
         <a href="{{ route('admin.dashboard') }}" class="logo d-flex align-items-center">
-            <span class="logo-mark"><i class="bi bi-capsule-pill"></i></span>
-            <span class="d-none d-lg-block">{{ __('admin.brand') }}</span>
+            @if ($storeLogo)
+                <img src="{{ $storeLogo }}" alt="" class="logo-img">
+            @else
+                <span class="logo-mark"><i class="bi bi-capsule-pill"></i></span>
+            @endif
+            <span class="d-none d-lg-block">{{ $storeName }}</span>
         </a>
         <i class="bi bi-list toggle-sidebar-btn"></i>
     </div>
@@ -74,8 +82,10 @@
                         </span>
                     </li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item d-flex align-items-center" href="#"><i class="bi bi-person"></i><span>{{ __('admin.my_profile') }}</span></a></li>
-                    <li><a class="dropdown-item d-flex align-items-center" href="#"><i class="bi bi-gear"></i><span>{{ __('admin.settings') }}</span></a></li>
+                    @if (auth()->user()->isAdmin())
+                        <li><a class="dropdown-item d-flex align-items-center" href="{{ route('admin.staff.edit', auth()->user()) }}"><i class="bi bi-person"></i><span>{{ __('admin.my_profile') }}</span></a></li>
+                        <li><a class="dropdown-item d-flex align-items-center" href="{{ route('admin.settings.edit') }}"><i class="bi bi-gear"></i><span>{{ __('admin.settings') }}</span></a></li>
+                    @endif
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form method="POST" action="{{ route('admin.logout') }}">
