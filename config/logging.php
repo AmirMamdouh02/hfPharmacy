@@ -52,6 +52,14 @@ return [
 
     'channels' => [
 
+        // رسائل الـ SMS في وضع التطوير (SMS_DRIVER=log)
+        'sms' => [
+            'driver' => 'single',
+            'path' => storage_path(env('APP_ENV') === 'testing' ? 'logs/sms-testing.log' : 'logs/sms.log'),
+            'level' => 'info',
+        ],
+
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

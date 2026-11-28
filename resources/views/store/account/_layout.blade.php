@@ -2,6 +2,7 @@
 @php
     $nav = [
         ['store.account', 'bi-bag-check', 'my_orders', ['store.account', 'store.account.order']],
+        ['store.account.notifications', 'bi-bell', 'notifications', ['store.account.notifications']],
         ['store.account.prescriptions', 'bi-file-earmark-medical', 'my_prescriptions', ['store.account.prescriptions']],
         ['store.account.profile', 'bi-person', 'profile', ['store.account.profile']],
     ];

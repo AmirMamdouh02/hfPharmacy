@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Stock;
 use App\Models\User;
+use App\Notifications\CustomerOrderNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -47,7 +48,7 @@ class OrderStatusService
 
     public function transition(Order $order, string $to, ?User $by = null, ?string $note = null): Order
     {
-        return DB::transaction(function () use ($order, $to, $by, $note) {
+        $order = DB::transaction(function () use ($order, $to, $by, $note) {
             /** @var Order $order */
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
             $from = $order->status;
@@ -96,6 +97,13 @@ class OrderStatusService
 
             return $order;
         });
+
+        // نبلغ العميل بعد ما التغيير يتحفظ (إلا لو هو اللي عمل التغيير، زي إلغاء طلبه بنفسه)
+        if ($order->user && (! $by || $by->id !== $order->user_id)) {
+            $order->user->notify(new CustomerOrderNotification($order->load('branch'), $to));
+        }
+
+        return $order;
     }
 
     private function deductStock(Order $order): void

@@ -9,6 +9,7 @@ use App\Models\Prescription;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\CustomerPrescriptionNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -43,6 +44,11 @@ class PrescriptionService
             'branch_id' => $rx->branch_id ?? $by->branch_id,
         ]);
 
+        // العميل بيتبلغ بالنتيجة (الموافقة أو الرفض والسبب)، مش بـ "بدأت المراجعة"
+        if (in_array($to, ['approved', 'rejected'], true)) {
+            $rx->user?->notify(new CustomerPrescriptionNotification($rx, $to));
+        }
+
         return $rx;
     }
 
@@ -55,7 +61,7 @@ class PrescriptionService
      */
     public function convertToOrder(Prescription $rx, array $data, User $by): Order
     {
-        return DB::transaction(function () use ($rx, $data, $by) {
+        $order = DB::transaction(function () use ($rx, $data, $by) {
             $rx = Prescription::whereKey($rx->id)->lockForUpdate()->firstOrFail();
 
             if (! $rx->canConvert()) {
@@ -130,5 +136,9 @@ class PrescriptionService
 
             return $order;
         });
+
+        $rx->refresh()->user?->notify(new CustomerPrescriptionNotification($rx, 'converted', $order));
+
+        return $order;
     }
 }

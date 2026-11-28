@@ -4,6 +4,7 @@ return [
     'my_account' => 'حسابي',
     'my_orders' => 'طلباتي',
     'my_prescriptions' => 'روشتاتي',
+    'notifications' => 'الإشعارات',
     'profile' => 'بياناتي',
     'optional' => 'اختياري',
 

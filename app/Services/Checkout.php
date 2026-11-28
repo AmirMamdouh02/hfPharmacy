@@ -186,6 +186,9 @@ class Checkout
 
         $this->cart->clear();
 
-        return $order->fresh();
+        $order = $order->fresh(['branch']);
+        $user->notify(new \App\Notifications\CustomerOrderNotification($order, 'placed'));
+
+        return $order;
     }
 }

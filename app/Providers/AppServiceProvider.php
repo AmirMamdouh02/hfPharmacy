@@ -11,7 +11,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // مزوّد الرسائل حسب SMS_DRIVER (log للتطوير)
+        $this->app->bind(\App\Services\Sms\SmsSender::class, fn () => match (config('services.sms.driver')) {
+            default => new \App\Services\Sms\LogSmsSender,
+        });
     }
 
     /**
@@ -44,6 +47,12 @@ class AppServiceProvider extends ServiceProvider
                     ->orderBy('sort_order')->get(),
                 'footerBranches' => \App\Models\Branch::where('is_active', true)->orderBy('id')->get(),
                 'cartCount' => app(\App\Services\Cart::class)->count(),
+                'customerAlerts' => ($u = auth()->user()) && ! $u->isStaff()
+                    ? [
+                        'unread' => $u->unreadNotifications()->count(),
+                        'latest' => $u->notifications()->latest()->limit(5)->get()->map(fn ($n) => \App\Support\CustomerNotificationView::present($n)),
+                    ]
+                    : ['unread' => 0, 'latest' => collect()],
             ]);
         });
 

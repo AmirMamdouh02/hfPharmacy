@@ -26,9 +26,12 @@
                 <input type="password" id="password" name="password" dir="ltr" class="form-control form-control-lg @error('password') is-invalid @enderror" autocomplete="current-password" required>
                 @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-            <div class="form-check mb-3">
-                <input class="form-check-input" type="checkbox" name="remember" value="1" id="remember">
-                <label class="form-check-label" for="remember">{{ __('admin.auth_remember') }}</label>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" name="remember" value="1" id="remember">
+                    <label class="form-check-label" for="remember">{{ __('admin.auth_remember') }}</label>
+                </div>
+                <a href="{{ route('store.password.forgot') }}" class="small">{{ __('reset.forgot_link') }}</a>
             </div>
             <button class="btn btn-primary btn-lg w-100">{{ __('account.login_btn') }}</button>
         </form>

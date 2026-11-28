@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,10 +14,28 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'phone', 'password', 'role', 'branch_id', 'is_active'])]
+#[Fillable(['name', 'email', 'phone', 'password', 'role', 'branch_id', 'is_active', 'locale'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
+    /** الإيميلات والرسائل بتتبعت بلغة العميل */
+    public function preferredLocale(): string
+    {
+        return in_array($this->locale, ['ar', 'en'], true) ? $this->locale : 'ar';
+    }
+
+    /** رقم الـ SMS */
+    public function routeNotificationForSms(): ?string
+    {
+        return $this->phone;
+    }
+
+    /** إيميل استرجاع كلمة المرور بشكل المتجر */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordNotification($token));
+    }
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -24,6 +43,7 @@ class User extends Authenticatable
     protected $attributes = [
         'role' => 'customer',
         'is_active' => true,
+        'locale' => 'ar',
     ];
 
     protected function casts(): array

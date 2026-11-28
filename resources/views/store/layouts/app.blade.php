@@ -76,6 +76,37 @@
                 @if (auth()->user()->isStaff())
                     <a href="{{ route('admin.dashboard') }}" class="header-icon" title="{{ __('admin.dashboard') }}"><i class="bi bi-speedometer2"></i></a>
                 @else
+                    {{-- جرس الإشعارات --}}
+                    <div class="dropdown">
+                        <a href="#" class="header-icon position-relative" data-bs-toggle="dropdown" aria-label="{{ __('notify.my_notifications') }}">
+                            <i class="bi bi-bell"></i>
+                            @if ($customerAlerts['unread'])<span class="cart-badge">{{ $customerAlerts['unread'] }}</span>@endif
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow border-0 p-0 notif-menu">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                <strong class="text-navy">{{ __('notify.my_notifications') }}</strong>
+                                @if ($customerAlerts['unread'])
+                                    <form method="POST" action="{{ route('store.account.notifications.read') }}">@csrf
+                                        <button class="btn btn-link btn-sm p-0">{{ __('notify.mark_all_read') }}</button>
+                                    </form>
+                                @endif
+                            </div>
+                            @forelse ($customerAlerts['latest'] as $n)
+                                <a href="{{ route('store.account.notifications.open', $n->id) }}" class="notif-row compact {{ $n->read ? '' : 'unread' }}">
+                                    <span class="notif-icon text-{{ $n->color }} bg-{{ $n->color }}-subtle"><i class="bi {{ $n->icon }}"></i></span>
+                                    <span class="flex-grow-1 min-w-0">
+                                        <span class="d-block fw-semibold small text-navy">{{ $n->title }}</span>
+                                        <span class="d-block small text-muted text-truncate">{{ $n->body }}</span>
+                                        <span class="d-block text-muted" style="font-size: 11px">{{ $n->time }}</span>
+                                    </span>
+                                </a>
+                            @empty
+                                <div class="p-4 text-center small text-muted"><i class="bi bi-bell-slash d-block fs-3 mb-1"></i>{{ __('notify.none') }}</div>
+                            @endforelse
+                            <a href="{{ route('store.account.notifications') }}" class="d-block text-center small fw-bold py-2 border-top">{{ __('notify.see_all') }}</a>
+                        </div>
+                    </div>
+
                     <div class="dropdown">
                         <a href="#" class="header-icon" data-bs-toggle="dropdown" aria-label="{{ __('account.my_account') }}">
                             <i class="bi bi-person-circle"></i>

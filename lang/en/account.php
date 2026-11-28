@@ -4,6 +4,7 @@ return [
     'my_account' => 'My account',
     'my_orders' => 'My orders',
     'my_prescriptions' => 'My prescriptions',
+    'notifications' => 'Notifications',
     'profile' => 'My details',
     'optional' => 'optional',
 

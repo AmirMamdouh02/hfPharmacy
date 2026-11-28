@@ -9,6 +9,7 @@ return [
     'boolean' => 'قيمة :attribute يجب أن تكون نعم أو لا.',
     'confirmed' => 'تأكيد :attribute غير متطابق.',
     'date' => ':attribute ليس تاريخًا صحيحًا.',
+    'digits' => 'يجب أن يكون :attribute :digits أرقام.',
     'email' => 'يجب أن يكون :attribute بريدًا إلكترونيًا صحيحًا.',
     'exists' => ':attribute المختار غير موجود.',
     'file' => 'يجب أن يكون :attribute ملفًا.',

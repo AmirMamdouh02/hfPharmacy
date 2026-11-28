@@ -1,0 +1,45 @@
+<?php
+
+return [
+    'my_notifications' => 'Notifications',
+    'none' => 'No notifications',
+    'none_text' => 'We will let you know here about your orders and prescriptions.',
+    'mark_all_read' => 'Mark all as read',
+    'see_all' => 'All notifications',
+
+    'hello' => 'Hi :name,',
+    'thanks' => 'The :store team',
+    'view_order' => 'Track your order',
+    'view_prescriptions' => 'My prescriptions',
+    'upload_again' => 'Upload again',
+    'reason' => 'Reason: :reason',
+    'mail_total' => 'Order total: :total EGP',
+
+    'order_placed_title' => 'We received order :number',
+    'order_placed_body' => 'We received your order :number; the pharmacy will review and confirm it shortly.',
+    'order_confirmed_title' => 'Order :number confirmed',
+    'order_confirmed_body' => 'The pharmacy confirmed your order :number and will start preparing it.',
+    'order_processing_title' => 'Preparing order :number',
+    'order_processing_body' => 'Your order :number is being prepared.',
+    'order_shipped_title' => 'Order :number is on the way',
+    'order_shipped_body' => 'Your order :number is out for delivery.',
+    'order_delivered_title' => 'Order :number delivered',
+    'order_delivered_body' => 'Your order :number was delivered. Get well soon 💙',
+    'order_cancelled_title' => 'Order :number cancelled',
+    'order_cancelled_body' => 'Unfortunately your order :number was cancelled. Contact us with any questions.',
+    'order_returned_title' => 'Order :number returned',
+    'order_returned_body' => 'A return was recorded for order :number.',
+
+    'rx_approved_title' => 'Prescription :code reviewed',
+    'rx_approved_body' => 'A pharmacist approved your prescription :code; we will contact you to prepare the order.',
+    'rx_rejected_title' => 'We need a clearer prescription (:code)',
+    'rx_rejected_body' => 'Unfortunately we could not accept prescription :code.',
+    'rx_converted_title' => 'Prescription :code is now an order',
+    'rx_converted_body' => 'We created order :number from your prescription :code. Track it in My orders.',
+
+    'reset_title' => 'Reset your password',
+    'reset_body' => 'We received a request to reset your account password.',
+    'reset_btn' => 'Set a new password',
+    'reset_expire' => 'This link expires in :minutes minutes.',
+    'reset_ignore' => 'If you did not request this, ignore this email and your account stays unchanged.',
+];

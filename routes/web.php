@@ -19,6 +19,8 @@ use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Store\PrescriptionController as StorePrescriptionController;
 use App\Http\Controllers\Store\HomeController;
+use App\Http\Controllers\Store\NotificationController;
+use App\Http\Controllers\Store\PasswordResetController;
 use App\Http\Controllers\Store\ProductController as StoreProductController;
 use App\Http\Controllers\Store\ShopController;
 use App\Http\Middleware\SetLocale;
@@ -44,6 +46,14 @@ Route::name('store.')->group(function () {
         Route::post('login', [StoreAuthController::class, 'login'])->name('login.store')->middleware('throttle:20,1');
         Route::get('register', [StoreAuthController::class, 'showRegister'])->name('register');
         Route::post('register', [StoreAuthController::class, 'register'])->name('register.store')->middleware('throttle:10,1');
+
+        // نسيت كلمة المرور
+        Route::get('forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.forgot');
+        Route::post('forgot-password', [PasswordResetController::class, 'sendForgot'])->name('password.send')->middleware('throttle:6,1');
+        Route::get('reset-password/code', [PasswordResetController::class, 'showCode'])->name('password.code');
+        Route::post('reset-password/code', [PasswordResetController::class, 'resetWithCode'])->name('password.code.reset')->middleware('throttle:10,1');
+        Route::get('reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+        Route::post('reset-password', [PasswordResetController::class, 'reset'])->name('password.update')->middleware('throttle:10,1');
     });
     Route::post('logout', [StoreAuthController::class, 'logout'])->name('logout')->middleware('auth');
 
@@ -60,6 +70,9 @@ Route::name('store.')->group(function () {
             Route::get('/', [AccountController::class, 'orders']);
             Route::get('orders/{order:number}', [AccountController::class, 'order'])->name('.order');
             Route::post('orders/{order:number}/cancel', [AccountController::class, 'cancel'])->name('.order.cancel');
+            Route::get('notifications', [NotificationController::class, 'index'])->name('.notifications');
+            Route::get('notifications/{id}', [NotificationController::class, 'open'])->name('.notifications.open');
+            Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('.notifications.read');
             Route::get('prescriptions', [StorePrescriptionController::class, 'index'])->name('.prescriptions');
             Route::get('prescriptions/{prescription}/image', [StorePrescriptionController::class, 'image'])->name('.prescriptions.image');
             Route::get('profile', [AccountController::class, 'profile'])->name('.profile');
@@ -76,6 +89,8 @@ Route::name('store.')->group(function () {
 Route::get('/lang/{locale}', function (string $locale) {
     abort_unless(in_array($locale, SetLocale::SUPPORTED, true), 404);
     session(['locale' => $locale]);
+    // نحفظها للمستخدم علشان الإيميلات والرسائل توصله بلغته
+    auth()->user()?->update(['locale' => $locale]);
 
     return back();
 })->name('lang.switch');
