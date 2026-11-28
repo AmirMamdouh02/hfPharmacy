@@ -60,19 +60,29 @@
             {{-- Profile --}}
             <li class="nav-item dropdown pe-3">
                 <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
-                    <span class="avatar">A</span>
-                    <span class="d-none d-md-block dropdown-toggle ps-2">{{ __('admin.admin_name') }}</span>
+                    <span class="avatar">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                    <span class="d-none d-md-block dropdown-toggle ps-2">{{ auth()->user()->name }}</span>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
                     <li class="dropdown-header">
-                        <h6>{{ __('admin.admin_name') }}</h6>
-                        <span>{{ __('admin.role_super_admin') }}</span>
+                        <h6>{{ auth()->user()->name }}</h6>
+                        <span>
+                            {{ __('admin.role_'.auth()->user()->role) }}
+                            @if (auth()->user()->branch)
+                                &middot; {{ auth()->user()->branch->name }}
+                            @endif
+                        </span>
                     </li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item d-flex align-items-center" href="#"><i class="bi bi-person"></i><span>{{ __('admin.my_profile') }}</span></a></li>
                     <li><a class="dropdown-item d-flex align-items-center" href="#"><i class="bi bi-gear"></i><span>{{ __('admin.settings') }}</span></a></li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item d-flex align-items-center" href="#"><i class="bi bi-box-arrow-right"></i><span>{{ __('admin.logout') }}</span></a></li>
+                    <li>
+                        <form method="POST" action="{{ route('admin.logout') }}">
+                            @csrf
+                            <button type="submit" class="dropdown-item d-flex align-items-center"><i class="bi bi-box-arrow-right"></i><span>{{ __('admin.logout') }}</span></button>
+                        </form>
+                    </li>
                 </ul>
             </li>
 

@@ -20,6 +20,12 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    /** نفس القيم الافتراضية اللي في قاعدة البيانات (علشان تبقى موجودة قبل إعادة التحميل) */
+    protected $attributes = [
+        'role' => 'customer',
+        'is_active' => true,
+    ];
+
     protected function casts(): array
     {
         return [

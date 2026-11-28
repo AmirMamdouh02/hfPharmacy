@@ -405,3 +405,14 @@ html[dir="rtl"] .breadcrumb-item + .breadcrumb-item::before { float: right; padd
   border-top: 1px solid #cddfff;
 }
 .footer .copyright { text-align: center; color: var(--hf-navy); }
+
+/* ---------- Login page ---------- */
+.login-page .logo span:last-child { font-size: 26px; }
+.login-page .card { border-radius: 10px; }
+.login-page .form-label { font-weight: 600; color: var(--hf-navy); font-size: 14px; }
+.login-page .input-group-text { background: var(--hf-bg); color: var(--hf-primary); }
+.login-page .btn-primary { background: var(--hf-primary); border-color: var(--hf-primary); padding: 10px; font-weight: 600; }
+.login-page .btn-primary:hover { background: var(--hf-primary-dark); border-color: var(--hf-primary-dark); }
+.lang-pill { font-weight: 700; font-size: 14px; color: var(--hf-primary); border: 1px solid rgba(65, 84, 241, .35); border-radius: 6px; padding: 3px 10px; font-family: "Cairo", var(--hf-font-head); }
+.lang-pill:hover { background: var(--hf-primary); color: #fff; }
+.header-nav .profile form button.dropdown-item { width: 100%; border: 0; background: none; text-align: start; }
