@@ -11,7 +11,7 @@
             ['route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'label' => 'categories', 'admin' => true],
             ['route' => 'admin.brands.index', 'active' => 'admin.brands.*', 'label' => 'brands', 'admin' => true],
         ]],
-        ['icon' => 'bi-cart3', 'label' => 'orders'],
+        ['route' => 'admin.orders.index', 'active' => 'admin.orders.*', 'icon' => 'bi-cart3', 'label' => 'orders'],
         ['icon' => 'bi-file-earmark-medical', 'label' => 'prescriptions'],
         ['icon' => 'bi-ticket-perforated', 'label' => 'coupons'],
 

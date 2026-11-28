@@ -126,7 +126,7 @@
                             <tbody>
                                 @forelse ($recentOrders as $order)
                                     <tr>
-                                        <th scope="row"><a href="#"><bdi>{{ $order->number }}</bdi></a></th>
+                                        <th scope="row"><a href="{{ route('admin.orders.show', $order) }}"><bdi>{{ $order->number }}</bdi></a></th>
                                         <td>{{ $order->customer_name }}</td>
                                         <td>{{ $order->branch->name }}</td>
                                         <td>{{ $money($order->total) }}</td>
@@ -162,7 +162,7 @@
                                     @php $category = $row->product->category; @endphp
                                     <tr>
                                         <td><span class="product-thumb"><i class="bi {{ $category->icon ?? $category->parent?->icon ?? 'bi-capsule' }}"></i></span></td>
-                                        <td><a href="#" class="text-primary fw-bold">{{ $row->product->name }}</a></td>
+                                        <td><a href="{{ auth()->user()->isAdmin() ? route('admin.products.edit', $row->product_id) : route('admin.products.index', ['q' => $row->product->sku]) }}" class="text-primary fw-bold">{{ $row->product->name }}</a></td>
                                         <td>{{ $money($row->product->final_price) }}</td>
                                         <td class="fw-bold">{{ number_format($row->sold) }}</td>
                                         <td>{{ $money($row->revenue) }}</td>

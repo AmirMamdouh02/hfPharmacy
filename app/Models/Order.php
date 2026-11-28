@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +16,32 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     public const STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned'];
+
+    /** لون Bootstrap لكل حالة */
+    public const STATUS_COLORS = [
+        'pending' => 'warning',
+        'confirmed' => 'secondary',
+        'processing' => 'info',
+        'shipped' => 'primary',
+        'delivered' => 'success',
+        'cancelled' => 'danger',
+        'returned' => 'dark',
+    ];
+
+    public const STATUS_ICONS = [
+        'pending' => 'bi-hourglass-split',
+        'confirmed' => 'bi-check2-square',
+        'processing' => 'bi-box-seam',
+        'shipped' => 'bi-truck',
+        'delivered' => 'bi-check-circle-fill',
+        'cancelled' => 'bi-x-circle-fill',
+        'returned' => 'bi-arrow-counterclockwise',
+    ];
+
+    public function statusColor(): string
+    {
+        return self::STATUS_COLORS[$this->status] ?? 'secondary';
+    }
 
     protected function casts(): array
     {
@@ -39,6 +66,17 @@ class Order extends Model
                 $order->updateQuietly(['number' => 'HF-'.str_pad($order->id, 6, '0', STR_PAD_LEFT)]);
             }
         });
+    }
+
+    /** الأدمن بيشوف كل الطلبات، والصيدلي بيشوف طلبات فرعه بس */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $user->isAdmin() ? $query : $query->where('branch_id', $user->branch_id ?? 0);
+    }
+
+    public function isVisibleTo(User $user): bool
+    {
+        return $user->isAdmin() || ($user->branch_id && $user->branch_id === $this->branch_id);
     }
 
     public function user(): BelongsTo
