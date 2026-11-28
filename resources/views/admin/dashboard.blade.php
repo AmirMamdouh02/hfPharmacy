@@ -39,6 +39,12 @@
 
 @section('content')
 <div class="dashboard">
+@if ($isBranchScoped)
+    <div class="alert alert-info d-flex align-items-center gap-2 py-2">
+        <i class="bi bi-shop"></i>
+        {{ $scopeBranch ? __('admin.dashboard_branch_scope', ['branch' => $scopeBranch->name]) : __('admin.dashboard_no_branch') }}
+    </div>
+@endif
 <div class="row">
 
     {{-- ===== Left column ===== --}}
@@ -84,7 +90,7 @@
                 <div class="card info-card customers-card">
                     {!! $filter !!}
                     <div class="card-body">
-                        <h5 class="card-title">{{ __('admin.customers') }} <span>| {{ __('admin.total_label') }}</span></h5>
+                        <h5 class="card-title">{{ __('admin.customers') }} <span>| {{ $isBranchScoped ? __('admin.branch_customers') : __('admin.total_label') }}</span></h5>
                         <div class="d-flex align-items-center">
                             <div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-people"></i></div>
                             <div class="ps-3">
@@ -185,7 +191,7 @@
         {{-- Low stock --}}
         <div class="card info-card stock-card">
             <div class="card-body">
-                <h5 class="card-title">{{ __('admin.low_stock') }} <span>| {{ __('admin.all_branches') }}</span></h5>
+                <h5 class="card-title">{{ __('admin.low_stock') }} <span>| {{ $isBranchScoped ? ($scopeBranch?->name ?? '—') : __('admin.all_branches') }}</span></h5>
                 <div class="d-flex align-items-center mb-3">
                     <div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-exclamation-triangle"></i></div>
                     <div class="ps-3">

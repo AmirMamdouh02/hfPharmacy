@@ -92,6 +92,9 @@ return [
     'vs_last_month' => 'vs last month',
     'no_comparison' => 'No data to compare',
     'total_label' => 'Total',
+    'branch_customers' => 'Branch customers',
+    'dashboard_branch_scope' => 'These figures are for :branch only.',
+    'dashboard_no_branch' => 'Your account is not linked to a branch, so there is no data to show. Ask an admin to assign your branch.',
     'new_this_month' => ':count new this month',
     'no_data' => 'No data yet',
 

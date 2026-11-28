@@ -92,6 +92,9 @@ return [
     'vs_last_month' => 'عن الشهر اللي فات',
     'no_comparison' => 'لا توجد بيانات للمقارنة',
     'total_label' => 'الإجمالي',
+    'branch_customers' => 'عملاء الفرع',
+    'dashboard_branch_scope' => 'الأرقام دي خاصة بـ :branch بس.',
+    'dashboard_no_branch' => 'حسابك مش مربوط بفرع، فمفيش بيانات تظهر. كلّم الأدمن يحدد فرعك.',
     'new_this_month' => ':count عميل جديد هذا الشهر',
     'no_data' => 'لا توجد بيانات',
 
