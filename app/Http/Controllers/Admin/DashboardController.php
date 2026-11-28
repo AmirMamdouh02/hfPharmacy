@@ -49,6 +49,13 @@ class DashboardController extends Controller
         ]);
     }
 
+    /** تنبيهات الجرس (JSON) — الهيدر بيطلبها كل دقيقة */
+    public function alerts(Request $request): \Illuminate\Http\JsonResponse
+    {
+        return response()->json((new \App\Services\AdminAlerts($request->user()))->toArray())
+            ->header('Cache-Control', 'no-store');
+    }
+
     // ===================== Scoped base queries =====================
 
     private function orders(): Builder

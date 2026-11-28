@@ -26,6 +26,10 @@ return [
     'empty' => 'No matching products.',
     'stock_low' => 'Low',
     'stock_out' => 'Out of stock',
+    'stock_expiring' => 'Expiring soon',
+    'stock_expired' => 'Expired',
+    'expires_on' => 'Expires :date',
+    'expired_on' => 'Expired :date',
     'low_in_branches' => 'Low in :count branch(es)',
 
     'count_all' => 'All products',

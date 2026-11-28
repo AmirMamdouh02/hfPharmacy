@@ -527,3 +527,11 @@ html[dir="rtl"] .tree-arrow { transform: scaleX(-1); }
 .settings-nav .nav-link { color: var(--hf-navy); font-weight: 600; border-radius: 6px; padding: 8px 12px; }
 .settings-nav .nav-link:hover { background: var(--hf-bg); color: var(--hf-primary); }
 .logo-img { height: 38px; max-width: 120px; object-fit: contain; margin-inline-end: 8px; }
+
+/* ---------- Alerts bell ---------- */
+.header-nav .notifications { max-height: 70vh; overflow-y: auto; }
+.header-nav .notifications a.notification-item { color: inherit; text-decoration: none; }
+.header-nav .notifications .notification-item.urgent { background: #fff5f5; }
+.header-nav .notifications .notification-item.urgent h4::after { content: "●"; color: var(--hf-red); font-size: 10px; margin-inline-start: 6px; vertical-align: middle; }
+.badge-number.pulse { animation: hf-pulse 1.6s infinite; }
+@keyframes hf-pulse { 0% { box-shadow: 0 0 0 0 rgba(226,57,75,.6); } 70% { box-shadow: 0 0 0 8px rgba(226,57,75,0); } 100% { box-shadow: 0 0 0 0 rgba(226,57,75,0); } }

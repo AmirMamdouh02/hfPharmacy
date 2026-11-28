@@ -25,6 +25,7 @@ return [
         'min_order_total' => 'Minimum order',
         'free_delivery_over' => 'Free delivery for orders from',
         'low_stock_threshold' => 'Default low-stock alert',
+        'expiry_alert_days' => 'Expiry alert (days before)',
         'allow_pickup' => 'Allow branch pickup',
         'payment_cash' => 'Cash on delivery',
         'payment_card' => 'Card payment',
@@ -39,5 +40,6 @@ return [
         'min_order_total' => '0 = no minimum.',
         'free_delivery_over' => '0 = no free delivery.',
         'low_stock_threshold' => 'Applies to new products and branches.',
+        'expiry_alert_days' => 'Products expiring within this many days show up in alerts.',
     ],
 ];

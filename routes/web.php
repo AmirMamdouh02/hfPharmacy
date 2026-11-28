@@ -41,6 +41,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth', 'staff'])->group(function () {
         Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('alerts', [DashboardController::class, 'alerts'])->name('alerts');
 
         // الطلبات: الأدمن كل الفروع، والصيدلي فرعه بس
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');

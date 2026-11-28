@@ -40,28 +40,30 @@
             </li>
 
             {{-- Notifications --}}
-            <li class="nav-item dropdown">
-                <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
+            @php $alerts ??= ['count' => 0, 'urgent' => 0, 'items' => []]; @endphp
+            <li class="nav-item dropdown" id="alerts"
+                data-url="{{ route('admin.alerts') }}"
+                data-i18n='@json(['header' => __('alerts.header', ['count' => ':count']), 'empty' => __('alerts.empty')])'>
+                <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown" aria-label="{{ __('alerts.title') }}">
                     <i class="bi bi-bell"></i>
-                    <span class="badge bg-primary badge-number">3</span>
+                    <span class="badge badge-number {{ $alerts['urgent'] ? 'bg-danger pulse' : 'bg-primary' }} {{ $alerts['count'] ? '' : 'd-none' }}" id="alerts-badge" data-urgent="{{ $alerts['urgent'] }}">{{ $alerts['count'] }}</span>
                 </a>
-                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
-                    <li class="dropdown-header">{{ __('admin.notifications_count', ['count' => 3]) }}</li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li class="notification-item">
-                        <i class="bi bi-exclamation-circle text-warning"></i>
-                        <div><h4>{{ __('admin.low_stock') }}</h4><p>{{ __('admin.notif_low_stock') }}</p></div>
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications" id="alerts-menu">
+                    <li class="dropdown-header" id="alerts-header">
+                        {{ $alerts['count'] ? __('alerts.header', ['count' => $alerts['count']]) : __('alerts.empty') }}
                     </li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li class="notification-item">
-                        <i class="bi bi-file-earmark-medical text-info"></i>
-                        <div><h4>{{ __('admin.prescriptions') }}</h4><p>{{ __('admin.notif_prescription') }}</p></div>
-                    </li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li class="notification-item">
-                        <i class="bi bi-check-circle text-success"></i>
-                        <div><h4>{{ __('admin.orders') }}</h4><p>{{ __('admin.notif_order') }}</p></div>
-                    </li>
+                    @foreach ($alerts['items'] as $a)
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="notification-item {{ $a['urgent'] ? 'urgent' : '' }}" href="{{ $a['url'] }}">
+                                <i class="bi {{ $a['icon'] }} text-{{ $a['color'] }}"></i>
+                                <div>
+                                    <h4>{{ $a['text'] }}</h4>
+                                    @if ($a['sub'])<p>{{ $a['sub'] }}</p>@endif
+                                </div>
+                            </a>
+                        </li>
+                    @endforeach
                 </ul>
             </li>
 

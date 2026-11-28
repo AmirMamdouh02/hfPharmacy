@@ -29,6 +29,7 @@ class SettingController extends Controller
             'min_order_total' => ['money', ['required', 'numeric', 'min:0', 'max:100000'], '0'],
             'free_delivery_over' => ['money', ['required', 'numeric', 'min:0', 'max:100000'], '0'],
             'low_stock_threshold' => ['number', ['required', 'integer', 'min:0', 'max:10000'], '10'],
+            'expiry_alert_days' => ['number', ['required', 'integer', 'min:1', 'max:365'], '60'],
             'allow_pickup' => ['bool', ['boolean'], '1'],
             'payment_cash' => ['bool', ['boolean'], '1'],
             'payment_card' => ['bool', ['boolean'], '0'],

@@ -26,6 +26,10 @@ return [
     'empty' => 'لا توجد منتجات مطابقة.',
     'stock_low' => 'منخفض',
     'stock_out' => 'نفد',
+    'stock_expiring' => 'صلاحية قريبة',
+    'stock_expired' => 'منتهي الصلاحية',
+    'expires_on' => 'بينتهي :date',
+    'expired_on' => 'انتهى :date',
     'low_in_branches' => 'منخفض في :count فرع',
 
     'count_all' => 'كل المنتجات',

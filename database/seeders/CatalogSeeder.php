@@ -134,7 +134,12 @@ class CatalogSeeder extends Seeder
                 $product->branches()->attach($branchId, [
                     'quantity' => fake()->boolean(15) ? fake()->numberBetween(0, 8) : fake()->numberBetween(15, 200),
                     'low_stock_threshold' => 10,
-                    'expiry_date' => now()->addMonths(fake()->numberBetween(4, 36))->startOfMonth(),
+                    // أغلبها صلاحية بعيدة، وشوية قريبة أو منتهية علشان التنبيهات تبان في الديمو
+                    'expiry_date' => match (true) {
+                        fake()->boolean(4) => now()->subDays(fake()->numberBetween(1, 20))->toDateString(),
+                        fake()->boolean(10) => now()->addDays(fake()->numberBetween(5, 55))->toDateString(),
+                        default => now()->addMonths(fake()->numberBetween(4, 36))->startOfMonth(),
+                    },
                 ]);
             }
         }

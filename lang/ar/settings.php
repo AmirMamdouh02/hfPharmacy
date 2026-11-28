@@ -25,6 +25,7 @@ return [
         'min_order_total' => 'أقل قيمة للطلب',
         'free_delivery_over' => 'توصيل مجاني للطلبات من',
         'low_stock_threshold' => 'حد تنبيه المخزون الافتراضي',
+        'expiry_alert_days' => 'التنبيه قبل انتهاء الصلاحية بـ (يوم)',
         'allow_pickup' => 'السماح بالاستلام من الفرع',
         'payment_cash' => 'الدفع كاش عند الاستلام',
         'payment_card' => 'الدفع بالبطاقة',
@@ -39,5 +40,6 @@ return [
         'min_order_total' => '0 = من غير حد أدنى.',
         'free_delivery_over' => '0 = مفيش توصيل مجاني.',
         'low_stock_threshold' => 'بيتطبق على المنتجات والفروع الجديدة.',
+        'expiry_alert_days' => 'المنتجات اللي صلاحيتها بتخلص خلال المدة دي بتظهر في التنبيهات.',
     ],
 ];

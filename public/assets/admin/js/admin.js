@@ -34,6 +34,47 @@
     });
   }
 
+  // ===== Alerts bell: refresh every minute =====
+  const alertsEl = select("#alerts");
+  if (alertsEl) {
+    const i18n = JSON.parse(alertsEl.dataset.i18n || "{}");
+    const badge = select("#alerts-badge");
+    const menu = select("#alerts-menu");
+    const baseTitle = document.title.replace(/^\(\d+\)\s*/, "");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    const render = (data) => {
+      badge.textContent = data.count;
+      badge.dataset.urgent = data.urgent;
+      badge.classList.toggle("d-none", data.count === 0);
+      badge.classList.toggle("bg-danger", data.urgent > 0);
+      badge.classList.toggle("pulse", data.urgent > 0);
+      badge.classList.toggle("bg-primary", data.urgent === 0);
+      document.title = data.urgent > 0 ? `(${data.urgent}) ${baseTitle}` : baseTitle;
+
+      const header = data.count ? i18n.header.replace(":count", data.count) : i18n.empty;
+      menu.innerHTML = `<li class="dropdown-header">${esc(header)}</li>` + data.items.map((a) => `
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="notification-item ${a.urgent ? "urgent" : ""}" href="${esc(a.url)}">
+          <i class="bi ${esc(a.icon)} text-${esc(a.color)}"></i>
+          <div><h4>${esc(a.text)}</h4>${a.sub ? `<p>${esc(a.sub)}</p>` : ""}</div>
+        </a></li>`).join("");
+    };
+
+    const refresh = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await fetch(alertsEl.dataset.url, { headers: { Accept: "application/json" }, credentials: "same-origin" });
+        if (res.ok) render(await res.json());
+      } catch (e) { /* offline: keep the last state */ }
+    };
+
+    const initialUrgent = Number(badge.dataset.urgent || 0);
+    if (initialUrgent > 0) document.title = `(${initialUrgent}) ${baseTitle}`;
+    setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  }
+
   // Shared ApexCharts defaults (font + direction)
   if (window.Apex) {
     const rtl = document.documentElement.dir === "rtl";

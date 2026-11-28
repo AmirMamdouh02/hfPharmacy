@@ -8,6 +8,7 @@ use App\Models\Branch;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Stock;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -22,11 +23,15 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $filters = $request->only(['q', 'category_id', 'brand_id', 'status', 'rx', 'stock']);
+        // الصيدلي بيشوف كميات فرعه بس
+        $stockBranch = $request->user()->isAdmin() ? null : (int) ($request->user()->branch_id ?? 0);
+        $inBranch = fn (Builder $q) => $q->when($stockBranch !== null, fn ($w) => $w->where('branch_id', $stockBranch));
 
         $products = Product::query()
             ->with(['category.parent', 'brand'])
-            ->withSum('stock as total_stock', 'quantity')
-            ->withCount(['stock as low_branches' => fn (Builder $q) => $q->whereColumn('quantity', '<=', 'low_stock_threshold')])
+            ->withSum(['stock as total_stock' => $inBranch], 'quantity')
+            ->withCount(['stock as low_branches' => fn (Builder $q) => $inBranch($q)->whereColumn('quantity', '<=', 'low_stock_threshold')])
+            ->withMin(['stock as nearest_expiry' => fn (Builder $q) => $inBranch($q)->where('quantity', '>', 0)], 'expiry_date')
             ->when($filters['q'] ?? null, function (Builder $q, string $term) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
                 $q->where(fn (Builder $w) => $w
@@ -44,8 +49,10 @@ class ProductController extends Controller
             ->when($filters['brand_id'] ?? null, fn (Builder $q, $id) => $q->where('brand_id', $id))
             ->when(($filters['status'] ?? '') !== '', fn (Builder $q) => $q->where('is_active', $filters['status'] === 'active'))
             ->when(($filters['rx'] ?? '') !== '', fn (Builder $q) => $q->where('requires_prescription', $filters['rx'] === '1'))
-            ->when(($filters['stock'] ?? '') === 'low', fn (Builder $q) => $q->whereHas('stock', fn (Builder $s) => $s->whereColumn('quantity', '<=', 'low_stock_threshold')))
-            ->when(($filters['stock'] ?? '') === 'out', fn (Builder $q) => $q->whereDoesntHave('stock', fn (Builder $s) => $s->where('quantity', '>', 0)))
+            // نفس تعريف تنبيهات الجرس (Stock::scopeCondition)، والصيدلي على فرعه بس
+            ->when(in_array($filters['stock'] ?? '', Stock::CONDITIONS, true), fn (Builder $q) => $q->whereHas(
+                'stock', fn (Builder $s) => $s->condition($filters['stock'], $stockBranch)
+            ))
             ->latest('id')
             ->paginate(15)
             ->withQueryString();
@@ -59,7 +66,7 @@ class ProductController extends Controller
                 'all' => Product::count(),
                 'active' => Product::where('is_active', true)->count(),
                 'rx' => Product::where('requires_prescription', true)->count(),
-                'low' => Product::whereHas('stock', fn (Builder $s) => $s->whereColumn('quantity', '<=', 'low_stock_threshold'))->count(),
+                'low' => Product::whereHas('stock', fn (Builder $s) => $s->condition('low', $stockBranch))->count(),
             ],
         ]);
     }

@@ -140,7 +140,7 @@ class AdminReportsSettingsTest extends TestCase
         return array_merge([
             'store_name_ar' => 'صيدليات H&F', 'store_name_en' => 'H&F Pharmacies',
             'hotline' => '19999', 'whatsapp' => '01000000000', 'email' => 'info@hf.test',
-            'min_order_total' => 100, 'free_delivery_over' => 400, 'low_stock_threshold' => 15,
+            'min_order_total' => 100, 'free_delivery_over' => 400, 'low_stock_threshold' => 15, 'expiry_alert_days' => 45,
             'allow_pickup' => '1', 'payment_cash' => '1', 'payment_card' => '0', 'payment_wallet' => '1',
             'facebook' => 'https://facebook.com/hf', 'instagram' => '', 'tiktok' => '',
         ], $overrides);

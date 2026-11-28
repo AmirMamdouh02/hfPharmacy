@@ -9,6 +9,7 @@
 
 @php
     $isAdmin = auth()->user()->isAdmin();
+    $expiryDays = (int) \App\Models\Setting::get('expiry_alert_days', 60);
     $money = fn ($v) => number_format((float) $v, 2).' '.__('admin.currency');
     $active = fn (string $key, string $value) => (string) ($filters[$key] ?? '') === $value;
 @endphp
@@ -92,6 +93,8 @@
                         <option value="">{{ __('products.all') }}</option>
                         <option value="low" @selected($active('stock', 'low'))>{{ __('products.stock_low') }}</option>
                         <option value="out" @selected($active('stock', 'out'))>{{ __('products.stock_out') }}</option>
+                        <option value="expiring" @selected($active('stock', 'expiring'))>{{ __('products.stock_expiring') }}</option>
+                        <option value="expired" @selected($active('stock', 'expired'))>{{ __('products.stock_expired') }}</option>
                     </select>
                 </div>
                 <input type="hidden" name="rx" value="{{ $filters['rx'] ?? '' }}">
@@ -172,7 +175,15 @@
                                     @if ((int) $product->total_stock === 0)
                                         <span class="badge bg-danger ms-1">{{ __('products.stock_out') }}</span>
                                     @elseif ($product->low_branches > 0)
-                                        <span class="badge bg-warning-subtle text-warning-emphasis ms-1">{{ __('products.low_in_branches', ['count' => $product->low_branches]) }}</span>
+                                        <span class="badge bg-warning-subtle text-warning-emphasis ms-1">{{ $isAdmin ? __('products.low_in_branches', ['count' => $product->low_branches]) : __('products.stock_low') }}</span>
+                                    @endif
+                                    @if ($product->nearest_expiry)
+                                        @php $exp = \Illuminate\Support\Carbon::parse($product->nearest_expiry); @endphp
+                                        @if ($exp->isPast())
+                                            <div><span class="badge bg-danger">{{ __('products.expired_on', ['date' => $exp->translatedFormat('M Y')]) }}</span></div>
+                                        @elseif ($exp->lte(today()->addDays($expiryDays)))
+                                            <div><span class="badge bg-warning text-dark">{{ __('products.expires_on', ['date' => $exp->translatedFormat('d M Y')]) }}</span></div>
+                                        @endif
                                     @endif
                                 </td>
                                 <td>
