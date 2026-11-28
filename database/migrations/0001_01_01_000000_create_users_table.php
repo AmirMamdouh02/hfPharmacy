@@ -15,6 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->string('phone', 20)->nullable()->unique();
+            $table->enum('role', ['customer', 'pharmacist', 'admin'])->default('customer')->index();
+            $table->foreignId('branch_id')->nullable()->index(); // للصيدلي: الفرع اللي شغال فيه
+            $table->boolean('is_active')->default(true);
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();

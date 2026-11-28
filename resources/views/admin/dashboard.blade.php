@@ -9,12 +9,14 @@
 @php
     $statusColors = [
         'pending' => 'warning',
+        'confirmed' => 'secondary',
         'processing' => 'info',
         'shipped' => 'primary',
         'delivered' => 'success',
         'cancelled' => 'danger',
+        'returned' => 'dark',
     ];
-    $money = fn ($v) => number_format($v).' '.__('admin.currency');
+    $money = fn ($v) => number_format((float) $v).' '.__('admin.currency');
     $filter = '<div class="filter">
         <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
         <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
@@ -24,6 +26,15 @@
             <li><a class="dropdown-item" href="#">'.e(__('admin.this_year')).'</a></li>
         </ul>
     </div>';
+    // نسبة التغيير: أخضر لو زيادة، أحمر لو انخفاض
+    $change = function (?int $pct, string $vs) {
+        if ($pct === null) {
+            return '<span class="text-muted small pt-2">'.e(__('admin.no_comparison')).'</span>';
+        }
+        $up = $pct >= 0;
+        return '<span class="text-'.($up ? 'success' : 'danger').' small pt-1 fw-bold">'.abs($pct).'%</span> '
+            .'<span class="text-muted small pt-2 ps-1">'.e(__($up ? 'admin.increase' : 'admin.decrease')).' '.e(__('admin.vs_'.$vs)).'</span>';
+    };
 @endphp
 
 @section('content')
@@ -44,8 +55,7 @@
                             <div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-cart3"></i></div>
                             <div class="ps-3">
                                 <h6>{{ number_format($stats['orders_today']) }}</h6>
-                                <span class="text-success small pt-1 fw-bold">{{ $stats['orders_change'] }}%</span>
-                                <span class="text-muted small pt-2 ps-1">{{ __('admin.increase') }}</span>
+                                {!! $change($stats['orders_change'], 'yesterday') !!}
                             </div>
                         </div>
                     </div>
@@ -62,8 +72,7 @@
                             <div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-cash-coin"></i></div>
                             <div class="ps-3">
                                 <h6>{{ $money($stats['revenue_month']) }}</h6>
-                                <span class="text-success small pt-1 fw-bold">{{ $stats['revenue_change'] }}%</span>
-                                <span class="text-muted small pt-2 ps-1">{{ __('admin.increase') }}</span>
+                                {!! $change($stats['revenue_change'], 'last_month') !!}
                             </div>
                         </div>
                     </div>
@@ -75,13 +84,12 @@
                 <div class="card info-card customers-card">
                     {!! $filter !!}
                     <div class="card-body">
-                        <h5 class="card-title">{{ __('admin.customers') }} <span>| {{ __('admin.this_year') }}</span></h5>
+                        <h5 class="card-title">{{ __('admin.customers') }} <span>| {{ __('admin.total_label') }}</span></h5>
                         <div class="d-flex align-items-center">
                             <div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-people"></i></div>
                             <div class="ps-3">
                                 <h6>{{ number_format($stats['customers']) }}</h6>
-                                <span class="text-danger small pt-1 fw-bold">{{ abs($stats['customers_change']) }}%</span>
-                                <span class="text-muted small pt-2 ps-1">{{ __('admin.decrease') }}</span>
+                                <span class="text-muted small">{{ __('admin.new_this_month', ['count' => $stats['customers_new']]) }}</span>
                             </div>
                         </div>
                     </div>
@@ -104,7 +112,7 @@
                 <div class="card recent-sales overflow-auto">
                     {!! $filter !!}
                     <div class="card-body">
-                        <h5 class="card-title">{{ __('admin.recent_orders') }} <span>| {{ __('admin.today') }}</span></h5>
+                        <h5 class="card-title">{{ __('admin.recent_orders') }}</h5>
                         <table class="table table-borderless">
                             <thead>
                                 <tr>
@@ -116,15 +124,17 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($recentOrders as $order)
+                                @forelse ($recentOrders as $order)
                                     <tr>
-                                        <th scope="row"><a href="#"><bdi>#{{ $order['id'] }}</bdi></a></th>
-                                        <td>{{ $order['customer'] }}</td>
-                                        <td>{{ __('admin.'.$order['branch']) }}</td>
-                                        <td>{{ $money($order['total']) }}</td>
-                                        <td><span class="badge bg-{{ $statusColors[$order['status']] }}">{{ __('admin.status_'.$order['status']) }}</span></td>
+                                        <th scope="row"><a href="#"><bdi>{{ $order->number }}</bdi></a></th>
+                                        <td>{{ $order->customer_name }}</td>
+                                        <td>{{ $order->branch->name }}</td>
+                                        <td>{{ $money($order->total) }}</td>
+                                        <td><span class="badge bg-{{ $statusColors[$order->status] ?? 'secondary' }}">{{ __('admin.status_'.$order->status) }}</span></td>
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr><td colspan="5" class="text-center text-muted">{{ __('admin.no_data') }}</td></tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -148,15 +158,18 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($topProducts as $p)
+                                @forelse ($topProducts as $row)
+                                    @php $category = $row->product->category; @endphp
                                     <tr>
-                                        <td><span class="product-thumb"><i class="bi {{ $p['icon'] }}"></i></span></td>
-                                        <td><a href="#" class="text-primary fw-bold">{{ $p['name'] }}</a></td>
-                                        <td>{{ $money($p['price']) }}</td>
-                                        <td class="fw-bold">{{ $p['sold'] }}</td>
-                                        <td>{{ $money($p['price'] * $p['sold']) }}</td>
+                                        <td><span class="product-thumb"><i class="bi {{ $category->icon ?? $category->parent?->icon ?? 'bi-capsule' }}"></i></span></td>
+                                        <td><a href="#" class="text-primary fw-bold">{{ $row->product->name }}</a></td>
+                                        <td>{{ $money($row->product->final_price) }}</td>
+                                        <td class="fw-bold">{{ number_format($row->sold) }}</td>
+                                        <td>{{ $money($row->revenue) }}</td>
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr><td colspan="5" class="text-center text-muted">{{ __('admin.no_data') }}</td></tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -176,7 +189,7 @@
                 <div class="d-flex align-items-center mb-3">
                     <div class="card-icon rounded-circle d-flex align-items-center justify-content-center"><i class="bi bi-exclamation-triangle"></i></div>
                     <div class="ps-3">
-                        <h6>{{ $stats['low_stock'] }}</h6>
+                        <h6>{{ $lowStockCount }}</h6>
                         <span class="text-muted small">{{ __('admin.products_need_restock') }}</span>
                     </div>
                 </div>
@@ -184,10 +197,10 @@
                     @foreach ($lowStock as $item)
                         <div class="stock-item">
                             <div>
-                                <h6>{{ $item['name'] }}</h6>
-                                <small>{{ __('admin.'.$item['branch']) }}</small>
+                                <h6>{{ $item->product->name }}</h6>
+                                <small>{{ $item->branch->name }}</small>
                             </div>
-                            <span class="badge bg-danger-subtle text-danger">{{ __('admin.qty_left', ['qty' => $item['qty']]) }}</span>
+                            <span class="badge bg-danger-subtle text-danger">{{ __('admin.qty_left', ['qty' => $item->quantity]) }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -196,13 +209,12 @@
 
         {{-- Recent activity --}}
         <div class="card">
-            {!! $filter !!}
             <div class="card-body">
-                <h5 class="card-title">{{ __('admin.recent_activity') }} <span>| {{ __('admin.today') }}</span></h5>
+                <h5 class="card-title">{{ __('admin.recent_activity') }}</h5>
                 <div class="activity">
                     @foreach ($activity as $a)
                         <div class="activity-item d-flex">
-                            <div class="activite-label">{{ __('admin.time_'.$a['time'][0], ['n' => $a['time'][1]]) }}</div>
+                            <div class="activite-label">{{ $a['time'] }}</div>
                             <i class="bi bi-circle-fill activity-badge text-{{ $a['color'] }} align-self-start"></i>
                             <div class="activity-content">
                                 {{ __('admin.'.$a['key']) }} <a href="#" class="fw-bold text-dark"><bdi>{{ $a['ref'] }}</bdi></a>
@@ -250,15 +262,18 @@ document.addEventListener("DOMContentLoaded", () => {
         legend: { position: "top", horizontalAlign: isRtl ? "right" : "left" },
     }).render();
 
-    const cats = @json(collect($salesByCategory)->map(fn ($c) => ['name' => __('admin.'.$c['key']), 'value' => $c['value']]));
+    const cats = @json($salesByCategory);
+    const currency = @json(__('admin.currency'));
 
     new ApexCharts(document.querySelector("#categoryChart"), {
         series: cats.map(c => c.value),
         labels: cats.map(c => c.name),
         chart: { type: "donut", height: 360 },
-        colors: ["#4154f1", "#2eca6a", "#ff771d", "#0dcaf0", "#e2394b"],
+        colors: ["#4154f1", "#2eca6a", "#ff771d", "#0dcaf0", "#e2394b", "#6f42c1"],
         legend: { position: "bottom" },
         dataLabels: { formatter: (v) => Math.round(v) + "%" },
+        tooltip: { y: { formatter: (v) => v.toLocaleString() + " " + currency } },
+        noData: { text: @json(__('admin.no_data')) },
     }).render();
 });
 </script>

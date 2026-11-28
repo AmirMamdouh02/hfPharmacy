@@ -64,32 +64,25 @@ return [
 
     // حالات الطلب
     'status_pending' => 'قيد الانتظار',
+    'status_confirmed' => 'مؤكد',
     'status_processing' => 'قيد التجهيز',
     'status_shipped' => 'في الطريق',
     'status_delivered' => 'تم التوصيل',
     'status_cancelled' => 'ملغي',
+    'status_returned' => 'مرتجع',
 
-    // فروع (تجريبي)
-    'branch_nasr' => 'مدينة نصر',
-    'branch_maadi' => 'المعادي',
-    'branch_zayed' => 'الشيخ زايد',
-
-    // أقسام (تجريبي)
-    'cat_medicines' => 'الأدوية',
-    'cat_skincare' => 'العناية بالبشرة',
-    'cat_baby' => 'الأم والطفل',
-    'cat_vitamins' => 'الفيتامينات',
-    'cat_devices' => 'الأجهزة الطبية',
+    // مقارنات
+    'vs_yesterday' => 'عن امبارح',
+    'vs_last_month' => 'عن الشهر اللي فات',
+    'no_comparison' => 'لا توجد بيانات للمقارنة',
+    'total_label' => 'الإجمالي',
+    'new_this_month' => ':count عميل جديد هذا الشهر',
+    'no_data' => 'لا توجد بيانات',
 
     // النشاطات
+    'act_order_pending' => 'طلب جديد',
     'act_order_delivered' => 'تم توصيل الطلب',
-    'act_prescription' => 'تم رفع روشتة جديدة',
-    'act_low_stock' => 'تنبيه مخزون منخفض لـ',
-    'act_new_customer' => 'عميل جديد سجّل:',
     'act_order_cancelled' => 'تم إلغاء الطلب',
-
-    // الوقت
-    'time_min' => ':n د',
-    'time_hour' => ':n س',
-    'time_day' => ':n يوم',
+    'act_prescription' => 'تم رفع روشتة جديدة',
+    'act_new_customer' => 'عميل جديد سجّل:',
 ];

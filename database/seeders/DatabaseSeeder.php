@@ -2,24 +2,27 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * بيانات تجريبية لصيدليات H&F.
+     * التشغيل: php artisan migrate:fresh --seed
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        DB::transaction(function () {
+            $this->call([
+                SettingSeeder::class,
+                BranchSeeder::class,
+                CatalogSeeder::class,
+                UserSeeder::class,
+                CouponSeeder::class,
+                PrescriptionSeeder::class,
+                OrderSeeder::class,
+            ]);
+        });
     }
 }

@@ -64,32 +64,25 @@ return [
 
     // Order statuses
     'status_pending' => 'Pending',
+    'status_confirmed' => 'Confirmed',
     'status_processing' => 'Processing',
     'status_shipped' => 'Shipped',
     'status_delivered' => 'Delivered',
     'status_cancelled' => 'Cancelled',
+    'status_returned' => 'Returned',
 
-    // Branches (sample)
-    'branch_nasr' => 'Nasr City',
-    'branch_maadi' => 'Maadi',
-    'branch_zayed' => 'Sheikh Zayed',
-
-    // Categories (sample)
-    'cat_medicines' => 'Medicines',
-    'cat_skincare' => 'Skin Care',
-    'cat_baby' => 'Mother & Baby',
-    'cat_vitamins' => 'Vitamins',
-    'cat_devices' => 'Medical Devices',
+    // Comparisons
+    'vs_yesterday' => 'vs yesterday',
+    'vs_last_month' => 'vs last month',
+    'no_comparison' => 'No data to compare',
+    'total_label' => 'Total',
+    'new_this_month' => ':count new this month',
+    'no_data' => 'No data yet',
 
     // Activity
+    'act_order_pending' => 'New order',
     'act_order_delivered' => 'Order delivered',
-    'act_prescription' => 'New prescription uploaded',
-    'act_low_stock' => 'Low stock alert for',
-    'act_new_customer' => 'New customer signed up:',
     'act_order_cancelled' => 'Order cancelled',
-
-    // Time
-    'time_min' => ':n min',
-    'time_hour' => ':n h',
-    'time_day' => ':n d',
+    'act_prescription' => 'New prescription uploaded',
+    'act_new_customer' => 'New customer signed up:',
 ];
