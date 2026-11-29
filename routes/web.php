@@ -153,6 +153,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
         Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+        Route::get('orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
         Route::post('orders/{order}/refund', [OrderController::class, 'refund'])->name('orders.refund')->middleware('staff:admin');
 
         // الروشتات: الأدمن كل الفروع، والصيدلي فرعه + الروشتات اللي ملهاش فرع

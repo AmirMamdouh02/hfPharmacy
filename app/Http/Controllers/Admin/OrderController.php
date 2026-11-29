@@ -104,6 +104,17 @@ class OrderController extends Controller
         ]);
     }
 
+    /** إيصال صغير لطابعات الكاشير الحرارية (58 أو 80 مم) */
+    public function receipt(Request $request, Order $order): View
+    {
+        abort_unless($order->isVisibleTo($request->user()), 403);
+
+        return view('admin.orders.receipt', [
+            'order' => $order->load(['items', 'branch', 'coupon']),
+            'width' => $request->integer('w') === 58 ? 58 : 80,
+        ]);
+    }
+
     /** استرداد مبلغ طلب أونلاين اتلغى (الأدمن بس) */
     public function refund(Order $order, \App\Services\Payments\PaymentService $payments): RedirectResponse
     {

@@ -79,4 +79,6 @@ return [
     'print_invoice' => 'Print invoice',
     'print' => 'Print',
     'invoice_thanks' => 'Thank you for choosing H&F Pharmacies — get well soon.',
+    'print_receipt' => 'Receipt',
+    'receipt_thanks' => 'Thank you · Get well soon',
 ];

@@ -11,6 +11,14 @@
 
 @section('actions')
     <a href="{{ route('admin.orders.invoice', $order) }}" target="_blank" class="btn btn-outline-primary"><i class="bi bi-printer"></i> {{ __('orders.print_invoice') }}</a>
+    <div class="btn-group">
+        <a href="{{ route('admin.orders.receipt', $order) }}" target="_blank" class="btn btn-outline-secondary"><i class="bi bi-receipt"></i> {{ __('orders.print_receipt') }}</a>
+        <button type="button" class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-label="58mm"></button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{{ route('admin.orders.receipt', [$order, 'w' => 80]) }}" target="_blank">80 mm</a></li>
+            <li><a class="dropdown-item" href="{{ route('admin.orders.receipt', [$order, 'w' => 58]) }}" target="_blank">58 mm</a></li>
+        </ul>
+    </div>
 @endsection
 
 @php
