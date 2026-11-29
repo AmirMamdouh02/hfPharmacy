@@ -16,7 +16,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('title')@yield('title') | @endif{{ $s['name'] }}</title>
     <meta name="description" content="@yield('description', __('store.meta_description', ['name' => $s['name']]))">
-    <meta name="theme-color" content="#012970">
+    <meta name="theme-color" content="#2b3990">
     <meta property="og:site_name" content="{{ $s['name'] }}">
     <meta property="og:title" content="@hasSection('title')@yield('title') | @endif{{ $s['name'] }}">
     <meta property="og:description" content="@yield('description', __('store.meta_description', ['name' => $s['name']]))">
@@ -219,7 +219,7 @@
     </div>
     <div class="offcanvas-body p-0">
         <div class="p-3 d-flex gap-2">
-            <a href="{{ route('store.prescriptions.upload') }}" class="btn btn-teal flex-fill"><i class="bi bi-file-earmark-medical"></i> {{ __('account.upload_rx') }}</a>
+            <a href="{{ route('store.prescriptions.upload') }}" class="btn btn-accent flex-fill"><i class="bi bi-file-earmark-medical"></i> {{ __('account.upload_rx') }}</a>
             @guest<a href="{{ route('store.login') }}" class="btn btn-soft flex-fill"><i class="bi bi-person"></i> {{ __('account.login_btn') }}</a>@endguest
         </div>
         <div class="list-group list-group-flush">

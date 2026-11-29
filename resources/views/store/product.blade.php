@@ -66,7 +66,7 @@
                 @else
                     <span class="pd-chip no"><i class="bi bi-x-circle"></i> {{ __('store.out_of_stock_short') }}</span>
                 @endif
-                @if ($product->requires_prescription)<span class="pd-chip" style="background:#e7f5ff;color:#0b7285"><i class="bi bi-file-earmark-medical"></i> {{ __('store.rx_required') }}</span>@endif
+                @if ($product->requires_prescription)<span class="pd-chip" style="background: var(--primary-soft); color: var(--primary)"><i class="bi bi-file-earmark-medical"></i> {{ __('store.rx_required') }}</span>@endif
                 @if ($product->active_ingredient)<span class="pd-chip"><i class="bi bi-capsule"></i> <bdi>{{ $product->active_ingredient }}</bdi></span>@endif
                 @if ($product->strength)<span class="pd-chip"><bdi>{{ $product->strength }}</bdi></span>@endif
             </div>

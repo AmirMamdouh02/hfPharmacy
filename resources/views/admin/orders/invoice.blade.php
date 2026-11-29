@@ -16,28 +16,28 @@
     <style>
         * { box-sizing: border-box; }
         body { font-family: {{ $isRtl ? '"Cairo"' : '"Nunito"' }}, sans-serif; color: #1f2937; margin: 0; background: #eef1f7; font-size: 14px; }
-        .sheet { max-width: 800px; margin: 24px auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 0 30px rgba(1, 41, 112, .08); }
-        .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #4154f1; padding-bottom: 16px; margin-bottom: 20px; }
-        .brand { font-size: 26px; font-weight: 700; color: #012970; }
+        .sheet { max-width: 800px; margin: 24px auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 0 30px rgba(27, 36, 100, .08); }
+        .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #2b3990; padding-bottom: 16px; margin-bottom: 20px; }
+        .brand { font-size: 26px; font-weight: 700; color: #1b2464; }
         .brand small { display: block; font-size: 13px; color: #6b7280; font-weight: 400; }
         .inv-title { text-align: end; }
-        .inv-title h1 { margin: 0; font-size: 22px; color: #4154f1; letter-spacing: 1px; }
+        .inv-title h1 { margin: 0; font-size: 22px; color: #2b3990; letter-spacing: 1px; }
         .muted { color: #6b7280; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-        .box { background: #f6f9ff; border-radius: 6px; padding: 12px 14px; }
-        .box h3 { margin: 0 0 6px; font-size: 13px; color: #4154f1; text-transform: uppercase; }
+        .box { background: #f5f6fc; border-radius: 6px; padding: 12px 14px; }
+        .box h3 { margin: 0 0 6px; font-size: 13px; color: #2b3990; text-transform: uppercase; }
         table { width: 100%; border-collapse: collapse; }
-        th { background: #012970; color: #fff; padding: 8px 10px; font-size: 13px; text-align: start; }
+        th { background: #1b2464; color: #fff; padding: 8px 10px; font-size: 13px; text-align: start; }
         td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
         .num { text-align: end; white-space: nowrap; direction: ltr; }
         html[dir="rtl"] .num { text-align: left; }
         .totals { width: 300px; margin-inline-start: auto; margin-top: 14px; }
         .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
-        .totals .grand { border-top: 2px solid #012970; margin-top: 6px; padding-top: 8px; font-size: 18px; font-weight: 700; color: #012970; }
+        .totals .grand { border-top: 2px solid #1b2464; margin-top: 6px; padding-top: 8px; font-size: 18px; font-weight: 700; color: #1b2464; }
         .foot { margin-top: 30px; text-align: center; font-size: 12px; color: #6b7280; border-top: 1px dashed #d1d5db; padding-top: 12px; }
         .toolbar { max-width: 800px; margin: 16px auto 0; display: flex; gap: 8px; justify-content: flex-end; }
-        .toolbar button { background: #4154f1; color: #fff; border: 0; border-radius: 6px; padding: 8px 18px; font: inherit; cursor: pointer; }
-        .toolbar button.secondary { background: #fff; color: #012970; border: 1px solid #cdd3e4; }
+        .toolbar button { background: #2b3990; color: #fff; border: 0; border-radius: 6px; padding: 8px 18px; font: inherit; cursor: pointer; }
+        .toolbar button.secondary { background: #fff; color: #1b2464; border: 1px solid #cdd3e4; }
         bdi { unicode-bidi: isolate; }
         @media print {
             body { background: #fff; }
