@@ -22,7 +22,17 @@ class AccountController extends Controller
             ->with('branch')->withCount('items')
             ->latest()->paginate(10);
 
-        return view('store.account.orders', ['orders' => $orders]);
+        $user = $request->user();
+
+        return view('store.account.orders', [
+            'orders' => $orders,
+            'stats' => [
+                'orders' => $user->orders()->count(),
+                'active' => $user->orders()->whereIn('status', ['pending', 'confirmed', 'processing', 'shipped'])->count(),
+                'prescriptions' => $user->prescriptions()->count(),
+                'wishlist' => $user->wishlist()->count(),
+            ],
+        ]);
     }
 
     public function order(Request $request, Order $order): View

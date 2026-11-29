@@ -18,8 +18,9 @@
         <div class="col-lg-9">
 
             @if ($justPlaced)
+                <div class="mb-3">@include('store.partials.checkout-steps', ['active' => 3])</div>
                 <div class="placed-banner mb-4">
-                    <i class="bi bi-check-circle-fill"></i>
+                    <span class="placed-check"><i class="bi bi-check-lg"></i></span>
                     <div>
                         <h2 class="h5 fw-bold mb-1">{{ __('account.placed_title') }}</h2>
                         <div>{{ __('account.placed_text', ['number' => $order->number]) }}</div>
@@ -32,7 +33,8 @@
 
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                 <div>
-                    <h1 class="page-title"><bdi>{{ $order->number }}</bdi></h1>
+                    <h1 class="page-title"><span class="pt-icon"><i class="bi bi-receipt"></i></span><bdi>{{ $order->number }}</bdi>
+                        <span class="badge rounded-pill bg-{{ $order->statusColor() }} fs-6 ms-1">{{ __('account.status_'.$order->status) }}</span></h1>
                     <div class="small text-muted">{{ $order->created_at->translatedFormat('d M Y – H:i') }}</div>
                 </div>
                 @if ($canCancel)
@@ -44,7 +46,7 @@
             </div>
 
             {{-- Status --}}
-            <div class="cart-box p-4 mb-4">
+            <div class="cart-box track-box p-4 mb-4">
                 @if ($ended)
                     <div class="text-center text-{{ $order->statusColor() }}">
                         <i class="bi {{ \App\Models\Order::STATUS_ICONS[$order->status] }} fs-1"></i>
@@ -65,6 +67,7 @@
 
             <div class="row g-4">
                 <div class="col-md-7">
+                    <h2 class="h6 fw-bold text-navy mb-2"><i class="bi bi-box-seam text-primary"></i> {{ __('store.order_items') }}</h2>
                     <div class="cart-box">
                         @foreach ($order->items as $item)
                             <div class="cart-line">
@@ -85,6 +88,7 @@
                     @endif
                 </div>
                 <div class="col-md-5">
+                    <h2 class="h6 fw-bold text-navy mb-2"><i class="bi bi-receipt text-primary"></i> {{ __('store.order_details') }}</h2>
                     <div class="summary-box position-static">
                         <div class="d-flex justify-content-between mb-2"><span>{{ __('orders.subtotal') }}</span><span>{{ $money($order->subtotal) }}</span></div>
                         @if ((float) $order->discount > 0)

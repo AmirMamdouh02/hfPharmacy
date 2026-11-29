@@ -7,11 +7,11 @@
     <div class="row g-4">
         <div class="col-lg-3">@include('store.account._layout')</div>
         <div class="col-lg-9">
-            <h1 class="page-title mb-3">{{ __('notify.my_notifications') }}</h1>
+            <h1 class="page-title mb-3"><span class="pt-icon"><i class="bi bi-bell"></i></span>{{ __('notify.my_notifications') }}</h1>
 
             @if ($items->isEmpty())
-                <div class="empty-state">
-                    <i class="bi bi-bell"></i>
+                <div class="empty-state empty-card">
+                    <span class="empty-icon"><i class="bi bi-bell"></i></span>
                     <h5>{{ __('notify.none') }}</h5>
                     <p class="text-muted">{{ __('notify.none_text') }}</p>
                 </div>

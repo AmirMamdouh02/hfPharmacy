@@ -5,7 +5,9 @@
 @php $err = fn ($f) => $errors->has($f) ? 'is-invalid' : ''; @endphp
 
 @section('content')
-<div class="container py-5">
+<div class="container py-4 py-lg-5">
+<div class="auth-split">
+    @include('store.partials.auth-perks')
     <div class="auth-card">
         <div class="text-center mb-4">
             <span class="auth-icon"><i class="bi bi-person-plus"></i></span>
@@ -56,5 +58,6 @@
             {{ __('account.have_account') }} <a href="{{ route('store.login') }}" class="fw-bold">{{ __('account.login_btn') }}</a>
         </div>
     </div>
+</div>
 </div>
 @endsection

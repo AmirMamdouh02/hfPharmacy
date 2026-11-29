@@ -3,7 +3,9 @@
 @section('title', __('account.login_title'))
 
 @section('content')
-<div class="container py-5">
+<div class="container py-4 py-lg-5">
+<div class="auth-split">
+    @include('store.partials.auth-perks')
     <div class="auth-card">
         <div class="text-center mb-4">
             <span class="auth-icon"><i class="bi bi-person-circle"></i></span>
@@ -40,5 +42,6 @@
             {{ __('account.no_account') }} <a href="{{ route('store.register') }}" class="fw-bold">{{ __('account.register_now') }}</a>
         </div>
     </div>
+</div>
 </div>
 @endsection

@@ -156,6 +156,36 @@ class StoreWishlistAndPagesTest extends TestCase
         $this->get('/not-a-page')->assertNotFound();
     }
 
+    // ===================== Cart / account pages =====================
+
+    public function test_guest_cart_survives_sign_in_and_cart_shows_progress_and_suggestions(): void
+    {
+        $p = $this->product('Panadol');
+        $this->product('Brufen');
+        User::factory()->create(['phone' => '01000000009']);
+
+        $this->post(route('store.cart.add'), ['product_id' => $p->id, 'quantity' => 2]);
+        $this->post(route('store.login.store'), ['login' => '01000000009', 'password' => 'password'])->assertRedirect();
+        $this->assertAuthenticated();
+
+        $this->get(route('store.cart'))->assertOk()
+            ->assertSee('Panadol عربي')
+            ->assertSee(__('store.step_details'))
+            ->assertSee(__('store.you_may_need'))
+            ->assertSee('Brufen عربي');
+    }
+
+    public function test_account_orders_page_shows_stats(): void
+    {
+        $user = $this->customer();
+        $user->wishlist()->attach($this->product('Panadol')->id);
+
+        $this->actingAs($user)->get(route('store.account'))->assertOk()
+            ->assertSee(__('store.stat_orders'))
+            ->assertSee(__('store.stat_wishlist'))
+            ->assertSee('data-count="1"', false);
+    }
+
     public function test_register_page_links_to_terms(): void
     {
         $this->get(route('store.register'))->assertOk()->assertSee(route('store.page', 'terms'));

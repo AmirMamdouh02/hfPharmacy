@@ -8,13 +8,13 @@
         <div class="col-lg-3">@include('store.account._layout')</div>
         <div class="col-lg-9">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h1 class="page-title">{{ __('account.my_prescriptions') }}</h1>
+                <h1 class="page-title"><span class="pt-icon"><i class="bi bi-file-earmark-medical"></i></span>{{ __('account.my_prescriptions') }}</h1>
                 <a href="{{ route('store.prescriptions.upload') }}" class="btn btn-primary"><i class="bi bi-cloud-arrow-up"></i> {{ __('account.upload_rx') }}</a>
             </div>
 
             @if ($prescriptions->isEmpty())
-                <div class="empty-state">
-                    <i class="bi bi-file-earmark-medical"></i>
+                <div class="empty-state empty-card">
+                    <span class="empty-icon"><i class="bi bi-file-earmark-medical"></i></span>
                     <h5>{{ __('account.no_rx') }}</h5>
                     <p class="text-muted">{{ __('account.no_rx_text') }}</p>
                 </div>

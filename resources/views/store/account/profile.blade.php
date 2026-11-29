@@ -9,10 +9,10 @@
     <div class="row g-4">
         <div class="col-lg-3">@include('store.account._layout')</div>
         <div class="col-lg-9">
-            <h1 class="page-title mb-3">{{ __('account.profile') }}</h1>
+            <h1 class="page-title mb-3"><span class="pt-icon"><i class="bi bi-person"></i></span>{{ __('account.profile') }}</h1>
 
             {{-- Personal --}}
-            <div class="cart-box p-4 mb-4">
+            <div class="cart-box section-card p-4 mb-4">
                 <h5 class="fw-bold text-navy mb-3">{{ __('account.personal_info') }}</h5>
                 <form method="POST" action="{{ route('store.account.profile.update') }}" class="row g-3" novalidate>
                     @csrf @method('PUT')
@@ -36,7 +36,7 @@
             </div>
 
             {{-- Addresses --}}
-            <div class="cart-box p-4 mb-4" id="addresses">
+            <div class="cart-box section-card p-4 mb-4" id="addresses">
                 <h5 class="fw-bold text-navy mb-3">{{ __('customers.addresses') }}</h5>
                 <div class="row g-3 mb-3">
                     @forelse ($addresses as $a)
@@ -86,7 +86,7 @@
             </div>
 
             {{-- Password --}}
-            <div class="cart-box p-4">
+            <div class="cart-box section-card p-4">
                 <h5 class="fw-bold text-navy mb-3">{{ __('account.change_password') }}</h5>
                 <form method="POST" action="{{ route('store.account.password.update') }}" class="row g-3" novalidate>
                     @csrf @method('PUT')

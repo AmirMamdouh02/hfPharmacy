@@ -18,9 +18,26 @@
 @endphp
 
 @section('content')
-<div class="container py-4">
-    <h1 class="page-title mb-1"><i class="bi bi-shield-lock"></i> {{ __('checkout.title') }}</h1>
-    <p class="text-muted small mb-4">{{ __('checkout.subtitle') }}</p>
+<section class="page-band">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb small mb-1">
+                        <li class="breadcrumb-item"><a href="{{ route('store.home') }}">{{ __('admin.home') }}</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('store.cart') }}">{{ __('store.cart') }}</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ __('checkout.title') }}</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title"><span class="pt-icon"><i class="bi bi-shield-lock"></i></span>{{ __('checkout.title') }}</h1>
+                <p class="text-muted small mb-0 mt-1">{{ __('checkout.subtitle') }}</p>
+            </div>
+            @include('store.partials.checkout-steps', ['active' => 2])
+        </div>
+    </div>
+</section>
+
+<div class="container pb-4">
 
     @foreach ($notices as $notice)
         <div class="alert alert-warning py-2 small">{{ $notice }}</div>
@@ -39,7 +56,7 @@
 
                 {{-- 1. Delivery type --}}
                 <div class="co-step">
-                    <h5><span class="co-num">{{ ++$step }}</span> {{ __('checkout.how_receive') }}</h5>
+                    <h5><span class="co-num">{{ ++$step }}</span> {{ __('checkout.how_receive') }} <i class="bi bi-signpost-split co-h-icon"></i></h5>
                     <div class="row g-2">
                         <div class="col-sm-6">
                             <label class="co-option">
@@ -60,7 +77,7 @@
 
                 {{-- 2. Address --}}
                 <div class="co-step" id="address-step">
-                    <h5><span class="co-num">{{ ++$step }}</span> {{ __('checkout.address') }}</h5>
+                    <h5><span class="co-num">{{ ++$step }}</span> {{ __('checkout.address') }} <i class="bi bi-geo-alt co-h-icon"></i></h5>
                     @error('address_id')<div class="text-danger small mb-2">{{ $message }}</div>@enderror
                     <div class="d-grid gap-2">
                         @foreach ($addresses as $a)
@@ -134,7 +151,7 @@
                 {{-- 4. Prescription --}}
                 @if ($has_rx)
                     <div class="co-step co-rx">
-                        <h5><span class="co-num">{{ ++$step }}</span> {{ __('checkout.prescription') }}</h5>
+                        <h5><span class="co-num">{{ ++$step }}</span> {{ __('checkout.prescription') }} <i class="bi bi-file-earmark-medical co-h-icon"></i></h5>
                         <p class="small text-muted">{{ __('checkout.rx_text') }}</p>
                         <div class="mb-2 small fw-semibold">
                             {{ __('checkout.rx_items') }}:
@@ -166,7 +183,7 @@
 
                 {{-- 5. Payment --}}
                 <div class="co-step">
-                    <h5><span class="co-num">{{ ++$step }}</span> {{ __('checkout.payment') }}</h5>
+                    <h5><span class="co-num">{{ ++$step }}</span> {{ __('checkout.payment') }} <i class="bi bi-wallet2 co-h-icon"></i></h5>
                     <div class="row g-2">
                         @foreach ($paymentMethods as $m)
                             <div class="col-sm-4">
@@ -181,7 +198,7 @@
 
                 {{-- 6. Notes --}}
                 <div class="co-step">
-                    <h5><span class="co-num">{{ ++$step }}</span> {{ __('checkout.notes') }} <small class="text-muted fw-normal">({{ __('account.optional') }})</small></h5>
+                    <h5><span class="co-num">{{ ++$step }}</span> {{ __('checkout.notes') }} <i class="bi bi-chat-left-text co-h-icon"></i> <small class="text-muted fw-normal">({{ __('account.optional') }})</small></h5>
                     <textarea name="notes" rows="2" class="form-control" placeholder="{{ __('checkout.notes_placeholder') }}">{{ old('notes') }}</textarea>
                 </div>
             </div>
@@ -189,7 +206,7 @@
             {{-- ===== Summary ===== --}}
             <div class="col-lg-4">
                 <div class="summary-box">
-                    <h5 class="fw-bold text-navy mb-3">{{ __('store.order_summary') }}</h5>
+                    <h5 class="summary-title"><i class="bi bi-receipt"></i> {{ __('store.order_summary') }}</h5>
                     <div class="co-items">
                         @foreach ($lines as $l)
                             <div class="d-flex justify-content-between small py-1">
@@ -211,20 +228,21 @@
                     <div class="d-flex justify-content-between mb-2 text-success {{ $quote['discount'] > 0 ? '' : 'd-none' }}" id="q-discount-row"><span>{{ __('orders.discount') }}</span><span id="q-discount">− {{ $money($quote['discount']) }}</span></div>
                     <div class="d-flex justify-content-between mb-2"><span>{{ __('orders.delivery_fee') }}</span><span id="q-delivery">{{ $quote['delivery_fee'] > 0 ? $money($quote['delivery_fee']) : __('orders.free') }}</span></div>
                     <hr>
-                    <div class="d-flex justify-content-between fw-bold fs-4 text-navy"><span>{{ __('admin.total') }}</span><span id="q-total">{{ $money($quote['total']) }}</span></div>
+                    <div class="sum-total mt-0 pt-0 border-0"><span>{{ __('admin.total') }}</span><span id="q-total">{{ $money($quote['total']) }}</span></div>
 
                     <div class="form-check mt-3">
                         <input class="form-check-input {{ $err('agree') }}" type="checkbox" name="agree" value="1" id="agree" @checked(old('agree'))>
                         <label class="form-check-label small" for="agree">{{ __('checkout.agree') }}</label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-3" id="place-btn" @disabled(! $defaultBranch || ($minOrder > 0 && $subtotal < $minOrder))>
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-3 btn-shine" id="place-btn" @disabled(! $defaultBranch || ($minOrder > 0 && $subtotal < $minOrder))>
                         <i class="bi bi-check2-circle"></i> {{ __('checkout.place_order') }}
                     </button>
                     @if ($minOrder > 0 && $subtotal < $minOrder)
                         <div class="alert alert-warning small mt-2 mb-0">{{ __('store.min_order', ['amount' => $money($minOrder)]) }}</div>
                     @endif
                     <div class="small text-muted text-center mt-2"><i class="bi bi-info-circle"></i> {{ __('checkout.confirm_note') }}</div>
+                    @include('store.partials.secure-list')
                 </div>
             </div>
         </div>

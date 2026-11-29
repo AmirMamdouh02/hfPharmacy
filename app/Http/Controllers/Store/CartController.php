@@ -25,7 +25,25 @@ class CartController extends Controller
             'freeOver' => $freeOver,
             'minOrder' => $minOrder,
             'toFree' => $freeOver > 0 ? max(0, $freeOver - $summary['subtotal']) : null,
+            'suggestions' => $this->suggestions($summary['lines']),
         ]);
+    }
+
+    /** "ممكن تحتاج كمان": منتجات متوفرة من نفس أقسام اللي في السلة (من غير روشتة) */
+    private function suggestions($lines)
+    {
+        if ($lines->isEmpty()) {
+            return collect();
+        }
+
+        $inCart = $lines->pluck('product.id');
+
+        return Product::visible()->withAvailability()->with(['category.parent', 'brand'])
+            ->whereIn('category_id', $lines->pluck('product.category_id')->unique())
+            ->whereNotIn('id', $inCart)
+            ->where('requires_prescription', false)
+            ->inRandomOrder()->limit(10)->get()
+            ->filter->inStock()->take(5)->values();
     }
 
     public function add(Request $request): JsonResponse|RedirectResponse

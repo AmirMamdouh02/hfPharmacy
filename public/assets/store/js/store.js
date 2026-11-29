@@ -49,7 +49,8 @@
         body: JSON.stringify({ product_id: Number(btn.dataset.addToCart), quantity }),
       });
       const data = await res.json();
-      if (typeof data.count === "number") setCartCount(data.count);
+      if (data.ok) { window.StoreFx?.flyToCart(btn); window.StoreFx?.added(btn); }
+      if (typeof data.count === "number") setTimeout(() => setCartCount(data.count), data.ok ? 650 : 0);
       toast(data.message || (data.errors && Object.values(data.errors)[0][0]), !!data.ok, !!data.ok);
     } catch (err) {
       toast("Error", false);
@@ -168,6 +169,9 @@
         b.title = label;
         const icon = b.querySelector("i");
         if (icon) icon.className = `bi ${data.saved ? "bi-heart-fill" : "bi-heart"}`;
+        b.classList.remove("pop");
+        void b.offsetWidth;
+        if (data.saved) b.classList.add("pop");
       });
       document.querySelectorAll("[data-wishlist-count]").forEach((c) => {
         c.textContent = data.count;
@@ -230,6 +234,104 @@
     window.addEventListener("resize", update);
     update();
   });
+
+  // ==========================================================
+  // Animations (كلها بتتلغي لو المستخدم مفعّل "تقليل الحركة")
+  // ==========================================================
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ----- Scroll reveal: العناصر بتظهر بالتدريج وإنت نازل -----
+  const REVEAL = [
+    ".section-head", ".cat-tile", ".trust-item", ".need-chip", ".promo", ".how-step", ".brand-chip",
+    ".faq .accordion-item", ".help-card", ".branch-box", ".product-grid > .product-card", ".deals-band",
+    ".order-card", ".stat-card", ".co-step", ".cart-line", ".text-block", ".contact-card", ".rx-card",
+    ".address-card", ".section-card", ".notif-row", ".pd-section", ".pd-tabs", ".cta-band", ".page-card",
+    ".footer-perks .trust-item", ".acc-welcome", ".empty-card",
+  ].join(",");
+  if (!calm && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    const vh = window.innerHeight;
+    document.querySelectorAll(REVEAL).forEach((el) => {
+      if (el.closest(".mega, .offcanvas, .dropdown-menu, .scroller-track, .tab-pane:not(.active)")) return;
+      // اللي ظاهر أصلًا أول ما الصفحة تفتح بيفضل زي ما هو (من غير أنيميشن)
+      if (el.getBoundingClientRect().top < vh) return;
+      // تأخير بسيط متدرج بين العناصر الأخوات (أقصى حد 0.4 ثانية)
+      const idx = [...el.parentElement.children].indexOf(el);
+      el.style.setProperty("--d", `${Math.min(idx, 8) * 0.05}s`);
+      el.classList.add("reveal");
+      io.observe(el);
+    });
+  }
+
+  // ----- شريط التوصيل المجاني بيتملى -----
+  document.querySelectorAll("[data-grow]").forEach((el) => setTimeout(() => el.classList.add("grown"), 250));
+
+  // ----- خط التتبع في صفحة الطلب بيتلوّن لحد الخطوة الحالية -----
+  document.querySelectorAll(".track").forEach((t) => {
+    const steps = [...t.querySelectorAll(".track-step")];
+    const cur = steps.findIndex((s) => s.classList.contains("current"));
+    if (cur > 0) t.style.setProperty("--done", `${(cur / (steps.length - 1)) * 100}%`);
+  });
+
+  // ----- الأرقام في كروت الحساب بتعد من 0 -----
+  if (!calm) document.querySelectorAll("[data-count]").forEach((el) => {
+    const end = Number(el.dataset.count);
+    if (!end) return;
+    const t0 = performance.now();
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
+  // ----- حذف منتج من السلة: يختفي بنعومة قبل ما الصفحة تتحدث -----
+  document.querySelectorAll("[data-remove-line]").forEach((form) => form.addEventListener("submit", (e) => {
+    const line = form.closest(".cart-line");
+    if (calm || !line || form.dataset.going) return;
+    e.preventDefault();
+    form.dataset.going = "1";
+    line.classList.add("removing");
+    setTimeout(() => form.submit(), 280);
+  }));
+
+  // ----- "تطير" للسلة لما تضيف منتج -----
+  window.StoreFx = {
+    flyToCart(btn) {
+      if (calm) return;
+      const target = [...document.querySelectorAll("[data-cart-count]")].map((b) => b.parentElement)
+        .find((el) => el.offsetParent !== null);
+      if (!target) return;
+      const card = btn.closest(".product-card") || document.querySelector(".pd-main");
+      const img = card?.querySelector("img");
+      const from = (card?.querySelector(".product-media, .pd-main") || btn).getBoundingClientRect();
+      const to = target.getBoundingClientRect();
+      const ghost = document.createElement("div");
+      ghost.className = "fly-ghost";
+      ghost.innerHTML = img ? `<img src="${esc(img.src)}" alt="">` : `<i class="bi bi-bag-plus"></i>`;
+      ghost.style.left = `${from.left + from.width / 2 - 27}px`;
+      ghost.style.top = `${from.top + from.height / 2 - 27}px`;
+      document.body.appendChild(ghost);
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      requestAnimationFrame(() => {
+        ghost.style.transform = `translate(${dx}px, ${dy}px) scale(.25)`;
+        ghost.style.opacity = ".3";
+      });
+      setTimeout(() => ghost.remove(), 800);
+    },
+    added(btn) {
+      if (!btn.classList.contains("btn-add")) return;
+      const icon = btn.querySelector("i");
+      const old = icon?.className;
+      btn.classList.add("added");
+      if (icon) icon.className = "bi bi-check-lg";
+      setTimeout(() => { btn.classList.remove("added"); if (icon) icon.className = old; }, 1400);
+    },
+  };
 
   // ===== Copy link =====
   document.addEventListener("click", async (e) => {
