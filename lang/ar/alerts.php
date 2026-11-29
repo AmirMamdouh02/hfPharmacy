@@ -17,4 +17,5 @@ return [
     'staff_no_branch' => ':count صيدلي مش مربوط بفرع',
     'coupons_expiring' => ':count كوبون بيخلص خلال 3 أيام',
     'consultations' => ':count استشارة مستنية رد',
+    'stock_waiting' => ':count منتج خلص وفيه عملاء مستنيينه',
 ];

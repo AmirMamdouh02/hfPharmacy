@@ -233,4 +233,10 @@ return [
     'hx_off' => 'off',
     'hx_deal' => 'Top deal',
     'hx_scroll' => 'Scroll',
+    'notify_me' => 'Notify me',
+    'notify_hint' => 'Leave your number and we will text you when it is back.',
+    'notify_saved' => 'Done! We will text you as soon as it is back in stock.',
+    'notify_sms' => ':store: :name is back in stock! Order it here: :url',
+    'notify_back_title' => 'Back in stock',
+    'notify_back_body' => ':name is back in stock, order it before it runs out.',
 ];

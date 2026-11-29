@@ -61,6 +61,13 @@ class AdminAlerts
                 $lateConsult ? __('alerts.late', ['count' => $lateConsult]) : null));
         }
 
+        // ===== عملاء مستنيين منتجات خلصت =====
+        $waitingProducts = \App\Models\StockAlert::whereNull('notified_at')->distinct()->count('product_id');
+        if ($waitingProducts) {
+            $alerts->push($this->item('stock_waiting', 'bi-bell', 'info', $waitingProducts,
+                route('admin.products.index', ['stock' => 'out'])));
+        }
+
         // ===== مخزون (عدد المنتجات، مش عدد صفوف الفروع) =====
         $products = fn (string $condition) => Stock::query()
             ->condition($condition, $branchId)

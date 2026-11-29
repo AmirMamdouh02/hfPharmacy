@@ -17,4 +17,5 @@ return [
     'staff_no_branch' => ':count pharmacist(s) without a branch',
     'coupons_expiring' => ':count coupon(s) ending within 3 days',
     'consultations' => ':count consultation(s) awaiting a reply',
+    'stock_waiting' => ':count out-of-stock product(s) with customers waiting',
 ];

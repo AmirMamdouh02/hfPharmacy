@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'number', 'user_id', 'branch_id', 'coupon_id', 'prescription_id', 'status', 'delivery_type',
     'payment_method', 'payment_status', 'customer_name', 'customer_phone', 'shipping_address',
+    'delivery_zone_id', 'delivery_zone_name', 'points_used', 'points_discount', 'points_earned', 'courier_id',
     'subtotal', 'discount', 'delivery_fee', 'total', 'notes', 'delivered_at',
 ])]
 class Order extends Model
@@ -50,6 +51,7 @@ class Order extends Model
             'discount' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
             'total' => 'decimal:2',
+            'points_discount' => 'decimal:2',
             'delivered_at' => 'datetime',
         ];
     }
@@ -105,6 +107,16 @@ class Order extends Model
     }
 
     public const PAYMENT_STATUS_COLORS = ['unpaid' => 'secondary', 'paid' => 'success', 'refund_pending' => 'danger', 'refunded' => 'dark'];
+
+    public function courier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'courier_id');
+    }
+
+    public function deliveryZone(): BelongsTo
+    {
+        return $this->belongsTo(DeliveryZone::class);
+    }
 
     public function payments(): HasMany
     {

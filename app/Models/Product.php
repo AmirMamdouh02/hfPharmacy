@@ -146,4 +146,16 @@ class Product extends Model
     {
         return $this->isOnSale() ? (int) round((1 - (float) $this->sale_price / (float) $this->price) * 100) : null;
     }
+
+    /** "اتشرى معاه": منتجات الصيدلي اختارها للمنتج ده */
+    public function suggestions(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'product_suggestions', 'product_id', 'suggested_id')
+            ->withPivot('sort')->orderByPivot('sort');
+    }
+
+    public function stockAlerts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StockAlert::class);
+    }
 }

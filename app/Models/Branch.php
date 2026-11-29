@@ -45,4 +45,9 @@ class Branch extends Model
     {
         return $this->hasMany(User::class)->where('role', 'pharmacist');
     }
+
+    public function zones(): HasMany
+    {
+        return $this->hasMany(DeliveryZone::class)->orderBy('sort_order')->orderBy('id');
+    }
 }

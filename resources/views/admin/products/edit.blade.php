@@ -16,6 +16,10 @@
 @endsection
 
 @section('content')
+@php $waiting = $product->stockAlerts()->whereNull('notified_at')->count(); @endphp
+@if ($waiting)
+    <div class="alert alert-info d-flex align-items-center gap-2"><i class="bi bi-bell"></i> {{ __('products.waiting_customers', ['count' => $waiting]) }}</div>
+@endif
     <form method="POST" action="{{ route('admin.products.update', $product) }}" enctype="multipart/form-data" novalidate>
         @csrf
         @method('PUT')

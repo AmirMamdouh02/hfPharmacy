@@ -85,4 +85,5 @@ return [
         'stock_low_stock_threshold' => 'Alert at',
         'stock_expiry_date' => 'Expiry date',
     ],
+    'waiting_customers' => ':count customer(s) are waiting for this product and will be texted once stock is added.',
 ];

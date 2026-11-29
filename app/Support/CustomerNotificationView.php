@@ -32,6 +32,14 @@ class CustomerNotificationView
         $d = $n->data;
         $event = $d['event'] ?? '';
 
+        if (($d['kind'] ?? null) === 'stock') {
+            $name = app()->getLocale() === 'en' ? ($d['name_en'] ?? '') : ($d['name_ar'] ?? '');
+
+            return self::make($n, 'bi-box-seam', 'success',
+                __('store.notify_back_title'), __('store.notify_back_body', ['name' => $name]),
+                route('store.product', $d['slug'] ?? ''));
+        }
+
         if (($d['kind'] ?? null) === 'consultation') {
             $params = ['code' => $d['code'] ?? ''];
 

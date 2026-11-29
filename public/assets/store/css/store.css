@@ -1163,3 +1163,7 @@ html[dir="rtl"] .post-card:hover .post-more i { transform: translateX(-4px); }
 .svc-card small { color: var(--muted); font-size: 14px; line-height: 1.7; display: block; }
 .svc-go { position: absolute; top: 22px; inset-inline-end: 22px; color: #c3c8e6; transition: .2s; }
 .svc-card:hover .svc-go { color: var(--primary); }
+
+/* Back-in-stock */
+.notify-box { background: var(--bg-soft); border: 1px dashed #c3c8e6; border-radius: 16px; padding: 14px; }
+.notify-box .nb-icon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; animation: floaty 3s ease-in-out infinite; }

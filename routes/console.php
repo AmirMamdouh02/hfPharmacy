@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 // الطلبات الأونلاين اللي ما اتدفعتش في الوقت المحدد بتتلغي (محتاج "php artisan schedule:work" أو cron على السيرفر)
 Schedule::command('orders:cancel-unpaid')->everyTenMinutes()->withoutOverlapping();
+// "بلّغني لما يتوفر"
+Schedule::command('stock-alerts:send')->everyTenMinutes()->withoutOverlapping();

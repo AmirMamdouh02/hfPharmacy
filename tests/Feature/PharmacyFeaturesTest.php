@@ -83,6 +83,40 @@ class PharmacyFeaturesTest extends TestCase
         return Order::latest('id')->first();
     }
 
+    // ===================== 5. Back in stock =====================
+
+    public function test_back_in_stock_alert_is_sent_once_when_stock_returns(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $out = $this->product('Brufen', 40); // ملوش مخزون
+
+        $this->get('/product/brufen')->assertOk()->assertSee(__('store.notify_me'));
+        // زائر برقمه، وعميل مسجّل
+        $this->post(route('store.stock-alert', $out), ['phone' => '01099998888'])->assertSessionHas('success');
+        $this->post(route('store.stock-alert', $out), ['phone' => '01099998888'])->assertSessionHas('success'); // تكرار
+        $this->actingAs($this->customer)->post(route('store.stock-alert', $out), ['phone' => $this->customer->phone]);
+        $this->assertSame(2, \App\Models\StockAlert::count());
+        $this->post(route('store.stock-alert', $out), ['phone' => '123'])->assertSessionHasErrors('phone');
+
+        // لسه مفيش مخزون: مفيش رسايل
+        $this->artisan('stock-alerts:send')->assertSuccessful();
+        \Illuminate\Support\Facades\Notification::assertNothingSent();
+
+        // الأدمن شايف إن فيه ناس مستنية
+        $this->actingAs($this->admin)->get(route('admin.products.edit', $out))->assertSee(__('products.waiting_customers', ['count' => 2]));
+
+        Stock::create(['branch_id' => $this->nasr->id, 'product_id' => $out->id, 'quantity' => 5]);
+        $this->artisan('stock-alerts:send')->assertSuccessful();
+        \Illuminate\Support\Facades\Notification::assertSentTo($this->customer, \App\Notifications\BackInStockNotification::class);
+        \Illuminate\Support\Facades\Notification::assertSentOnDemand(\App\Notifications\BackInStockNotification::class,
+            fn ($n, $channels, $notifiable) => $notifiable->routes['sms'] === '01099998888');
+        $this->assertSame(0, \App\Models\StockAlert::whereNull('notified_at')->count());
+
+        // التشغيل التاني ما يبعتش تاني
+        $this->artisan('stock-alerts:send')->assertSuccessful();
+        \Illuminate\Support\Facades\Notification::assertSentToTimes($this->customer, \App\Notifications\BackInStockNotification::class, 1);
+    }
+
     // ===================== 11. Thermal receipt =====================
 
     public function test_thermal_receipt_prints_in_80_and_58_mm(): void

@@ -155,7 +155,19 @@
                         <i class="bi bi-bag-plus"></i> {{ __('store.add_to_cart') }}
                     </button>
                 @else
-                    <div class="alert alert-secondary mb-0 w-100"><i class="bi bi-x-circle"></i> {{ __('store.out_of_stock') }}</div>
+                    <div class="notify-box w-100">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="nb-icon"><i class="bi bi-bell"></i></span>
+                            <div><strong class="text-navy">{{ __('store.out_of_stock') }}</strong><div class="small text-muted">{{ __('store.notify_hint') }}</div></div>
+                        </div>
+                        <form method="POST" action="{{ route('store.stock-alert', $product) }}" class="d-flex gap-2" data-notify-form>
+                            @csrf
+                            <input type="tel" name="phone" dir="ltr" class="form-control @error('phone') is-invalid @enderror" placeholder="01xxxxxxxxx"
+                                   value="{{ old('phone', auth()->user()?->isStaff() ? '' : auth()->user()?->phone) }}" aria-label="{{ __('consultations.phone') }}" required>
+                            <button class="btn btn-primary text-nowrap"><i class="bi bi-bell"></i> {{ __('store.notify_me') }}</button>
+                        </form>
+                        @error('phone')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                    </div>
                 @endif
             </div>
 

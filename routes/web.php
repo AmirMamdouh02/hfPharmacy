@@ -42,6 +42,7 @@ Route::name('store.')->group(function () {
     Route::get('brand/{brand:slug}', [ShopController::class, 'brand'])->name('brand');
     Route::get('search/suggest', [ShopController::class, 'suggest'])->name('search.suggest')->middleware('throttle:60,1');
     Route::get('product/{slug}', [StoreProductController::class, 'show'])->name('product');
+    Route::post('product/{product}/notify-me', [\App\Http\Controllers\Store\StockAlertController::class, 'store'])->name('stock-alert')->middleware('throttle:10,1');
 
     // المدونة والاستشارات
     Route::get('blog', [BlogController::class, 'index'])->name('blog');

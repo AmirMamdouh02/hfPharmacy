@@ -85,4 +85,5 @@ return [
         'stock_low_stock_threshold' => 'حد التنبيه',
         'stock_expiry_date' => 'تاريخ الصلاحية',
     ],
+    'waiting_customers' => ':count عميل مستني المنتج ده يرجع، وهيوصلهم رسالة أول ما المخزون يتزود.',
 ];

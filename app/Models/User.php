@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'phone', 'password', 'role', 'branch_id', 'is_active', 'locale'])]
+#[Fillable(['name', 'email', 'phone', 'password', 'role', 'branch_id', 'is_active', 'locale', 'points'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements HasLocalePreference
 {
@@ -79,6 +79,27 @@ class User extends Authenticatable implements HasLocalePreference
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function isCourier(): bool
+    {
+        return $this->role === 'courier';
+    }
+
+    public function loyaltyTransactions(): HasMany
+    {
+        return $this->hasMany(LoyaltyTransaction::class)->latest('id');
+    }
+
+    public function refillReminders(): HasMany
+    {
+        return $this->hasMany(RefillReminder::class);
+    }
+
+    /** طلبات المندوب */
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(Order::class, 'courier_id');
     }
 
     public function consultations(): HasMany
