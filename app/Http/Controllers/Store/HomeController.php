@@ -25,6 +25,8 @@ class HomeController extends Controller
             'offers' => $base()->whereNotNull('sale_price')->whereColumn('sale_price', '<', 'price')
                 ->orderByRaw('(price - sale_price) / price DESC')->limit(10)->get(),
             'newArrivals' => $base()->latest()->limit(10)->get(),
+            // "حسب المشكلة": من الدليل الصحي (لو موجود)، وإلا الأقسام الفرعية
+            'concerns' => \App\Models\HealthConcern::active()->orderBy('sort_order')->orderBy('id')->get(),
             // "تسوّق حسب احتياجك": الأقسام الفرعية اللي فيها منتجات
             'needs' => Category::whereNotNull('parent_id')->where('is_active', true)
                 ->whereHas('parent', fn ($q) => $q->where('is_active', true))

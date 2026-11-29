@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
                 PrescriptionSeeder::class,
                 OrderSeeder::class,
                 PostSeeder::class,
+                HealthConcernSeeder::class,
             ]);
         });
     }

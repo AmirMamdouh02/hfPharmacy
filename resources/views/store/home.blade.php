@@ -73,7 +73,25 @@
 @endif
 
 {{-- ===== Shop by need ===== --}}
-@if ($needs->isNotEmpty())
+@if ($concerns->isNotEmpty())
+<section class="section-sm">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2><span class="hicon"><i class="bi bi-signpost-split"></i></span>{{ __('guide.title') }}</h2>
+                <p>{{ __('guide.subtitle') }}</p>
+            </div>
+            <a href="{{ route('store.guide') }}" class="head-link">{{ __('store.view_all') }} <i class="bi bi-arrow-{{ $arrow }}"></i></a>
+        </div>
+        <div class="need-row">
+            @foreach ($concerns as $c)
+                <a href="{{ route('store.guide.show', $c->slug) }}" class="need-chip {{ $tones[$loop->index % 6] }}"><i class="bi {{ $c->icon }}"></i>{{ $c->name }}</a>
+            @endforeach
+            <a href="{{ route('store.tools') }}" class="need-chip tone-2"><i class="bi bi-calculator"></i>{{ __('tools.nav') }}</a>
+        </div>
+    </div>
+</section>
+@elseif ($needs->isNotEmpty())
 <section class="section-sm">
     <div class="container">
         <div class="section-head">

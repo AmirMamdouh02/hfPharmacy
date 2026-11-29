@@ -49,6 +49,14 @@ Route::name('store.')->group(function () {
     Route::get('blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
     Route::get('consultations', [StoreConsultationController::class, 'create'])->name('consultations');
 
+    // الدليل حسب المشكلة + الحاسبات الصحية + المقارنة
+    Route::get('guide', [\App\Http\Controllers\Store\GuideController::class, 'index'])->name('guide');
+    Route::get('guide/{slug}', [\App\Http\Controllers\Store\GuideController::class, 'show'])->name('guide.show');
+    Route::view('health-tools', 'store.tools')->name('tools');
+    Route::get('compare', [\App\Http\Controllers\Store\CompareController::class, 'index'])->name('compare');
+    Route::post('compare/{product}', [\App\Http\Controllers\Store\CompareController::class, 'toggle'])->name('compare.toggle')->middleware('throttle:60,1');
+    Route::delete('compare', [\App\Http\Controllers\Store\CompareController::class, 'clear'])->name('compare.clear');
+
     Route::get('cart', [CartController::class, 'index'])->name('cart');
     Route::post('cart', [CartController::class, 'add'])->name('cart.add');
     Route::patch('cart/{product}', [CartController::class, 'update'])->name('cart.update');
@@ -214,6 +222,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             // الكوبونات (أدمن بس)
             Route::resource('coupons', CouponController::class)->except(['show']);
             Route::resource('posts', PostController::class)->except(['show']);
+            Route::resource('concerns', \App\Http\Controllers\Admin\HealthConcernController::class)->except(['show']);
+            Route::patch('concerns/{concern}/toggle', [\App\Http\Controllers\Admin\HealthConcernController::class, 'toggle'])->name('concerns.toggle');
             Route::patch('coupons/{coupon}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
 
             // العملاء والفروع والموظفين (أدمن بس)

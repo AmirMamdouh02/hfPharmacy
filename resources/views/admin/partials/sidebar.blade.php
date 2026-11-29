@@ -17,6 +17,7 @@
         ['route' => 'admin.transfers.index', 'active' => 'admin.transfers.*', 'icon' => 'bi-arrow-left-right', 'label' => 'transfers'],
         ['route' => 'admin.coupons.index', 'active' => 'admin.coupons.*', 'icon' => 'bi-ticket-perforated', 'label' => 'coupons', 'admin' => true],
         ['route' => 'admin.posts.index', 'active' => 'admin.posts.*', 'icon' => 'bi-journal-richtext', 'label' => 'blog', 'admin' => true],
+        ['route' => 'admin.concerns.index', 'active' => 'admin.concerns.*', 'icon' => 'bi-signpost-split', 'label' => 'guide', 'admin' => true],
 
         ['heading' => 'management'],
         ['route' => 'admin.customers.index', 'active' => 'admin.customers.*', 'icon' => 'bi-people', 'label' => 'customers', 'admin' => true],

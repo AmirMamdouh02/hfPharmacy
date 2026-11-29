@@ -232,10 +232,11 @@
                     </div>
                 </li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.home') ? 'active' : '' }}" href="{{ route('store.home') }}">{{ __('store.home') }}</a></li>
-                @foreach ($navCategories->take(3) as $cat)
+                @foreach ($navCategories->take(2) as $cat)
                     <li class="nav-item"><a class="nav-link {{ request()->is('category/'.$cat->slug) ? 'active' : '' }}" href="{{ route('store.category', $cat->slug) }}">{{ $cat->name }}</a></li>
                 @endforeach
                 <li class="nav-item"><a class="nav-link text-danger {{ request()->boolean('offers') ? 'active' : '' }}" href="{{ route('store.shop', ['offers' => 1, 'sort' => 'discount']) }}"><i class="bi bi-tag-fill text-danger"></i> {{ __('store.offers') }}</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.guide*') ? 'active' : '' }}" href="{{ route('store.guide') }}"><i class="bi bi-signpost-split"></i> {{ __('guide.nav') }}</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.consultations') ? 'active' : '' }}" href="{{ route('store.consultations') }}"><i class="bi bi-chat-heart"></i> {{ __('consultations.nav') }}</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.blog*') ? 'active' : '' }}" href="{{ route('store.blog') }}"><i class="bi bi-journal-medical"></i> {{ __('blog.blog') }}</a></li>
                 @if ($s['hotline'])
@@ -264,7 +265,10 @@
         </div>
         <div class="list-group list-group-flush">
             <a href="{{ route('store.shop', ['offers' => 1, 'sort' => 'discount']) }}" class="list-group-item list-group-item-action text-danger fw-bold"><i class="bi bi-tag-fill text-danger"></i> {{ __('store.offers') }}</a>
+            <a href="{{ route('store.guide') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-signpost-split"></i> {{ __('guide.nav') }}</a>
             <a href="{{ route('store.consultations') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-chat-heart"></i> {{ __('consultations.nav') }}</a>
+            <a href="{{ route('store.tools') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-calculator"></i> {{ __('tools.nav') }}</a>
+            <a href="{{ route('store.compare') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-layout-three-columns"></i> {{ __('compare.title') }}</a>
             <a href="{{ route('store.blog') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-journal-medical"></i> {{ __('blog.blog') }}</a>
         </div>
         <div class="mm-title">{{ __('store.categories') }}</div>
@@ -373,6 +377,8 @@
                 <ul class="list-unstyled small">
                     <li><a href="{{ route('store.consultations') }}">{{ __('consultations.nav') }}</a></li>
                     <li><a href="{{ route('store.blog') }}">{{ __('blog.blog') }}</a></li>
+                    <li><a href="{{ route('store.guide') }}">{{ __('guide.nav') }}</a></li>
+                    <li><a href="{{ route('store.tools') }}">{{ __('tools.nav') }}</a></li>
                     @foreach (\App\Http\Controllers\Store\PageController::PAGES as $page)
                         <li><a href="{{ route('store.page', $page) }}">{{ __('pages.'.str_replace('-', '_', $page)) }}</a></li>
                     @endforeach
@@ -386,6 +392,7 @@
                     <li><a href="{{ route('store.account.wishlist') }}">{{ __('store.wishlist') }}</a></li>
                     <li><a href="{{ route('store.prescriptions.upload') }}">{{ __('account.upload_rx') }}</a></li>
                     <li><a href="{{ route('store.cart') }}">{{ __('store.cart') }}</a></li>
+                    <li><a href="{{ route('store.compare') }}">{{ __('compare.title') }}</a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-12 col-lg-2">
@@ -424,6 +431,26 @@
     <a href="{{ $isCustomer ? route('store.account') : route('store.login') }}" class="{{ request()->routeIs('store.account*', 'store.login', 'store.register') ? 'active' : '' }}"><i class="bi bi-person"></i>{{ $isCustomer ? __('account.my_account') : __('account.login_btn') }}</a>
 </nav>
 
+{{-- شريط المقارنة (بيظهر لما يبقى فيه منتجات في المقارنة) --}}
+@unless (request()->routeIs('store.compare', 'store.checkout'))
+    <div class="compare-bar {{ $compareItems ? '' : 'd-none' }}" data-compare-bar role="region" aria-label="{{ __('compare.title') }}">
+        <div class="cb-slots" data-compare-slots>
+            @for ($i = 0; $i < \App\Support\Compare::MAX; $i++)
+                @php $it = $compareItems[$i] ?? null; @endphp
+                <span class="cb-slot {{ $it ? 'full' : '' }}" @if ($it) title="{{ $it['name'] }}" @endif>
+                    @if ($it)@if ($it['image'])<img src="{{ $it['image'] }}" alt="">@else<i class="bi {{ $it['icon'] }}"></i>@endif @endif
+                </span>
+            @endfor
+        </div>
+        <div class="cb-text">
+            <strong>{{ __('compare.title') }}</strong>
+            <small data-compare-count>{{ __('compare.count', ['n' => count($compareItems), 'max' => \App\Support\Compare::MAX]) }}</small>
+        </div>
+        <a href="{{ route('store.compare') }}" class="btn btn-primary btn-sm">{{ __('compare.go') }}</a>
+        <button type="button" class="cb-clear" data-compare-clear="{{ route('store.compare.clear') }}" aria-label="{{ __('compare.clear') }}" title="{{ __('compare.clear') }}"><i class="bi bi-x-lg"></i></button>
+    </div>
+@endunless
+
 {{-- Floating buttons --}}
 <div class="float-btns">
     <button type="button" class="float-btn float-top" data-to-top aria-label="{{ __('store.back_to_top') }}"><i class="bi bi-arrow-up"></i></button>
@@ -450,6 +477,9 @@
             'add_wishlist' => __('store.add_wishlist'),
             'remove_wishlist' => __('store.remove_wishlist'),
             'link_copied' => __('store.link_copied'),
+            'compare_count' => __('compare.count', ['n' => ':n', 'max' => \App\Support\Compare::MAX]),
+            'compare_add' => __('compare.add'),
+            'compare_remove' => __('compare.remove'),
         ],
     ];
 @endphp

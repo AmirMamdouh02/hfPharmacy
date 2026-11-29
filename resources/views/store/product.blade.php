@@ -218,6 +218,12 @@
                 <div class="pd-perk"><i class="bi bi-cash-coin"></i><div><strong>{{ __('store.trust_cod') }}</strong><span>{{ __('store.trust_cod_text') }}</span></div></div>
             </div>
 
+            @php $cmp = \App\Support\Compare::has($product->id); @endphp
+            <button type="button" class="cmp-toggle {{ $cmp ? 'on' : '' }}" data-compare="{{ route('store.compare.toggle', $product) }}" aria-pressed="{{ $cmp ? 'true' : 'false' }}">
+                <i class="bi bi-layout-three-columns"></i>
+                <span class="when-off">{{ __('compare.add') }}</span><span class="when-on">{{ __('compare.in_list') }}</span>
+            </button>
+
             <div class="pd-share">
                 {{ __('store.share') }}:
                 <a href="https://wa.me/?text={{ urlencode($product->name.' - '.url()->current()) }}" target="_blank" rel="noopener" aria-label="{{ __('store.share_whatsapp') }}" title="{{ __('store.share_whatsapp') }}"><i class="bi bi-whatsapp"></i></a>

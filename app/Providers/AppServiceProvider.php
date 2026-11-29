@@ -52,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
                     ]),
                 ],
                 'wishlistCount' => count(\App\Support\Wishlist::ids()),
+                'compareItems' => \App\Support\Compare::items(),
                 'navCategories' => \App\Models\Category::whereNull('parent_id')->where('is_active', true)
                     ->with(['children' => fn ($q) => $q->where('is_active', true)])
                     ->orderBy('sort_order')->get(),

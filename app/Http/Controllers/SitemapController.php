@@ -46,6 +46,12 @@ class SitemapController extends Controller
             \App\Models\Post::published()->get(['slug', 'updated_at'])
                 ->each(fn ($p) => $add(route('store.blog.show', $p->slug), $p->updated_at, 'monthly', '0.6'));
 
+            // الدليل حسب المشكلة + الحاسبات
+            $add(route('store.guide'), null, 'weekly', '0.7');
+            \App\Models\HealthConcern::active()->get(['slug', 'updated_at'])
+                ->each(fn ($c) => $add(route('store.guide.show', $c->slug), $c->updated_at, 'monthly', '0.7'));
+            $add(route('store.tools'), null, 'monthly', '0.6');
+
             foreach (PageController::PAGES as $page) {
                 $add(route('store.page', $page), null, 'monthly', '0.3');
             }
@@ -65,6 +71,7 @@ class SitemapController extends Controller
             'Disallow: /admin',
             'Disallow: /account',
             'Disallow: /cart',
+            'Disallow: /compare',
             'Disallow: /checkout',
             'Disallow: /login',
             'Disallow: /register',

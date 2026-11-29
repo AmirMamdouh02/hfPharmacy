@@ -114,6 +114,7 @@ return [
     'visit_store_hint' => 'See the site as a customer',
     'consultations' => 'Consultations',
     'blog' => 'Blog',
+    'guide' => 'Health guide',
     'transfers' => 'Stock transfers',
     'role_courier' => 'Delivery courier',
 ];

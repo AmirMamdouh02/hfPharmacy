@@ -185,6 +185,65 @@
     }
   });
 
+  // ===== قائمة المقارنة (لحد 4 منتجات؛ محفوظة في الجلسة فبتشتغل للزوار كمان) =====
+  const cmpBar = document.querySelector("[data-compare-bar]");
+  function paintCompare(items) {
+    const ids = new Set(items.map((i) => String(i.id)));
+    document.querySelectorAll("[data-compare]").forEach((b) => {
+      const id = b.dataset.compare.match(/compare\/(\d+)/)?.[1];
+      const on = ids.has(id);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (!cmpBar) return;
+    cmpBar.classList.toggle("d-none", !items.length);
+    const slots = cmpBar.querySelectorAll(".cb-slot");
+    slots.forEach((slot, i) => {
+      const it = items[i];
+      slot.classList.toggle("full", !!it);
+      slot.title = it ? it.name : "";
+      slot.innerHTML = it ? (it.image ? `<img src="${esc(it.image)}" alt="">` : `<i class="bi ${esc(it.icon)}"></i>`) : "";
+    });
+    const count = cmpBar.querySelector("[data-compare-count]");
+    if (count) count.textContent = (S.i18n.compare_count || ":n").replace(":n", items.length);
+    cmpBar.classList.remove("bump");
+    void cmpBar.offsetWidth;
+    cmpBar.classList.add("bump");
+  }
+
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-compare]");
+    if (!btn) return;
+    e.preventDefault();
+    btn.classList.add("loading");
+    try {
+      const res = await fetch(btn.dataset.compare, {
+        method: "POST",
+        headers: { Accept: "application/json", "X-CSRF-TOKEN": csrf, "X-Requested-With": "XMLHttpRequest" },
+      });
+      const data = await res.json();
+      if (data.items) paintCompare(data.items);
+      toast(data.message, !!data.ok);
+    } catch (err) {
+      toast("Error", false);
+    } finally {
+      btn.classList.remove("loading");
+    }
+  });
+
+  document.querySelector("[data-compare-clear]")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    try {
+      await fetch(btn.dataset.compareClear, {
+        method: "DELETE",
+        headers: { Accept: "application/json", "X-CSRF-TOKEN": csrf, "X-Requested-With": "XMLHttpRequest" },
+      });
+      paintCompare([]);
+    } catch (err) {
+      toast("Error", false);
+    }
+  });
+
   // ===== Rotating announcement bar =====
   const ann = document.querySelector("[data-announce]");
   if (ann) {
