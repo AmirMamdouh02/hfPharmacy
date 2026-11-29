@@ -21,7 +21,7 @@ class EnsureActiveCustomer
             return redirect()->guest(route('store.login'));
         }
 
-        if ($user->isStaff()) {
+        if (! $user->isCustomer()) {
             return redirect()->route('store.home')->with('error', __('account.staff_use_admin'));
         }
 

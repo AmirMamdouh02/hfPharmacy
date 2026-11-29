@@ -39,6 +39,7 @@
                         <option value="">{{ __('products.all') }}</option>
                         <option value="admin" @selected(($filters['role'] ?? '') === 'admin')>{{ __('admin.role_admin') }}</option>
                         <option value="pharmacist" @selected(($filters['role'] ?? '') === 'pharmacist')>{{ __('admin.role_pharmacist') }}</option>
+                        <option value="courier" @selected(($filters['role'] ?? '') === 'courier')>{{ __('admin.role_courier') }}</option>
                     </select>
                 </div>
                 <div class="col-md-3 col-6">
@@ -91,7 +92,7 @@
                                     <div><bdi>{{ $m->email }}</bdi></div>
                                     <div class="text-muted"><bdi>{{ $m->phone }}</bdi></div>
                                 </td>
-                                <td><span class="badge bg-{{ $m->isAdmin() ? 'primary' : 'info' }}">{{ __('admin.role_'.$m->role) }}</span></td>
+                                <td><span class="badge bg-{{ $m->isAdmin() ? 'primary' : ($m->isCourier() ? 'warning' : 'info') }}">{{ __('admin.role_'.$m->role) }}</span></td>
                                 <td class="small">
                                     @if ($m->isAdmin())
                                         <span class="text-muted">{{ __('admin.all_branches') }}</span>

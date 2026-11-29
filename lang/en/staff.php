@@ -35,4 +35,5 @@ return [
         'password' => 'Password',
         'is_active' => 'Account enabled',
     ],
+    'hint_courier' => 'Couriers sign in on the same page and only see orders assigned to them from their branch.',
 ];

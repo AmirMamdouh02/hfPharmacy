@@ -45,6 +45,8 @@
                             <div class="btn-group w-100" role="group">
                                 <input type="radio" class="btn-check" name="role" id="role-pharmacist" value="pharmacist" @checked($f('role') === 'pharmacist') @disabled($isSelf)>
                                 <label class="btn btn-outline-primary" for="role-pharmacist"><i class="bi bi-capsule"></i> {{ __('admin.role_pharmacist') }}</label>
+                                <input type="radio" class="btn-check" name="role" id="role-courier" value="courier" @checked($f('role') === 'courier') @disabled($isSelf)>
+                                <label class="btn btn-outline-primary" for="role-courier"><i class="bi bi-scooter"></i> {{ __('admin.role_courier') }}</label>
                                 <input type="radio" class="btn-check" name="role" id="role-admin" value="admin" @checked($f('role') === 'admin')>
                                 <label class="btn btn-outline-primary" for="role-admin"><i class="bi bi-shield-lock"></i> {{ __('admin.role_admin') }}</label>
                             </div>
@@ -105,10 +107,10 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('staff-form');
-    const hints = @json(['admin' => __('staff.hint_admin'), 'pharmacist' => __('staff.hint_pharmacist')]);
+    const hints = @json(['admin' => __('staff.hint_admin'), 'pharmacist' => __('staff.hint_pharmacist'), 'courier' => __('staff.hint_courier')]);
     const update = () => {
         const role = (form.querySelector('[name=role]:checked') || form.querySelector('input[type=hidden][name=role]'))?.value;
-        document.getElementById('branch-group').classList.toggle('d-none', role !== 'pharmacist');
+        document.getElementById('branch-group').classList.toggle('d-none', role !== 'pharmacist' && role !== 'courier');
         document.getElementById('role-hint').textContent = hints[role] || '';
     };
     form.querySelectorAll('[name=role]').forEach(r => r.addEventListener('change', update));

@@ -214,6 +214,31 @@
                 </div>
             </div>
 
+            {{-- المندوب --}}
+            @if ($order->delivery_type === 'delivery' && ! in_array($order->status, ['cancelled', 'returned'], true))
+                @php $couriers = \App\Models\User::where('role', 'courier')->where('is_active', true)->where('branch_id', $order->branch_id)->orderBy('name')->get(); @endphp
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-scooter me-1 text-primary"></i> {{ __('admin.role_courier') }}</h5>
+                        @if ($couriers->isEmpty())
+                            <p class="small text-muted mb-0">{{ __('courier.none_in_branch') }}</p>
+                        @else
+                            <form method="POST" action="{{ route('admin.orders.courier', $order) }}" class="d-flex gap-2">
+                                @csrf @method('PATCH')
+                                <select name="courier_id" class="form-select form-select-sm" @disabled($order->status === 'delivered')>
+                                    <option value="">{{ __('courier.not_assigned') }}</option>
+                                    @foreach ($couriers as $c)
+                                        <option value="{{ $c->id }}" @selected($order->courier_id === $c->id)>{{ $c->name }} · {{ $c->deliveries()->whereIn('status', ['processing', 'shipped'])->count() }}</option>
+                                    @endforeach
+                                </select>
+                                @if ($order->status !== 'delivered')<button class="btn btn-sm btn-primary text-nowrap">{{ __('courier.assign') }}</button>@endif
+                            </form>
+                            @error('courier_id')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             {{-- Customer --}}
             <div class="card">
                 <div class="card-body">

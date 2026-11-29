@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'My deliveries',
+    'hello' => 'Hi :name',
+    'to_deliver' => 'To deliver',
+    'done_today' => 'Delivered today',
+    'cash_today' => 'Cash collected today (EGP)',
+    'items' => '1 item|:count items',
+    'call' => 'Call',
+    'whatsapp' => 'WhatsApp',
+    'map' => 'Map',
+    'collect' => 'Collect from customer',
+    'paid' => 'Paid online',
+    'mark_picked' => 'Picked up from pharmacy',
+    'mark_delivered' => 'Delivered to customer',
+    'confirm_collect' => 'Did you collect :amount from the customer?',
+    'confirm_done' => 'Delivered to the customer?',
+    'nothing' => 'No orders with you right now. This page refreshes by itself.',
+    'picked' => 'Order :number is on the way; the customer was notified.',
+    'done' => 'Order :number delivered, thanks!',
+    'note_pickup' => 'Courier picked up the order',
+    'note_delivered' => 'Courier delivered the order',
+    'assigned' => 'Courier updated.',
+    'assign' => 'Assign',
+    'not_assigned' => 'No courier',
+    'none_in_branch' => 'No couriers in this branch. Add one from the staff page.',
+];

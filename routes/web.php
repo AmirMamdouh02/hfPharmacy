@@ -142,6 +142,14 @@ Route::get('/lang/{locale}', function (string $locale) {
     return back();
 })->name('lang.switch');
 
+// ===== صفحة المندوب =====
+Route::prefix('courier')->name('courier.')->middleware(['auth', 'courier'])->group(function () {
+    Route::get('/', [\App\Http\Controllers\CourierController::class, 'home'])->name('home');
+    Route::post('orders/{order}/pickup', [\App\Http\Controllers\CourierController::class, 'pickup'])->name('pickup');
+    Route::post('orders/{order}/delivered', [\App\Http\Controllers\CourierController::class, 'delivered'])->name('delivered');
+    Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
+});
+
 // ===== لوحة تحكم الأدمن =====
 Route::prefix('admin')->name('admin.')->group(function () {
 
@@ -163,6 +171,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
         Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
         Route::get('orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+        Route::patch('orders/{order}/courier', [OrderController::class, 'assignCourier'])->name('orders.courier');
         Route::post('orders/{order}/refund', [OrderController::class, 'refund'])->name('orders.refund')->middleware('staff:admin');
 
         // الروشتات: الأدمن كل الفروع، والصيدلي فرعه + الروشتات اللي ملهاش فرع

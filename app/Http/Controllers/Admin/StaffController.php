@@ -21,14 +21,14 @@ class StaffController extends Controller
     {
         $filters = $request->only(['q', 'role', 'branch_id']);
 
-        $staff = User::whereIn('role', ['admin', 'pharmacist'])
+        $staff = User::whereIn('role', ['admin', 'pharmacist', 'courier'])
             ->with('branch')
             ->withCount(['reviewedPrescriptions', 'statusChanges'])
             ->when($filters['q'] ?? null, fn ($q, $t) => $q->where(fn ($w) => $w
                 ->where('name', 'like', "%{$t}%")->orWhere('email', 'like', "%{$t}%")->orWhere('phone', 'like', "%{$t}%")))
             ->when($filters['role'] ?? null, fn ($q, $r) => $q->where('role', $r))
             ->when($filters['branch_id'] ?? null, fn ($q, $b) => $q->where('branch_id', $b))
-            ->orderByRaw("FIELD(role, 'admin', 'pharmacist')")
+            ->orderByRaw("FIELD(role, 'admin', 'pharmacist', 'courier')")
             ->orderBy('name')
             ->get();
 
@@ -58,7 +58,7 @@ class StaffController extends Controller
 
     public function edit(User $staff): View
     {
-        abort_unless($staff->isStaff(), 404);
+        abort_unless($staff->isStaff() || $staff->isCourier(), 404);
 
         return view('admin.staff.form', [
             'member' => $staff,
@@ -68,7 +68,7 @@ class StaffController extends Controller
 
     public function update(StaffRequest $request, User $staff): RedirectResponse
     {
-        abort_unless($staff->isStaff(), 404);
+        abort_unless($staff->isStaff() || $staff->isCourier(), 404);
 
         $data = $request->validated();
         if (blank($data['password'] ?? null)) {
@@ -85,7 +85,7 @@ class StaffController extends Controller
 
     public function toggle(Request $request, User $staff): RedirectResponse
     {
-        abort_unless($staff->isStaff(), 404);
+        abort_unless($staff->isStaff() || $staff->isCourier(), 404);
 
         $this->guardAdminChanges($request->user(), $staff, $staff->role, ! $staff->is_active, 'staff');
 

@@ -81,6 +81,11 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->hasMany(Order::class);
     }
 
+    public function isCustomer(): bool
+    {
+        return $this->role === 'customer';
+    }
+
     public function isCourier(): bool
     {
         return $this->role === 'courier';

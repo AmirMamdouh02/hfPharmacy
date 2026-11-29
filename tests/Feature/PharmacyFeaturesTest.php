@@ -334,6 +334,46 @@ class PharmacyFeaturesTest extends TestCase
         $this->actingAs($zayedPh)->get(route('admin.transfers.index'))->assertOk()->assertDontSee($t->code);
     }
 
+    // ===================== 9. Courier =====================
+
+    public function test_courier_is_created_assigned_and_delivers_orders(): void
+    {
+        // الأدمن بيضيف مندوب لفرع مدينة نصر
+        $this->actingAs($this->admin)->post(route('admin.staff.store'), [
+            'name' => 'مندوب أحمد', 'phone' => '01055556666', 'role' => 'courier', 'branch_id' => $this->nasr->id,
+            'password' => 'Secret!234', 'password_confirmation' => 'Secret!234', 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $courier = User::where('role', 'courier')->firstOrFail();
+        $this->assertSame($this->nasr->id, $courier->branch_id);
+
+        // بيدخل من صفحة دخول الموظفين ويروح على صفحته، ومايدخلش لوحة التحكم ولا المتجر كعميل
+        \Illuminate\Support\Facades\Auth::logout();
+        $this->post(route('admin.login.store'), ['login' => '01055556666', 'password' => 'Secret!234'])->assertRedirect(route('courier.home'));
+        $this->get(route('admin.dashboard'))->assertRedirect(route('courier.home'));
+        $this->get(route('store.account'))->assertRedirect();
+        $this->post(route('admin.logout'));
+
+        $order = $this->checkout([[$this->panadol, 1]]);
+        $status = app(\App\Services\OrderStatusService::class);
+        $status->transition($order->fresh(), 'confirmed', $this->pharmacist);
+
+        // الصيدلي بيسلّمه للمندوب (مندوب فرع تاني ما ينفعش)
+        $otherCourier = User::factory()->create(['role' => 'courier', 'branch_id' => $this->maadi->id, 'phone' => '01055557777']);
+        $this->actingAs($this->pharmacist)->patch(route('admin.orders.courier', $order), ['courier_id' => $otherCourier->id])->assertSessionHasErrors('courier_id');
+        $this->actingAs($this->pharmacist)->patch(route('admin.orders.courier', $order), ['courier_id' => $courier->id])->assertSessionHas('success');
+
+        $this->actingAs($courier)->get(route('courier.home'))->assertOk()->assertSee($order->number)->assertSee(__('courier.collect'));
+        $this->actingAs($otherCourier)->post(route('courier.pickup', $order))->assertNotFound();
+
+        $this->actingAs($courier)->post(route('courier.pickup', $order))->assertSessionHas('success');
+        $this->assertSame('shipped', $order->fresh()->status);
+        $this->actingAs($courier)->post(route('courier.delivered', $order))->assertSessionHas('success');
+        $order->refresh();
+        $this->assertSame('delivered', $order->status);
+        $this->assertSame('paid', $order->payment_status);
+        $this->assertSame($courier->id, $order->statusHistory()->latest('id')->value('changed_by'));
+    }
+
     // ===================== 11. Thermal receipt =====================
 
     public function test_thermal_receipt_prints_in_80_and_58_mm(): void

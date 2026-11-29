@@ -58,7 +58,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['login' => __('account.login_failed')]);
         }
 
-        if ($user->isStaff()) {
+        if (! $user->isCustomer()) {
             throw ValidationException::withMessages(['login' => __('account.staff_use_admin')]);
         }
 

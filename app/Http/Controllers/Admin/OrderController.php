@@ -130,4 +130,18 @@ class OrderController extends Controller
 
         return back()->with('success', __('payments.refunded', ['amount' => number_format((float) $payment->amount, 2).' '.__('admin.currency')]));
     }
+
+    /** تسليم الطلب لمندوب من نفس الفرع */
+    public function assignCourier(Request $request, Order $order): RedirectResponse
+    {
+        abort_unless($order->isVisibleTo($request->user()), 403);
+        $data = $request->validate([
+            'courier_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('users', 'id')
+                ->where('role', 'courier')->where('is_active', true)->where('branch_id', $order->branch_id)],
+        ], [], ['courier_id' => __('admin.role_courier')]);
+
+        $order->update(['courier_id' => $data['courier_id'] ?? null]);
+
+        return back()->with('success', __('courier.assigned'));
+    }
 }

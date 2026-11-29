@@ -115,4 +115,5 @@ return [
     'consultations' => 'Consultations',
     'blog' => 'Blog',
     'transfers' => 'Stock transfers',
+    'role_courier' => 'Delivery courier',
 ];

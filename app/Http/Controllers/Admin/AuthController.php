@@ -49,7 +49,7 @@ class AuthController extends Controller
             $field => $data['login'],
             'password' => $data['password'],
             // مش هيدخل غير موظف مفعّل
-            fn ($query) => $query->whereIn('role', ['admin', 'pharmacist'])->where('is_active', true),
+            fn ($query) => $query->whereIn('role', ['admin', 'pharmacist', 'courier'])->where('is_active', true),
         ];
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
@@ -62,6 +62,11 @@ class AuthController extends Controller
 
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
+
+        // المندوب ليه صفحته الخاصة
+        if ($request->user()->isCourier()) {
+            return redirect()->route('courier.home');
+        }
 
         return redirect()->intended(route('admin.dashboard'));
     }

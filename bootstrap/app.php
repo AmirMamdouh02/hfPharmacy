@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'staff' => \App\Http\Middleware\EnsureUserIsStaff::class,
             'customer' => \App\Http\Middleware\EnsureActiveCustomer::class,
+            'courier' => \App\Http\Middleware\EnsureCourier::class,
         ]);
 
         // الزائر اللي مش مسجّل دخول: لوحة التحكم -> دخول الأدمن، المتجر -> دخول العملاء
@@ -29,9 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
             : route('store.login'));
 
         // المسجّل دخول لو فتح صفحة الدخول تاني
-        $middleware->redirectUsersTo(fn (Request $request) => $request->is('admin', 'admin/*')
-            ? ($request->user()?->isStaff() ? route('admin.dashboard') : route('store.home'))
-            : route('store.account'));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isCourier()
+            ? route('courier.home')
+            : ($request->is('admin', 'admin/*')
+                ? ($request->user()?->isStaff() ? route('admin.dashboard') : route('store.home'))
+                : route('store.account')));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -115,4 +115,5 @@ return [
     'consultations' => 'الاستشارات',
     'blog' => 'المدونة',
     'transfers' => 'تحويلات المخزون',
+    'role_courier' => 'مندوب توصيل',
 ];

@@ -21,6 +21,11 @@ class EnsureUserIsStaff
             return redirect()->guest(route('admin.login'));
         }
 
+        // المندوب ما يدخلش لوحة التحكم، بيروح على صفحته
+        if ($user->is_active && $user->isCourier()) {
+            return redirect()->route('courier.home');
+        }
+
         if (! $user->is_active || ! $user->isStaff()) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
