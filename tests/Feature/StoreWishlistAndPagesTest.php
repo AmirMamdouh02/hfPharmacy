@@ -133,7 +133,7 @@ class StoreWishlistAndPagesTest extends TestCase
             ->assertSee(__('store.hx_title_1'))
             ->assertSee('<b dir="ltr">30%</b>', false)
             ->assertSee('data-count="1"', false)
-            ->assertSee('class="hx-product', false)
+            ->assertSee('class="hx-card-in hx-product', false)
             ->assertSee(__('store.how_title'))
             ->assertSee(__('pages.faq_page.items.0.q'))
             ->assertSee('فرع مدينة نصر');

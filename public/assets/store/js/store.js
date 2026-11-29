@@ -352,7 +352,103 @@
         next.classList.add("is-on");
         next.removeAttribute("aria-hidden");
         setTimeout(() => cur.classList.remove("is-out"), 700);
-      }, 2800);
+        // الخط الأحمر تحت الكلمة يترسم من جديد
+        rot.classList.add("redraw");
+        void rot.offsetWidth;
+        rot.classList.remove("redraw");
+      }, 3200);
+    }
+
+    // سبوت لايت خفيف بيمشي مع الماوس على الخلفية
+    if (!calm && window.matchMedia("(pointer: fine)").matches) {
+      let sraf = 0;
+      hx.addEventListener("pointermove", (e) => {
+        if (sraf) return;
+        sraf = requestAnimationFrame(() => {
+          sraf = 0;
+          const r = hx.getBoundingClientRect();
+          hx.style.setProperty("--sx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+          hx.style.setProperty("--sy", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+        });
+      });
+    }
+
+    // دِك العروض: بيتقلب لوحده، يقف لما الماوس/الفوكس عليه، والكارت اللي قدام بيميل مع الماوس
+    const deck = hx.querySelector("[data-deck]");
+    if (deck) {
+      const cards = [...deck.querySelectorAll(".hx-card")];
+      const dots = [...hx.querySelectorAll("[data-deck-go]")];
+      const nav = dots[0]?.parentElement;
+      const DUR = 5000;
+      let order = cards.map((_, i) => i); // order[0] = الكارت اللي قدام
+      let timer = 0, busy = false, hover = false;
+      if (nav) nav.style.setProperty("--hx-dur", DUR / 1000 + "s");
+
+      const paint = () => {
+        order.forEach((ci, pos) => {
+          const c = cards[ci];
+          c.dataset.pos = String(Math.min(pos, 3));
+          const front = pos === 0;
+          c.inert = !front;
+          c.toggleAttribute("aria-hidden", !front);
+        });
+        dots.forEach((d, i) => {
+          const on = i === order[0];
+          d.classList.toggle("is-on", on);
+          d.toggleAttribute("aria-current", on);
+          if (on) { const bar = d.firstElementChild; bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
+        });
+      };
+      const goTo = (target) => {
+        if (busy || order[0] === target) return;
+        busy = true;
+        const front = cards[order[0]];
+        front.classList.add("is-toss");
+        setTimeout(() => {
+          order = [target, ...order.filter((i) => i !== target)];
+          front.classList.remove("is-toss");
+          paint();
+          busy = false;
+        }, calm ? 0 : 380);
+      };
+      const next = () => goTo(order[1]);
+      const play = () => {
+        clearInterval(timer);
+        if (calm || cards.length < 2) return;
+        timer = setInterval(() => { if (!document.hidden && !hover && !hx.classList.contains("hx-paused")) next(); }, DUR);
+      };
+      dots.forEach((d) => d.addEventListener("click", () => { goTo(+d.dataset.deckGo); play(); }));
+      const pause = (v) => { hover = v; nav?.classList.toggle("is-paused", v); };
+      deck.addEventListener("pointerenter", () => pause(true));
+      deck.addEventListener("focusin", () => pause(true));
+      deck.addEventListener("focusout", () => pause(false));
+      deck.addEventListener("pointerleave", () => {
+        pause(false);
+        const inner = cards[order[0]].querySelector(".hx-card-in");
+        inner.style.setProperty("--tx", "0deg");
+        inner.style.setProperty("--ty", "0deg");
+      });
+      if (!calm && window.matchMedia("(pointer: fine)").matches) {
+        deck.addEventListener("pointermove", (e) => {
+          const inner = cards[order[0]].querySelector(".hx-card-in");
+          const r = inner.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          inner.style.setProperty("--tx", (x * 16).toFixed(2) + "deg");
+          inner.style.setProperty("--ty", (y * -16).toFixed(2) + "deg");
+          inner.style.setProperty("--gx", (100 - (x + 0.5) * 100).toFixed(1) + "%");
+        });
+      }
+      // سحب بالصباع على الموبايل
+      let sx0 = null;
+      deck.addEventListener("touchstart", (e) => { sx0 = e.touches[0].clientX; }, { passive: true });
+      deck.addEventListener("touchend", (e) => {
+        if (sx0 === null) return;
+        const dx = e.changedTouches[0].clientX - sx0;
+        sx0 = null;
+        if (Math.abs(dx) > 40) { next(); play(); }
+      });
+      play();
     }
 
     // parallax: الطبقات بتتحرك بعكس الماوس بدرجات مختلفة (--d في كل طبقة)

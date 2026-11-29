@@ -1,32 +1,27 @@
 {{--
-    الهيرو: خلفية متحركة + عنوان بيتغير + بحث كبير + أرقام حقيقية + كارت منتج حقيقي من العروض
-    حواليه كروت عايمة بتتحرك مع الماوس. كل الأرقام والمنتجات من الداتا الفعلية.
-    المتغيرات: $offers, $bestSellers, $needs, $branches, $heroStats, $maxOff
+    الهيرو: خلفية هادية فخمة + عنوان بيتغير بخط تحته + بحث بإطار منوّر
+    وعلى الجنب "دِك" من عروض حقيقية بيتقلب لوحده، والكارت اللي قدام بيميل مع الماوس.
+    كل الأرقام والمنتجات من الداتا الفعلية. المتغيرات: $offers, $bestSellers, $needs, $branches, $heroStats, $maxOff
 --}}
 @php
     $isRtl = app()->getLocale() === 'ar';
-    $hero = $offers->first() ?? $bestSellers->first();
-    $side = $offers->slice(1, 2)->values();
-    if ($side->count() < 2) {
-        $side = $side->merge($bestSellers->reject(fn ($p) => $p->id === $hero?->id)->take(2 - $side->count()))->values();
+    $deck = $offers->take(4)->values();
+    if ($deck->count() < 4) {
+        $deck = $deck->merge($bestSellers->reject(fn ($p) => $deck->contains('id', $p->id))->take(4 - $deck->count()))->values();
     }
     $iconOf = fn ($p) => $p->category->icon ?? $p->category->parent?->icon ?? 'bi-capsule';
     $popular = $needs->sortByDesc('products_count')->take(5);
 @endphp
-<section class="hx" data-hx>
+<section class="hx hx-lux" data-hx>
     {{-- الخلفية --}}
     <div class="hx-bg" aria-hidden="true">
-        <span class="hx-blob b1"></span>
-        <span class="hx-blob b2"></span>
-        <span class="hx-blob b3"></span>
-        <span class="hx-dots"></span>
-        <span class="hx-capsule c1"></span>
-        <span class="hx-capsule c2"></span>
-        <span class="hx-capsule c3"></span>
-        <span class="hx-capsule c4"></span>
-        <span class="hx-plus x1">+</span>
-        <span class="hx-plus x2">+</span>
-        <span class="hx-plus x3">+</span>
+        <span class="hx-aurora a1"></span>
+        <span class="hx-aurora a2"></span>
+        <span class="hx-aurora a3"></span>
+        <span class="hx-grid"></span>
+        <span class="hx-spot"></span>
+        <span class="hx-beam"></span>
+        <span class="hx-stars"></span>
     </div>
 
     <div class="container hx-inner">
@@ -39,18 +34,21 @@
                 </span>
 
                 <h1 class="hx-title hx-in" style="--i:1">
-                    {{ __('store.hx_title_1') }}
+                    <span class="hx-title-1">{{ __('store.hx_title_1') }}</span>
                     <span class="hx-rotator" data-rotator>
                         @foreach ([1, 2, 3, 4] as $n)
                             <span class="hx-word {{ $n === 1 ? 'is-on' : '' }}" @if ($n > 1) aria-hidden="true" @endif>{{ __('store.hx_rotate_'.$n) }}</span>
                         @endforeach
+                        <svg class="hx-swoosh" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M4 14 C 70 4, 150 4, 296 11" pathLength="1"/>
+                        </svg>
                     </span>
                 </h1>
 
                 <p class="hx-text hx-in" style="--i:2">{{ __('store.hx_text') }}</p>
 
                 <form action="{{ route('store.shop') }}" method="GET" class="hx-search store-search hx-in" style="--i:3" role="search" autocomplete="off">
-                    <div class="position-relative">
+                    <div class="position-relative hx-search-box">
                         <i class="bi bi-search hx-search-icon" aria-hidden="true"></i>
                         <input type="search" name="q" class="form-control" placeholder="{{ __('store.hx_search') }}"
                                data-suggest="{{ route('store.search.suggest') }}" aria-label="{{ __('store.search') }}">
@@ -82,65 +80,73 @@
             </div>
 
             {{-- ===== المشهد ===== --}}
-            @if ($hero)
+            @if ($deck->isNotEmpty())
                 <div class="col-lg-6 hx-visual">
-                    <div class="hx-stage" data-parallax>
-                        <span class="hx-glow" aria-hidden="true"></span>
-                        <span class="hx-ring r1" aria-hidden="true"></span>
-                        <span class="hx-ring r2" aria-hidden="true"><i></i></span>
+                    <div class="hx-scene" data-parallax>
+                        <span class="hx-halo" aria-hidden="true"></span>
 
-                        {{-- كارت المنتج الأساسي (حقيقي وبيضيف للسلة) --}}
-                        <div class="hx-layer" style="--d:14">
-                            <article class="hx-product hx-pop" style="--i:2">
-                                <span class="hx-deal"><i class="bi bi-lightning-charge-fill"></i> {{ __('store.hx_deal') }}</span>
-                                <a href="{{ route('store.product', $hero->slug) }}" class="hx-product-media" tabindex="-1">
-                                    @if ($hero->image_url)
-                                        <img src="{{ $hero->image_url }}" alt="">
-                                    @else
-                                        <span class="hx-product-icon"><i class="bi {{ $iconOf($hero) }}"></i></span>
-                                    @endif
-                                </a>
-                                @if ($hero->brand)<div class="hx-product-brand">{{ $hero->brand->name }}</div>@endif
-                                <a href="{{ route('store.product', $hero->slug) }}" class="hx-product-name">{{ $hero->name }}</a>
-                                <div class="hx-product-meta" dir="ltr">{{ collect([$hero->strength, $hero->pack_size])->filter()->implode(' · ') }}</div>
-                                <div class="hx-product-foot">
-                                    <div>
-                                        <strong>{{ number_format((float) $hero->final_price, 2) }} <small>{{ __('admin.currency') }}</small></strong>
-                                        @if ($hero->discountPercent())<del>{{ number_format((float) $hero->price, 2) }}</del>@endif
-                                    </div>
-                                    @if ($hero->inStock())
-                                        <button type="button" class="btn btn-add" data-add-to-cart="{{ $hero->id }}" aria-label="{{ __('store.add_to_cart') }}: {{ $hero->name }}"><i class="bi bi-bag-plus"></i></button>
-                                    @endif
-                                </div>
-                            </article>
+                        {{-- مدار فيه أيقونات الخدمة بتلف --}}
+                        <div class="hx-orbit" aria-hidden="true">
+                            <span class="hx-planet p1"><i class="bi bi-capsule"></i></span>
+                            <span class="hx-planet p2"><i class="bi bi-heart-pulse"></i></span>
+                            <span class="hx-planet p3"><i class="bi bi-shield-check"></i></span>
                         </div>
 
-                        {{-- منتجين صغيرين --}}
-                        @foreach ($side as $i => $p)
-                            <div class="hx-layer hx-mini-wrap m{{ $i + 1 }}" style="--d:{{ $i ? 30 : 24 }}">
-                                <a href="{{ route('store.product', $p->slug) }}" class="hx-mini hx-pop" style="--i:{{ 4 + $i }}">
-                                    <span class="hx-mini-icon">
-                                        @if ($p->image_url)<img src="{{ $p->image_url }}" alt="">@else<i class="bi {{ $iconOf($p) }}"></i>@endif
-                                    </span>
-                                    <span class="min-w-0">
-                                        <span class="hx-mini-name">{{ $p->name }}</span>
-                                        <span class="hx-mini-price">{{ number_format((float) $p->final_price, 2) }} {{ __('admin.currency') }}</span>
-                                    </span>
-                                    @if ($off = $p->discountPercent())<span class="hx-mini-off" dir="ltr">-{{ $off }}%</span>@endif
-                                </a>
+                        {{-- دِك العروض: منتجات حقيقية، بيتقلب لوحده --}}
+                        <div class="hx-layer hx-deck-wrap" style="--d:12">
+                            <div class="hx-deck hx-pop" style="--i:2" data-deck role="region" aria-roledescription="carousel" aria-label="{{ __('store.hx_deck_label') }}">
+                                @foreach ($deck as $i => $p)
+                                    <article class="hx-card" data-pos="{{ $i }}" @if ($i) inert aria-hidden="true" @endif>
+                                        <div class="hx-card-in hx-product">
+                                            <div class="hx-card-top">
+                                                <span class="hx-card-brand">{{ $p->brand?->name ?? $p->category?->name }}</span>
+                                                @if ($off = $p->discountPercent())
+                                                    <span class="hx-card-off" dir="ltr">-{{ $off }}%</span>
+                                                @else
+                                                    <span class="hx-card-tag"><i class="bi bi-star-fill"></i> {{ __('store.hx_pick') }}</span>
+                                                @endif
+                                            </div>
+                                            <a href="{{ route('store.product', $p->slug) }}" class="hx-card-media" tabindex="-1" aria-hidden="true">
+                                                @if ($p->image_url)
+                                                    <img src="{{ $p->image_url }}" alt="" loading="{{ $i ? 'lazy' : 'eager' }}">
+                                                @else
+                                                    <span class="hx-card-icon"><i class="bi {{ $iconOf($p) }}"></i></span>
+                                                @endif
+                                            </a>
+                                            <a href="{{ route('store.product', $p->slug) }}" class="hx-card-name">{{ $p->name }}</a>
+                                            <div class="hx-card-meta" dir="ltr">{{ collect([$p->strength, $p->pack_size])->filter()->implode(' · ') ?: ' ' }}</div>
+                                            <div class="hx-card-foot">
+                                                <div>
+                                                    <strong>{{ number_format((float) $p->final_price, 2) }} <small>{{ __('admin.currency') }}</small></strong>
+                                                    @if ($p->discountPercent())<del>{{ number_format((float) $p->price, 2) }}</del>@endif
+                                                </div>
+                                                @if ($p->inStock())
+                                                    <button type="button" class="btn btn-add" data-add-to-cart="{{ $p->id }}" aria-label="{{ __('store.add_to_cart') }}: {{ $p->name }}"><i class="bi bi-bag-plus"></i></button>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </article>
+                                @endforeach
                             </div>
-                        @endforeach
+                            @if ($deck->count() > 1)
+                                <div class="hx-deck-nav hx-in" style="--i:7">
+                                    @foreach ($deck as $i => $p)
+                                        <button type="button" class="{{ $i ? '' : 'is-on' }}" data-deck-go="{{ $i }}" aria-label="{{ __('store.hx_deck_show', ['n' => $i + 1]) }}" @if (! $i) aria-current="true" @endif><i></i></button>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
 
-                        {{-- كروت عايمة توضّح الخدمة --}}
-                        <div class="hx-layer hx-chip-wrap k1" style="--d:40" aria-hidden="true">
-                            <div class="hx-chip hx-pop" style="--i:6">
-                                <span class="hx-chip-icon ok"><i class="bi bi-file-earmark-check"></i></span>
+                        {{-- كارتين إزاز صغيرين بيوضّحوا الخدمة --}}
+                        <div class="hx-layer hx-glass-wrap g1" style="--d:30" aria-hidden="true">
+                            <div class="hx-glass hx-pop" style="--i:5">
+                                <span class="hx-glass-icon ok"><i class="bi bi-file-earmark-check"></i></span>
                                 <span><strong>{{ __('store.hx_card_rx_title') }}</strong><small>{{ __('store.hx_card_rx_text') }} <span class="hx-typing"><i></i><i></i><i></i></span></small></span>
                             </div>
                         </div>
-                        <div class="hx-layer hx-chip-wrap k2" style="--d:34" aria-hidden="true">
-                            <div class="hx-chip hx-track hx-pop" style="--i:7">
-                                <span class="hx-chip-icon red"><i class="bi bi-truck"></i></span>
+                        <div class="hx-layer hx-glass-wrap g2" style="--d:22" aria-hidden="true">
+                            <div class="hx-glass hx-glass-track hx-pop" style="--i:6">
+                                <span class="hx-glass-icon red"><i class="bi bi-truck"></i></span>
                                 <span class="flex-grow-1">
                                     <strong>{{ __('store.hx_card_track_title') }}</strong>
                                     <small>{{ __('store.hx_card_track_text') }}</small>
@@ -148,15 +154,17 @@
                                 </span>
                             </div>
                         </div>
-                        <div class="hx-layer hx-chip-wrap k3" style="--d:26" aria-hidden="true">
-                            <div class="hx-chip hx-chip-sm hx-pop" style="--i:8">
-                                <span class="hx-chip-icon blue"><i class="bi bi-person-badge"></i></span>
-                                <span><strong>{{ __('store.hx_card_pharmacist') }}</strong><small>{{ __('store.hx_card_pharmacist_text') }}</small></span>
-                            </div>
-                        </div>
+
+                        {{-- ختم الخصم بنص بيلف --}}
                         @if ($maxOff)
-                            <div class="hx-layer hx-burst-wrap" style="--d:50" aria-hidden="true">
-                                <span class="hx-burst hx-pop" style="--i:5"><b dir="ltr">{{ $maxOff }}%</b><small>{{ __('store.hx_off') }}</small></span>
+                            <div class="hx-layer hx-seal-wrap" style="--d:40" aria-hidden="true">
+                                <div class="hx-seal hx-pop" style="--i:4">
+                                    <svg viewBox="0 0 120 120" class="hx-seal-ring">
+                                        <defs><path id="hxSealPath" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs>
+                                        <text><textPath href="#hxSealPath" textLength="292">{{ __('store.hx_seal') }}</textPath></text>
+                                    </svg>
+                                    <span class="hx-seal-core"><small>{{ __('store.hx_upto') }}</small><b dir="ltr">{{ $maxOff }}%</b></span>
+                                </div>
                             </div>
                         @endif
                     </div>
