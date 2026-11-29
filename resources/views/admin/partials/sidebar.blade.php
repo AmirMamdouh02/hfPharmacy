@@ -68,4 +68,10 @@
             @endif
         @endforeach
     </ul>
+
+    <a href="{{ route('store.home') }}" target="_blank" rel="noopener" class="sidebar-store">
+        <span class="ss-icon"><i class="bi bi-shop-window"></i></span>
+        <span><strong>{{ __('admin.visit_store') }}</strong><small>{{ __('admin.visit_store_hint') }}</small></span>
+        <i class="bi bi-box-arrow-up-right ms-auto"></i>
+    </a>
 </aside>

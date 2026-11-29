@@ -105,4 +105,11 @@ return [
     'act_order_cancelled' => 'تم إلغاء الطلب',
     'act_prescription' => 'تم رفع روشتة جديدة',
     'act_new_customer' => 'عميل جديد سجّل:',
+    'login_perks_title' => 'لوحة تحكم صيدليات H&F',
+    'login_perk_orders' => 'الطلبات بتوصلك لحظة بلحظة',
+    'login_perk_rx' => 'راجع الروشتات وحوّلها لطلبات',
+    'login_perk_stock' => 'تابع المخزون والتنبيهات',
+    'login_perk_reports' => 'تقارير المبيعات لكل فرع',
+    'visit_store' => 'عرض المتجر',
+    'visit_store_hint' => 'شوف الموقع زي العميل',
 ];

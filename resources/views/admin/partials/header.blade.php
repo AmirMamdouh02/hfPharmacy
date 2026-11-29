@@ -17,8 +17,8 @@
     </div>
 
     <div class="search-bar">
-        <form class="search-form d-flex align-items-center" method="GET" action="#">
-            <input type="text" name="q" placeholder="{{ __('admin.search_placeholder') }}" title="{{ __('admin.search') }}">
+        <form class="search-form d-flex align-items-center" method="GET" action="{{ route('admin.products.index') }}" data-orders-url="{{ route('admin.orders.index') }}" role="search">
+            <input type="search" name="q" value="{{ request()->routeIs('admin.products.index', 'admin.orders.index') ? request('q') : '' }}" placeholder="{{ __('admin.search_placeholder') }}" title="{{ __('admin.search') }}" aria-label="{{ __('admin.search') }}">
             <button type="submit" title="{{ __('admin.search') }}"><i class="bi bi-search"></i></button>
         </form>
     </div>

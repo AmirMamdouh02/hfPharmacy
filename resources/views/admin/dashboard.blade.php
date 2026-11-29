@@ -17,15 +17,6 @@
         'returned' => 'dark',
     ];
     $money = fn ($v) => number_format((float) $v).' '.__('admin.currency');
-    $filter = '<div class="filter">
-        <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
-        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-            <li class="dropdown-header text-start"><h6>'.e(__('admin.filter')).'</h6></li>
-            <li><a class="dropdown-item" href="#">'.e(__('admin.today')).'</a></li>
-            <li><a class="dropdown-item" href="#">'.e(__('admin.this_month')).'</a></li>
-            <li><a class="dropdown-item" href="#">'.e(__('admin.this_year')).'</a></li>
-        </ul>
-    </div>';
     // نسبة التغيير: أخضر لو زيادة، أحمر لو انخفاض
     $change = function (?int $pct, string $vs) {
         if ($pct === null) {
@@ -54,7 +45,6 @@
             {{-- Orders today --}}
             <div class="col-xxl-4 col-md-6">
                 <div class="card info-card sales-card">
-                    {!! $filter !!}
                     <div class="card-body">
                         <h5 class="card-title">{{ __('admin.orders') }} <span>| {{ __('admin.today') }}</span></h5>
                         <div class="d-flex align-items-center">
@@ -71,7 +61,6 @@
             {{-- Revenue --}}
             <div class="col-xxl-4 col-md-6">
                 <div class="card info-card revenue-card">
-                    {!! $filter !!}
                     <div class="card-body">
                         <h5 class="card-title">{{ __('admin.revenue') }} <span>| {{ __('admin.this_month') }}</span></h5>
                         <div class="d-flex align-items-center">
@@ -88,7 +77,6 @@
             {{-- Customers --}}
             <div class="col-xxl-4 col-md-6">
                 <div class="card info-card customers-card">
-                    {!! $filter !!}
                     <div class="card-body">
                         <h5 class="card-title">{{ __('admin.customers') }} <span>| {{ $isBranchScoped ? __('admin.branch_customers') : __('admin.total_label') }}</span></h5>
                         <div class="d-flex align-items-center">
@@ -105,7 +93,6 @@
             {{-- Reports chart --}}
             <div class="col-12">
                 <div class="card">
-                    {!! $filter !!}
                     <div class="card-body">
                         <h5 class="card-title">{{ __('admin.reports') }} <span>| {{ __('admin.last_7_days') }}</span></h5>
                         <div id="reportsChart"></div>
@@ -116,7 +103,6 @@
             {{-- Recent orders --}}
             <div class="col-12">
                 <div class="card recent-sales overflow-auto">
-                    {!! $filter !!}
                     <div class="card-body">
                         <h5 class="card-title">{{ __('admin.recent_orders') }}</h5>
                         <table class="table table-borderless">
@@ -150,7 +136,6 @@
             {{-- Top selling --}}
             <div class="col-12">
                 <div class="card top-selling overflow-auto">
-                    {!! $filter !!}
                     <div class="card-body pb-0">
                         <h5 class="card-title">{{ __('admin.top_selling') }} <span>| {{ __('admin.this_month') }}</span></h5>
                         <table class="table table-borderless">
@@ -233,7 +218,6 @@
 
         {{-- Sales by category --}}
         <div class="card">
-            {!! $filter !!}
             <div class="card-body pb-0">
                 <h5 class="card-title">{{ __('admin.sales_by_category') }} <span>| {{ __('admin.this_month') }}</span></h5>
                 <div id="categoryChart" style="min-height: 360px;" class="pb-4"></div>

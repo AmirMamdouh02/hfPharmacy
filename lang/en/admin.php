@@ -105,4 +105,11 @@ return [
     'act_order_cancelled' => 'Order cancelled',
     'act_prescription' => 'New prescription uploaded',
     'act_new_customer' => 'New customer signed up:',
+    'login_perks_title' => 'H&F Pharmacies dashboard',
+    'login_perk_orders' => 'Orders reach you in real time',
+    'login_perk_rx' => 'Review prescriptions and turn them into orders',
+    'login_perk_stock' => 'Track stock and alerts',
+    'login_perk_reports' => 'Sales reports per branch',
+    'visit_store' => 'View store',
+    'visit_store_hint' => 'See the site as a customer',
 ];
