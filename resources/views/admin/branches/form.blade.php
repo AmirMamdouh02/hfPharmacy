@@ -96,4 +96,47 @@
         </div>
     </div>
 </form>
+
+{{-- مناطق التوصيل (بعد حفظ الفرع) --}}
+@if ($branch->exists)
+    <div class="card mt-2" id="zones">
+        <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-geo-alt me-1 text-primary"></i> {{ __('branches.zones') }}</h5>
+            <p class="small text-muted">{{ __('branches.zones_hint') }}</p>
+            {{-- كل صف ليه فورم برّا الجدول، والحقول مربوطة بيه بـ form="..." (الفورم ما ينفعش يكون جوه <tr>) --}}
+            @foreach ($branch->zones as $z)
+                <form method="POST" action="{{ route('admin.zones.update', $z) }}" id="zone-form-{{ $z->id }}">@csrf @method('PUT')</form>
+                <form method="POST" action="{{ route('admin.zones.destroy', $z) }}" id="zone-del-{{ $z->id }}" onsubmit="return confirm(@js(__('branches.zone_confirm_delete')))">@csrf @method('DELETE')</form>
+            @endforeach
+            <form method="POST" action="{{ route('admin.zones.store', $branch) }}" id="zone-new">@csrf</form>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>{{ __('branches.zone_name_ar') }}</th><th>{{ __('branches.zone_name_en') }}</th><th style="width: 140px">{{ __('orders.delivery_fee') }}</th><th style="width: 90px">{{ __('admin.status') }}</th><th style="width: 110px"></th></tr></thead>
+                    <tbody>
+                        @foreach ($branch->zones as $z)
+                            @php $f = 'zone-form-'.$z->id; @endphp
+                            <tr>
+                                <td><input form="{{ $f }}" type="text" name="name_ar" value="{{ $z->name_ar }}" class="form-control form-control-sm" required></td>
+                                <td><input form="{{ $f }}" type="text" name="name_en" value="{{ $z->name_en }}" class="form-control form-control-sm" dir="ltr"></td>
+                                <td><input form="{{ $f }}" type="number" step="0.01" min="0" name="fee" value="{{ (float) $z->fee }}" class="form-control form-control-sm" dir="ltr" required></td>
+                                <td><div class="form-check form-switch"><input form="{{ $f }}" class="form-check-input" type="checkbox" name="is_active" value="1" @checked($z->is_active)></div></td>
+                                <td class="text-nowrap">
+                                    <button form="{{ $f }}" class="btn btn-sm btn-primary" title="{{ __('products.save_changes') }}"><i class="bi bi-check2"></i></button>
+                                    <button form="zone-del-{{ $z->id }}" class="btn btn-sm btn-outline-danger" title="{{ __('products.delete') }}"><i class="bi bi-trash"></i></button>
+                                </td>
+                            </tr>
+                        @endforeach
+                        <tr class="table-light">
+                            <td><input form="zone-new" type="text" name="name_ar" class="form-control form-control-sm" placeholder="{{ __('branches.zone_placeholder') }}" required></td>
+                            <td><input form="zone-new" type="text" name="name_en" class="form-control form-control-sm" dir="ltr"></td>
+                            <td><input form="zone-new" type="number" step="0.01" min="0" name="fee" class="form-control form-control-sm" dir="ltr" value="{{ (float) $branch->delivery_fee }}" required></td>
+                            <td></td>
+                            <td><button form="zone-new" class="btn btn-sm btn-success w-100"><i class="bi bi-plus-lg"></i> {{ __('branches.zone_add') }}</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+@endif
 @endsection

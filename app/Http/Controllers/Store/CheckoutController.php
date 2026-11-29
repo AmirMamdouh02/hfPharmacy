@@ -58,11 +58,13 @@ class CheckoutController extends Controller
             'branch_id' => ['nullable', 'integer'],
             'delivery_type' => ['required', Rule::in(['delivery', 'pickup'])],
             'coupon' => ['nullable', 'string', 'max:30'],
+            'delivery_zone_id' => ['nullable', 'integer'],
         ]);
 
         $summary = $this->cart->summary();
         $branch = isset($data['branch_id']) ? Branch::where('is_active', true)->find($data['branch_id']) : null;
-        $q = $this->checkout->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $request->user());
+        $zone = $branch && ($data['delivery_zone_id'] ?? null) ? $branch->zones()->where('is_active', true)->find($data['delivery_zone_id']) : null;
+        $q = $this->checkout->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $request->user(), $zone);
 
         return response()->json([
             'subtotal' => $q['subtotal'],
@@ -98,6 +100,7 @@ class CheckoutController extends Controller
             'delivery_type' => ['required', Rule::in($types)],
             'address_id' => ['nullable', 'required_if:delivery_type,delivery', 'integer', Rule::exists('addresses', 'id')->where('user_id', $user->id)],
             'payment_method' => ['required', Rule::in($methods)],
+            'delivery_zone_id' => ['nullable', 'integer'],
             'coupon' => ['nullable', 'string', 'max:30'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'prescription_id' => ['nullable', 'integer'],

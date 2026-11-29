@@ -97,4 +97,5 @@ return [
     'svc_pay' => 'Pay your way',
     'svc_pay_text' => 'Cash on delivery or secure online payment.',
     'about_branches' => 'Visit our branches',
+    'delivery_zones' => 'Delivers to :count areas: :list',
 ];

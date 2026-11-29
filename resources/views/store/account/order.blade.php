@@ -121,7 +121,7 @@
                         <div class="d-flex justify-content-between fw-bold fs-5 text-navy"><span>{{ __('admin.total') }}</span><span>{{ $money($order->total) }}</span></div>
                         <hr>
                         <div class="small">
-                            <div class="mb-1"><i class="bi bi-{{ $order->delivery_type === 'pickup' ? 'shop' : 'truck' }}"></i> {{ __('orders.delivery_'.$order->delivery_type) }} — {{ $order->branch->name }}</div>
+                            <div class="mb-1"><i class="bi bi-{{ $order->delivery_type === 'pickup' ? 'shop' : 'truck' }}"></i> {{ __('orders.delivery_'.$order->delivery_type) }} — {{ $order->branch->name }}@if ($order->deliveryZone) · {{ $order->deliveryZone->name }}@elseif ($order->delivery_zone_name) · {{ $order->delivery_zone_name }}@endif</div>
                             @if ($order->shipping_address)<div class="mb-1 text-muted"><i class="bi bi-geo-alt"></i> {{ $order->shipping_address }}</div>@endif
                             @if ($order->delivery_type === 'pickup')<div class="mb-1 text-muted"><i class="bi bi-geo-alt"></i> {{ $order->branch->address }} @if ($order->branch->working_hours)· <bdi>{{ $order->branch->working_hours }}</bdi>@endif</div>@endif
                             <div class="mb-1"><i class="bi bi-credit-card"></i> {{ __('checkout.pay_'.$order->payment_method) }} — {{ __('orders.payment_status_'.$order->payment_status) }}</div>

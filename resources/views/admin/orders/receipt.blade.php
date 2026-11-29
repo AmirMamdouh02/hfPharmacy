@@ -68,7 +68,7 @@
     @endif
     <div class="row total"><span>{{ __('admin.total') }}</span><span>{{ $m($order->total) }} {{ __('admin.currency') }}</span></div>
     <div class="row muted"><span>{{ __('orders.payment') }}</span><span>{{ __('orders.method_'.$order->payment_method) }} · {{ __('orders.payment_status_'.$order->payment_status) }}</span></div>
-    <div class="row muted"><span>{{ __('orders.delivery') }}</span><span>{{ __('orders.delivery_'.$order->delivery_type) }}</span></div>
+    <div class="row muted"><span>{{ __('orders.delivery') }}</span><span>{{ __('orders.delivery_'.$order->delivery_type) }}@if ($order->delivery_zone_name) · {{ $order->delivery_zone_name }}@endif</span></div>
     @if ($order->shipping_address)
         <hr>
         <div class="muted">{{ $order->shipping_address }}</div>

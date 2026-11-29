@@ -231,6 +231,9 @@
                 <div class="card-body">
                     <h5 class="card-title"><i class="bi bi-{{ $order->delivery_type === 'pickup' ? 'shop' : 'truck' }} me-1 text-primary"></i> {{ __('orders.delivery_'.$order->delivery_type) }}</h5>
                     <div class="small"><span class="text-muted">{{ __('admin.branch') }}:</span> {{ $order->branch->name }}</div>
+                    @if ($order->delivery_zone_name)
+                        <div class="small mt-1"><span class="text-muted">{{ __('checkout.zone') }}:</span> {{ $order->deliveryZone?->name ?? $order->delivery_zone_name }}</div>
+                    @endif
                     @if ($order->shipping_address)
                         <div class="small mt-1"><span class="text-muted">{{ __('orders.address') }}:</span> {{ $order->shipping_address }}</div>
                     @endif

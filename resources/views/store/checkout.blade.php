@@ -51,6 +51,7 @@
 
     <form method="POST" action="{{ route('store.checkout.place') }}" enctype="multipart/form-data" id="checkout-form" novalidate>
         @csrf
+        <input type="hidden" name="delivery_zone_id" id="delivery_zone_id" value="{{ old('delivery_zone_id') }}">
         <div class="row g-4">
             <div class="col-lg-8">
 
@@ -141,9 +142,26 @@
                                         <em class="badge bg-secondary-subtle text-secondary ms-1">{{ __('checkout.missing_items', ['count' => $row->missing]) }}</em>
                                     @endif
                                     <small>{{ $row->branch->address }}، {{ $row->branch->city }} @if ($row->branch->working_hours)· <bdi>{{ $row->branch->working_hours }}</bdi>@endif</small>
-                                    <small data-when="delivery">{{ __('orders.delivery_fee') }}: {{ (float) $row->branch->delivery_fee > 0 ? $money($row->branch->delivery_fee) : __('orders.free') }}</small>
+                                    @if ($row->branch->zones->isEmpty())
+                                        <small data-when="delivery">{{ __('orders.delivery_fee') }}: {{ (float) $row->branch->delivery_fee > 0 ? $money($row->branch->delivery_fee) : __('orders.free') }}</small>
+                                    @else
+                                        <small data-when="delivery">{{ __('checkout.zones_fee', ['min' => $money($row->branch->zones->min('fee')), 'max' => $money($row->branch->zones->max('fee'))]) }}</small>
+                                    @endif
                                 </span>
                             </label>
+                            {{-- مناطق توصيل الفرع (بتظهر لما الفرع ده يبقى مختار والتوصيل للبيت) --}}
+                            @if ($row->branch->zones->isNotEmpty() && $row->can_fulfill)
+                                <div class="zone-pick d-none" data-zone-branch="{{ $row->branch->id }}">
+                                    <label class="form-label small fw-semibold" for="zone-{{ $row->branch->id }}"><i class="bi bi-geo-alt text-primary"></i> {{ __('checkout.zone') }} <span class="text-danger">*</span></label>
+                                    <select id="zone-{{ $row->branch->id }}" class="form-select {{ $err('delivery_zone_id') }}" data-zone-select>
+                                        <option value="">{{ __('checkout.zone_choose') }}</option>
+                                        @foreach ($row->branch->zones as $z)
+                                            <option value="{{ $z->id }}" @selected((int) old('delivery_zone_id') === $z->id)>{{ $z->name }} — {{ (float) $z->fee > 0 ? $money($z->fee) : __('orders.free') }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('delivery_zone_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            @endif
                         @endforeach
                     </div>
                 </div>
@@ -272,6 +290,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const type = () => form.querySelector('[name=delivery_type]:checked')?.value || 'delivery';
     const branch = () => form.querySelector('[name=branch_id]:checked')?.value || '';
+    const zoneInput = $('delivery_zone_id');
+    // منطقة التوصيل: نظهر قايمة مناطق الفرع المختار بس، وقيمتها بتتحط في الحقل المخفي
+    const syncZones = () => {
+        const show = type() === 'delivery';
+        let value = '';
+        form.querySelectorAll('[data-zone-branch]').forEach((box) => {
+            const on = show && box.dataset.zoneBranch === branch();
+            box.classList.toggle('d-none', !on);
+            if (on) value = box.querySelector('[data-zone-select]').value;
+        });
+        zoneInput.value = value;
+    };
 
     const toggle = () => {
         const t = type();
@@ -287,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch(C.quoteUrl, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest'},
-                body: JSON.stringify({branch_id: branch() || null, delivery_type: type(), coupon: $('coupon').value.trim() || null}),
+                body: JSON.stringify({branch_id: branch() || null, delivery_type: type(), coupon: $('coupon').value.trim() || null, delivery_zone_id: zoneInput.value || null}),
             });
             const q = await res.json();
             $('q-subtotal').textContent = fmt(q.subtotal);
@@ -307,7 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.addEventListener('change', (e) => {
         if (['delivery_type', 'address_id'].includes(e.target.name)) toggle();
-        if (['delivery_type', 'branch_id'].includes(e.target.name)) quote();
+        if (['delivery_type', 'branch_id'].includes(e.target.name) || e.target.matches('[data-zone-select]')) { syncZones(); quote(); }
         // اختيار روشتة قديمة بيلغي الصورة الجديدة والعكس
         if (e.target.name === 'prescription_id') $('prescription_image').value = '';
         if (e.target.id === 'prescription_image' && e.target.files.length) form.querySelectorAll('[name=prescription_id]').forEach(r => r.checked = false);
@@ -345,7 +375,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     toggle();
-    if ($('coupon').value) { couponTouched = true; quote(); }
+    syncZones();
+    if ($('coupon').value || zoneInput.value) { couponTouched = !!$('coupon').value; quote(); }
 });
 </script>
 @endpush

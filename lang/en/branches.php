@@ -37,4 +37,13 @@ return [
         'longitude' => 'Longitude',
         'is_active' => 'Branch is open',
     ],
+    'zones' => 'Delivery zones',
+    'zones_hint' => 'If you add zones, customers pick their zone at checkout and pay that zone\'s fee. Without zones, the branch\'s standard delivery fee applies.',
+    'zone_name_ar' => 'Zone name (Arabic)',
+    'zone_name_en' => 'Zone name (English)',
+    'zone_add' => 'Add',
+    'zone_placeholder' => 'e.g. 7th District',
+    'zone_saved' => 'Delivery zone saved.',
+    'zone_deleted' => 'Zone deleted.',
+    'zone_confirm_delete' => 'Delete this zone?',
 ];

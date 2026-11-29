@@ -38,7 +38,7 @@ class Checkout
             ->get()
             ->groupBy('branch_id');
 
-        return Branch::where('is_active', true)->orderBy('id')->get()->map(function (Branch $branch) use ($lines, $stock) {
+        return Branch::where('is_active', true)->with(['zones' => fn ($q) => $q->where('is_active', true)])->orderBy('id')->get()->map(function (Branch $branch) use ($lines, $stock) {
             $rows = ($stock[$branch->id] ?? collect())->keyBy('product_id');
             $missing = $lines->filter(fn ($l) => ($rows[$l->product->id]->quantity ?? 0) < $l->qty)->count();
 
@@ -49,7 +49,7 @@ class Checkout
     /**
      * @return array{subtotal: float, discount: float, delivery_fee: float, total: float, coupon: ?Coupon, coupon_error: ?string, free_delivery: bool}
      */
-    public function quote(float $subtotal, ?Branch $branch, string $deliveryType, ?string $couponCode, ?User $user): array
+    public function quote(float $subtotal, ?Branch $branch, string $deliveryType, ?string $couponCode, ?User $user, ?\App\Models\DeliveryZone $zone = null): array
     {
         $coupon = null;
         $couponError = null;
@@ -74,7 +74,9 @@ class Checkout
 
         $freeOver = (float) Setting::get('free_delivery_over', 0);
         $free = $deliveryType === 'pickup' || ($freeOver > 0 && $subtotal >= $freeOver);
-        $fee = $free || ! $branch ? 0.0 : (float) $branch->delivery_fee;
+        // سعر التوصيل: سعر المنطقة لو الفرع عامل مناطق، وإلا سعر الفرع
+        $baseFee = $zone && $branch && $zone->branch_id === $branch->id ? (float) $zone->fee : (float) ($branch?->delivery_fee ?? 0);
+        $fee = $free || ! $branch ? 0.0 : $baseFee;
 
         return [
             'subtotal' => round($subtotal, 2),
@@ -132,7 +134,16 @@ class Checkout
             throw ValidationException::withMessages(['branch_id' => __('checkout.branch_cannot')]);
         }
 
-        $quote = $this->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $user);
+        // المنطقة لازم تبقى من مناطق الفرع ده (لو الفرع عامل مناطق)
+        $zone = null;
+        if ($data['delivery_type'] === 'delivery' && $branch->zones()->where('is_active', true)->exists()) {
+            $zone = $branch->zones()->where('is_active', true)->find($data['delivery_zone_id'] ?? 0);
+            if (! $zone) {
+                throw ValidationException::withMessages(['delivery_zone_id' => __('checkout.zone_required')]);
+            }
+        }
+
+        $quote = $this->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $user, $zone);
         if (filled($data['coupon'] ?? null) && $quote['coupon_error']) {
             throw ValidationException::withMessages(['coupon' => $quote['coupon_error']]);
         }
@@ -147,10 +158,12 @@ class Checkout
             $prescription = PrescriptionController::saveUpload($user->id, $rxUpload, $branch->id, $data['notes'] ?? null);
         }
 
-        $order = DB::transaction(function () use ($user, $data, $lines, $branch, $quote, $address, $prescription) {
+        $order = DB::transaction(function () use ($user, $data, $lines, $branch, $quote, $address, $prescription, $zone) {
             $order = Order::create([
                 'user_id' => $user->id,
                 'branch_id' => $branch->id,
+                'delivery_zone_id' => $zone?->id,
+                'delivery_zone_name' => $zone?->name_ar,
                 'coupon_id' => $quote['coupon']?->id,
                 'prescription_id' => $prescription?->id,
                 'status' => 'pending',

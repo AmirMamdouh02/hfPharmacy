@@ -144,6 +144,42 @@ class PharmacyFeaturesTest extends TestCase
         $this->actingAs($this->customer)->get('/cart')->assertOk()->assertSee('Probiotic ع');
     }
 
+    // ===================== 8. Delivery zones =====================
+
+    public function test_admin_manages_zones_and_checkout_uses_zone_fee(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.zones.store', $this->nasr), ['name_ar' => 'الحي السابع', 'name_en' => '7th District', 'fee' => 15])->assertRedirect();
+        $this->actingAs($this->admin)->post(route('admin.zones.store', $this->nasr), ['name_ar' => 'التجمع', 'fee' => 45])->assertRedirect();
+        $zones = $this->nasr->zones()->get();
+        $this->assertCount(2, $zones);
+        $this->actingAs($this->admin)->get(route('admin.branches.edit', $this->nasr))->assertOk()->assertSee('الحي السابع');
+        $this->actingAs($this->pharmacist)->post(route('admin.zones.store', $this->nasr), ['name_ar' => 'x', 'fee' => 1])->assertForbidden();
+
+        // صفحة الدفع بتعرض المناطق، والسعر في الحساب بيتبع المنطقة
+        $this->actingAs($this->customer)->postJson('/cart', ['product_id' => $this->panadol->id, 'quantity' => 2]);
+        $this->actingAs($this->customer)->get(route('store.checkout'))->assertOk()->assertSee('التجمع');
+        $this->actingAs($this->customer)->postJson(route('store.checkout.quote'), ['branch_id' => $this->nasr->id, 'delivery_type' => 'delivery', 'delivery_zone_id' => $zones[1]->id])
+            ->assertJson(['delivery_fee' => 45, 'total' => 145]);
+
+        // من غير منطقة: الطلب بيترفض
+        $this->actingAs($this->customer)->post(route('store.checkout.place'), [
+            'branch_id' => $this->nasr->id, 'delivery_type' => 'delivery', 'address_id' => $this->customer->addresses()->first()->id,
+            'payment_method' => 'cash', 'agree' => '1',
+        ])->assertSessionHasErrors('delivery_zone_id');
+
+        // منطقة فرع تاني ما تنفعش
+        $other = $this->maadi->zones()->create(['name_ar' => 'دجلة', 'fee' => 5]);
+        $this->actingAs($this->customer)->post(route('store.checkout.place'), [
+            'branch_id' => $this->nasr->id, 'delivery_type' => 'delivery', 'address_id' => $this->customer->addresses()->first()->id,
+            'payment_method' => 'cash', 'agree' => '1', 'delivery_zone_id' => $other->id,
+        ])->assertSessionHasErrors('delivery_zone_id');
+
+        $order = $this->checkout([], ['delivery_zone_id' => $zones[0]->id]);
+        $this->assertSame('15.00', $order->delivery_fee);
+        $this->assertSame('الحي السابع', $order->delivery_zone_name);
+        $this->assertSame('115.00', $order->total);
+    }
+
     // ===================== 11. Thermal receipt =====================
 
     public function test_thermal_receipt_prints_in_80_and_58_mm(): void

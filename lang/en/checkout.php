@@ -47,4 +47,8 @@ return [
     'place_order' => 'Place order',
     'confirm_note' => 'Payment is on delivery. Stock is reserved once the pharmacy confirms the order.',
     'placed_online' => 'Placed on the website',
+    'zone' => 'Your area',
+    'zone_choose' => 'Choose your area...',
+    'zone_required' => 'Choose your delivery area.',
+    'zones_fee' => 'Delivery :min – :max depending on your area',
 ];

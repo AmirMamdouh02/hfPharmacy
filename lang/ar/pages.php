@@ -97,4 +97,5 @@ return [
     'svc_pay' => 'ادفع زي ما تحب',
     'svc_pay_text' => 'كاش عند الاستلام أو أونلاين بأمان.',
     'about_branches' => 'زورنا في فروعنا',
+    'delivery_zones' => 'بيوصّل لـ :count مناطق: :list',
 ];

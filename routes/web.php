@@ -196,6 +196,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::patch('customers/{customer}/toggle', [CustomerController::class, 'toggle'])->name('customers.toggle');
 
             Route::resource('branches', BranchController::class)->except(['show']);
+            Route::post('branches/{branch}/zones', [\App\Http\Controllers\Admin\DeliveryZoneController::class, 'store'])->name('zones.store');
+            Route::put('zones/{zone}', [\App\Http\Controllers\Admin\DeliveryZoneController::class, 'update'])->name('zones.update');
+            Route::delete('zones/{zone}', [\App\Http\Controllers\Admin\DeliveryZoneController::class, 'destroy'])->name('zones.destroy');
             Route::patch('branches/{branch}/toggle', [BranchController::class, 'toggle'])->name('branches.toggle');
 
             Route::resource('staff', StaffController::class)->except(['show', 'destroy']);

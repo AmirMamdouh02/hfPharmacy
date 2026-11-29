@@ -64,7 +64,7 @@ class BranchController extends Controller
     public function edit(Branch $branch): View
     {
         return view('admin.branches.form', [
-            'branch' => $branch->load('pharmacists'),
+            'branch' => $branch->load(['pharmacists', 'zones']),
         ]);
     }
 
