@@ -26,7 +26,9 @@ class SitemapController extends Controller
 
             $add(route('store.home'), null, 'daily', '1.0');
             $add(route('store.shop'), null, 'daily', '0.8');
-            $add(route('store.shop', ['offers' => 1]), null, 'daily', '0.8');
+            $add(route('store.offers'), null, 'daily', '0.9');
+            $add(route('store.branches'), null, 'monthly', '0.6');
+            $add(route('store.track'), null, 'yearly', '0.3');
 
             Category::where('is_active', true)
                 ->where(fn ($q) => $q->whereNull('parent_id')->orWhereHas('parent', fn ($p) => $p->where('is_active', true)))

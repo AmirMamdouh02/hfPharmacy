@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'nav' => 'Our branches',
+    'title' => 'H&F Pharmacies branches',
+    'meta' => ':count branches: :list. Addresses, opening hours, delivery areas and phone numbers.',
+    'subtitle' => 'Find your nearest branch, its opening hours and delivery areas, and call it directly.',
+    'count' => '{1} 1 branch|[2,*] :n branches',
+    'cities' => '{1} 1 city|[2,*] :n cities',
+    'open_now_count' => ':n open now',
+    'empty' => 'No branches yet',
+    'filter' => 'Choose a city',
+    'all' => 'All branches',
+    'open_247' => 'Open 24 hours',
+    'open_until' => 'Open until :time',
+    'opens_at' => 'Closed · opens :time',
+    'hours' => 'Hours',
+    'delivers_to' => 'Delivers to:',
+    'free' => 'free',
+    'show_map' => 'Show on map',
+    'map_of' => 'Map of :name',
+    'perk_stock' => 'Same products online',
+    'perk_stock_text' => 'Each product page shows which branch has it in stock.',
+    'perk_pickup' => 'Order and pick up',
+    'perk_pickup_text' => 'Choose "pick up from branch" at checkout and skip the delivery fee.',
+    'perk_pharmacist' => 'A pharmacist at every branch',
+    'perk_pharmacist_text' => 'Ask about your medicine or check your blood pressure while you are there.',
+];

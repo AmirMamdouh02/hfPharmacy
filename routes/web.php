@@ -49,6 +49,13 @@ Route::name('store.')->group(function () {
     Route::get('blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
     Route::get('consultations', [StoreConsultationController::class, 'create'])->name('consultations');
 
+    // العروض + الفروع + تتبع الطلب من غير تسجيل دخول
+    Route::get('offers', [\App\Http\Controllers\Store\OffersController::class, 'index'])->name('offers');
+    Route::get('branches', [\App\Http\Controllers\Store\BranchesController::class, 'index'])->name('branches');
+    Route::get('track', [\App\Http\Controllers\Store\TrackController::class, 'show'])->name('track');
+    Route::post('track', [\App\Http\Controllers\Store\TrackController::class, 'lookup'])->name('track.lookup')->middleware('throttle:10,1');
+    Route::post('track/forget', [\App\Http\Controllers\Store\TrackController::class, 'forget'])->name('track.forget');
+
     // الدليل حسب المشكلة + الحاسبات الصحية + المقارنة
     Route::get('guide', [\App\Http\Controllers\Store\GuideController::class, 'index'])->name('guide');
     Route::get('guide/{slug}', [\App\Http\Controllers\Store\GuideController::class, 'show'])->name('guide.show');

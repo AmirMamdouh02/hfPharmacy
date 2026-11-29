@@ -8,7 +8,7 @@
         </div>
     </div>
     @if ($b->address)<div class="bb-row"><i class="bi bi-geo-alt"></i><span>{{ $b->address }}</span></div>@endif
-    @if ($b->working_hours)<div class="bb-row"><i class="bi bi-clock"></i><bdi>{{ $b->working_hours }}</bdi></div>@endif
+    @if ($b->working_hours)<div class="bb-row"><i class="bi bi-clock"></i><bdi dir="ltr">{{ $b->working_hours }}</bdi></div>@endif
     @php $zones = $b->zones->where('is_active', true); @endphp
     @if ($zones->isNotEmpty())
         <div class="bb-row"><i class="bi bi-truck"></i><span>{{ __('pages.delivery_zones', ['count' => $zones->count(), 'list' => $zones->take(4)->pluck('name')->implode('، ')]) }}</span></div>

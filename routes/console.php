@@ -14,3 +14,5 @@ Schedule::command('orders:cancel-unpaid')->everyTenMinutes()->withoutOverlapping
 Schedule::command('stock-alerts:send')->everyTenMinutes()->withoutOverlapping();
 // تذكير الأدوية الشهرية (الساعة 10 الصبح بتوقيت القاهرة)
 Schedule::command('refills:remind')->dailyAt('10:00')->timezone('Africa/Cairo')->withoutOverlapping();
+// العروض اللي ميعاد انتهائها عدّى: السعر بيرجع الأصلي
+Schedule::command('offers:expire')->everyMinute()->withoutOverlapping();

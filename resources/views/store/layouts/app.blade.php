@@ -93,9 +93,7 @@
             <span><i class="bi bi-patch-check"></i>{{ __('store.announce_original') }}</span>
         </div>
         <div class="d-flex align-items-center gap-3">
-            @if ($isCustomer)
-                <a href="{{ route('store.account') }}" class="d-none d-md-inline"><i class="bi bi-truck"></i> {{ __('store.track_order') }}</a>
-            @endif
+            <a href="{{ route('store.track') }}" class="d-none d-md-inline"><i class="bi bi-truck"></i> {{ __('store.track_order') }}</a>
             <a class="lang-link" href="{{ \App\Support\Seo::switchUrl($isRtl ? 'en' : 'ar') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}" lang="{{ $isRtl ? 'en' : 'ar' }}">{{ $isRtl ? 'English' : 'العربية' }}</a>
         </div>
     </div>
@@ -235,7 +233,7 @@
                 @foreach ($navCategories->take(2) as $cat)
                     <li class="nav-item"><a class="nav-link {{ request()->is('category/'.$cat->slug) ? 'active' : '' }}" href="{{ route('store.category', $cat->slug) }}">{{ $cat->name }}</a></li>
                 @endforeach
-                <li class="nav-item"><a class="nav-link text-danger {{ request()->boolean('offers') ? 'active' : '' }}" href="{{ route('store.shop', ['offers' => 1, 'sort' => 'discount']) }}"><i class="bi bi-tag-fill text-danger"></i> {{ __('store.offers') }}</a></li>
+                <li class="nav-item"><a class="nav-link text-danger {{ request()->routeIs('store.offers') ? 'active' : '' }}" href="{{ route('store.offers') }}"><i class="bi bi-tag-fill text-danger"></i> {{ __('store.offers') }}</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.guide*') ? 'active' : '' }}" href="{{ route('store.guide') }}"><i class="bi bi-signpost-split"></i> {{ __('guide.nav') }}</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.consultations') ? 'active' : '' }}" href="{{ route('store.consultations') }}"><i class="bi bi-chat-heart"></i> {{ __('consultations.nav') }}</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.blog*') ? 'active' : '' }}" href="{{ route('store.blog') }}"><i class="bi bi-journal-medical"></i> {{ __('blog.blog') }}</a></li>
@@ -264,10 +262,12 @@
             @guest<a href="{{ route('store.login') }}" class="btn btn-soft flex-fill"><i class="bi bi-person"></i> {{ __('account.login_btn') }}</a>@endguest
         </div>
         <div class="list-group list-group-flush">
-            <a href="{{ route('store.shop', ['offers' => 1, 'sort' => 'discount']) }}" class="list-group-item list-group-item-action text-danger fw-bold"><i class="bi bi-tag-fill text-danger"></i> {{ __('store.offers') }}</a>
+            <a href="{{ route('store.offers') }}" class="list-group-item list-group-item-action text-danger fw-bold"><i class="bi bi-tag-fill text-danger"></i> {{ __('store.offers') }}</a>
             <a href="{{ route('store.guide') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-signpost-split"></i> {{ __('guide.nav') }}</a>
             <a href="{{ route('store.consultations') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-chat-heart"></i> {{ __('consultations.nav') }}</a>
             <a href="{{ route('store.tools') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-calculator"></i> {{ __('tools.nav') }}</a>
+            <a href="{{ route('store.track') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-truck"></i> {{ __('store.track_order') }}</a>
+            <a href="{{ route('store.branches') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-geo-alt"></i> {{ __('store_branches.nav') }}</a>
             <a href="{{ route('store.compare') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-layout-three-columns"></i> {{ __('compare.title') }}</a>
             <a href="{{ route('store.blog') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-journal-medical"></i> {{ __('blog.blog') }}</a>
         </div>
@@ -369,7 +369,7 @@
                     @foreach ($navCategories->take(5) as $cat)
                         <li><a href="{{ route('store.category', $cat->slug) }}">{{ $cat->name }}</a></li>
                     @endforeach
-                    <li><a href="{{ route('store.shop', ['offers' => 1]) }}">{{ __('store.offers') }}</a></li>
+                    <li><a href="{{ route('store.offers') }}">{{ __('store.offers') }}</a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-4 col-lg-2">
@@ -379,6 +379,8 @@
                     <li><a href="{{ route('store.blog') }}">{{ __('blog.blog') }}</a></li>
                     <li><a href="{{ route('store.guide') }}">{{ __('guide.nav') }}</a></li>
                     <li><a href="{{ route('store.tools') }}">{{ __('tools.nav') }}</a></li>
+                    <li><a href="{{ route('store.branches') }}">{{ __('store_branches.nav') }}</a></li>
+                    <li><a href="{{ route('store.track') }}">{{ __('store.track_order') }}</a></li>
                     @foreach (\App\Http\Controllers\Store\PageController::PAGES as $page)
                         <li><a href="{{ route('store.page', $page) }}">{{ __('pages.'.str_replace('-', '_', $page)) }}</a></li>
                     @endforeach
@@ -406,7 +408,7 @@
                 @if ($s['email'])
                     <a href="mailto:{{ $s['email'] }}" class="footer-contact"><i class="bi bi-envelope"></i><span class="min-w-0"><small>{{ __('pages.email_us') }}</small><bdi class="d-block text-truncate">{{ $s['email'] }}</bdi></span></a>
                 @endif
-                <a href="{{ route('store.page', 'contact') }}" class="footer-contact"><i class="bi bi-geo-alt"></i><span><small>{{ __('store.our_branches') }}</small>{{ $footerBranches->count() }}</span></a>
+                <a href="{{ route('store.branches') }}" class="footer-contact"><i class="bi bi-geo-alt"></i><span><small>{{ __('store.our_branches') }}</small>{{ $footerBranches->count() }}</span></a>
             </div>
         </div>
         <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -477,6 +479,8 @@
             'add_wishlist' => __('store.add_wishlist'),
             'remove_wishlist' => __('store.remove_wishlist'),
             'link_copied' => __('store.link_copied'),
+            'offer_ended' => __('offers.ended'),
+            'cd_days' => __('offers.cd_days'),
             'compare_count' => __('compare.count', ['n' => ':n', 'max' => \App\Support\Compare::MAX]),
             'compare_add' => __('compare.add'),
             'compare_remove' => __('compare.remove'),

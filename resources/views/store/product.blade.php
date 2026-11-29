@@ -134,6 +134,12 @@
                     <span class="save">{{ __('store.you_save', ['amount' => number_format((float) $product->price - (float) $product->final_price, 2)]) }}</span>
                 @endif
             </div>
+            @if ($off && $product->sale_ends_at)
+                <div class="pd-ends">
+                    <i class="bi bi-alarm"></i> {{ __('offers.ends_in') }}
+                    <span class="cd-inline" data-countdown="{{ $product->sale_ends_at->toIso8601String() }}" data-format="long"></span>
+                </div>
+            @endif
             </div>
 
             @if ($product->requires_prescription)

@@ -68,7 +68,7 @@
 
                 <div class="hx-ctas hx-in" style="--i:5">
                     <a href="{{ route('store.prescriptions.upload') }}" class="btn btn-accent btn-lg hx-cta-main btn-shine"><i class="bi bi-camera"></i> {{ __('account.upload_rx') }}</a>
-                    <a href="{{ route('store.shop', ['offers' => 1, 'sort' => 'discount']) }}" class="btn btn-lg hx-cta-ghost"><i class="bi bi-lightning-charge-fill"></i> {{ __('store.see_offers') }}</a>
+                    <a href="{{ route('store.offers') }}" class="btn btn-lg hx-cta-ghost"><i class="bi bi-lightning-charge-fill"></i> {{ __('store.see_offers') }}</a>
                 </div>
 
                 <dl class="hx-stats hx-in" style="--i:6">

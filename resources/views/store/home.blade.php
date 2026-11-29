@@ -53,7 +53,7 @@
                     <p>{{ __('store.deals_text') }}</p>
                 </div>
                 <div class="d-flex align-items-center gap-3">
-                    <a href="{{ route('store.shop', ['offers' => 1, 'sort' => 'discount']) }}" class="head-link d-none d-sm-inline-flex">{{ __('store.view_all') }} <i class="bi bi-arrow-{{ $arrow }}"></i></a>
+                    <a href="{{ route('store.offers') }}" class="head-link d-none d-sm-inline-flex">{{ __('store.view_all') }} <i class="bi bi-arrow-{{ $arrow }}"></i></a>
                     <div class="scroller-nav" data-scroller-nav="deals">
                         <button type="button" aria-label="{{ __('store.prev') }}"><i class="bi bi-chevron-left"></i></button>
                         <button type="button" aria-label="{{ __('store.next') }}"><i class="bi bi-chevron-right"></i></button>
@@ -289,7 +289,7 @@
     <div class="container">
         <div class="section-head">
             <h2><span class="hicon"><i class="bi bi-geo-alt"></i></span>{{ __('store.our_branches') }}</h2>
-            <a href="{{ route('store.page', 'contact') }}" class="head-link">{{ __('store.contact_us') }} <i class="bi bi-arrow-{{ $arrow }}"></i></a>
+            <a href="{{ route('store.branches') }}" class="head-link">{{ __('store.view_all') }} <i class="bi bi-arrow-{{ $arrow }}"></i></a>
         </div>
         <div class="row g-3">
             @foreach ($branches as $b)

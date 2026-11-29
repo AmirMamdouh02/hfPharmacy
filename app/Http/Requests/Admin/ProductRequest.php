@@ -20,6 +20,8 @@ class ProductRequest extends FormRequest
             'is_active' => $this->boolean('is_active'),
             'is_featured' => $this->boolean('is_featured'),
             'sale_price' => $this->filled('sale_price') ? $this->input('sale_price') : null,
+            // ميعاد انتهاء الخصم ملوش لازمة من غير سعر خصم
+            'sale_ends_at' => $this->filled('sale_price') && $this->filled('sale_ends_at') ? $this->input('sale_ends_at') : null,
             'sku' => $this->filled('sku') ? strtoupper(trim($this->input('sku'))) : null,
         ]);
     }
@@ -48,6 +50,7 @@ class ProductRequest extends FormRequest
 
             'price' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'sale_price' => ['nullable', 'numeric', 'min:0', 'lt:price'],
+            'sale_ends_at' => ['nullable', 'date', 'after:now'],
 
             'requires_prescription' => ['boolean'],
             'is_active' => ['boolean'],

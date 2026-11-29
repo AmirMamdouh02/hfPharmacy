@@ -86,6 +86,13 @@
                         </div>
                         <div class="form-text" id="discount-hint"></div>
                     </div>
+                    <div class="col-md-6 ms-auto">
+                        <label class="form-label" for="sale_ends_at">{{ __('offers.ends_at') }}</label>
+                        <input type="datetime-local" id="sale_ends_at" name="sale_ends_at" dir="ltr" class="form-control {{ $err('sale_ends_at') }}"
+                               value="{{ old('sale_ends_at', $product->sale_ends_at?->format('Y-m-d\TH:i')) }}">
+                        @error('sale_ends_at')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text">{{ __('offers.ends_at_hint') }}</div>
+                    </div>
                 </div>
             </div>
         </div>

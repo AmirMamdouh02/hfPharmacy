@@ -34,7 +34,7 @@ class ShopController extends Controller
             ->when($term !== '', fn (Builder $q) => $this->search($q, $term))
             ->when(is_numeric($filters['min'] ?? null), fn (Builder $q) => $q->whereRaw('COALESCE(sale_price, price) >= ?', [(float) $filters['min']]))
             ->when(is_numeric($filters['max'] ?? null), fn (Builder $q) => $q->whereRaw('COALESCE(sale_price, price) <= ?', [(float) $filters['max']]))
-            ->when($filters['offers'] ?? null, fn (Builder $q) => $q->whereNotNull('sale_price')->whereColumn('sale_price', '<', 'price'))
+            ->when($filters['offers'] ?? null, fn (Builder $q) => $q->onSale())
             ->when(($filters['rx'] ?? '') === '0', fn (Builder $q) => $q->where('requires_prescription', false))
             ->when($filters['in_stock'] ?? null, fn (Builder $q) => $q->whereHas('stock', fn ($s) => $s->where('quantity', '>', 0)
                 ->whereHas('branch', fn ($b) => $b->where('is_active', true))));

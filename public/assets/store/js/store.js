@@ -244,6 +244,32 @@
     }
   });
 
+  // ===== عدّاد انتهاء العروض =====
+  // data-format: "boxes" (أيام/ساعات/دقايق/ثواني في خانات)، "long" (2 يوم 05:12:09)، وغيره مختصر (05:12:09)
+  const cds = [...document.querySelectorAll("[data-countdown]")];
+  if (cds.length) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      const now = Date.now();
+      cds.forEach((el) => {
+        const left = Math.max(0, Math.floor((Date.parse(el.dataset.countdown) - now) / 1000));
+        const d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
+        el.classList.toggle("ended", left === 0);
+        if (el.dataset.format === "boxes") {
+          const set = { d: pad(d), h: pad(h), m: pad(m), s: pad(s) };
+          el.querySelectorAll("[data-cd]").forEach((b) => { b.textContent = set[b.dataset.cd]; });
+          return;
+        }
+        if (left === 0) { el.textContent = S.i18n.offer_ended || ""; return; }
+        const clock = `${pad(h)}:${pad(m)}:${pad(s)}`;
+        const days = d > 0 ? esc((S.i18n.cd_days || ":n d").replace(":n", d)) + " " : "";
+        el.innerHTML = `${days}<bdi dir="ltr">${clock}</bdi>`;
+      });
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
   // ===== Rotating announcement bar =====
   const ann = document.querySelector("[data-announce]");
   if (ann) {

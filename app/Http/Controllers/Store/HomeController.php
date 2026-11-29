@@ -22,7 +22,7 @@ class HomeController extends Controller
                 ->with(['children' => fn ($q) => $q->where('is_active', true)->withCount(['products' => fn ($p) => $p->visible()])])
                 ->orderBy('sort_order')->get()
                 ->each(fn (Category $c) => $c->products_count += $c->children->sum('products_count')),
-            'offers' => $base()->whereNotNull('sale_price')->whereColumn('sale_price', '<', 'price')
+            'offers' => $base()->onSale()
                 ->orderByRaw('(price - sale_price) / price DESC')->limit(10)->get(),
             'newArrivals' => $base()->latest()->limit(10)->get(),
             // "حسب المشكلة": من الدليل الصحي (لو موجود)، وإلا الأقسام الفرعية

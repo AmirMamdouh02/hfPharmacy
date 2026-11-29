@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable([
     'category_id', 'brand_id', 'name_ar', 'name_en', 'slug', 'sku', 'barcode',
     'description_ar', 'description_en', 'active_ingredient', 'dosage_form', 'strength', 'pack_size',
-    'requires_prescription', 'price', 'sale_price', 'image', 'is_active', 'is_featured',
+    'requires_prescription', 'price', 'sale_price', 'sale_ends_at', 'image', 'is_active', 'is_featured',
 ])]
 class Product extends Model
 {
@@ -28,6 +28,7 @@ class Product extends Model
         return [
             'price' => 'decimal:2',
             'sale_price' => 'decimal:2',
+            'sale_ends_at' => 'datetime',
             'requires_prescription' => 'boolean',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
@@ -37,7 +38,7 @@ class Product extends Model
     /** السعر الفعلي (بعد الخصم لو موجود) */
     public function getFinalPriceAttribute(): string
     {
-        return $this->sale_price ?? $this->price;
+        return $this->isOnSale() ? $this->sale_price : $this->price;
     }
 
     /** رابط الصورة الرئيسية (أو null) */
@@ -63,7 +64,8 @@ class Product extends Model
 
     public function isOnSale(): bool
     {
-        return $this->sale_price !== null && (float) $this->sale_price < (float) $this->price;
+        return $this->sale_price !== null && (float) $this->sale_price < (float) $this->price
+            && ($this->sale_ends_at === null || $this->sale_ends_at->isFuture());
     }
 
     public function category(): BelongsTo
@@ -97,6 +99,13 @@ class Product extends Model
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /** عليها خصم شغال دلوقتي (لو ليه ميعاد انتهاء، لسه ما جاش) */
+    public function scopeOnSale(Builder $query): Builder
+    {
+        return $query->whereNotNull('products.sale_price')->whereColumn('products.sale_price', '<', 'products.price')
+            ->where(fn ($q) => $q->whereNull('products.sale_ends_at')->orWhere('products.sale_ends_at', '>', now()));
     }
 
     public function scopeActive(Builder $query): Builder

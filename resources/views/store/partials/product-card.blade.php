@@ -32,6 +32,9 @@
         @if ($product->brand)<div class="product-brand">{{ $product->brand->name }}</div>@endif
         <a href="{{ $url }}" class="product-name">{{ $product->name }}</a>
         <div class="product-meta">{{ collect([$product->strength, $product->pack_size])->filter()->implode(' · ') }}</div>
+        @if ($off && $product->sale_ends_at && $product->sale_ends_at->lte(now()->addDays(3)))
+            <div class="card-ends"><i class="bi bi-alarm"></i> <span data-countdown="{{ $product->sale_ends_at->toIso8601String() }}"></span></div>
+        @endif
         <div class="product-footer">
             <div class="product-price {{ $off ? 'is-sale' : '' }}">
                 <span class="price">{{ number_format((float) $product->final_price, 2) }} <small>{{ __('admin.currency') }}</small></span>
