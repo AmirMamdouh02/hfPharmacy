@@ -779,3 +779,4 @@ html[dir="rtl"] .track::before { background: linear-gradient(to left, var(--gree
   .account-nav form .nav-link { width: auto !important; }
 }
 .co-progress .cp-label { white-space: nowrap; }
+.co-sticky .btn { min-width: 150px; }

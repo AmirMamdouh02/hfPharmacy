@@ -246,6 +246,17 @@
                 </div>
             </div>
         </div>
+
+        {{-- زرار تأكيد الطلب الثابت على الموبايل (بيستخبى لما الزرار الأصلي يبان) --}}
+        <div class="sticky-buy co-sticky d-lg-none" id="co-sticky">
+            <div class="flex-grow-1 min-w-0">
+                <div class="small text-muted">{{ __('admin.total') }}</div>
+                <div class="fw-bold text-navy fs-5 text-nowrap" id="q-total-sticky">{{ $money($quote['total']) }}</div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" id="place-btn-sticky" @disabled(! $defaultBranch || ($minOrder > 0 && $subtotal < $minOrder))>
+                <i class="bi bi-check2-circle"></i> {{ __('checkout.place_order') }}
+            </button>
+        </div>
     </form>
 </div>
 @endsection
@@ -284,6 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
             $('q-discount-row').classList.toggle('d-none', !(q.discount > 0));
             $('q-delivery').textContent = q.delivery_fee > 0 ? fmt(q.delivery_fee) : C.free;
             $('q-total').textContent = fmt(q.total);
+            $('q-total-sticky').textContent = fmt(q.total);
             const msg = $('coupon-msg');
             if (couponTouched) {
                 msg.innerHTML = q.coupon_error
@@ -303,11 +315,33 @@ document.addEventListener('DOMContentLoaded', () => {
     $('apply-coupon').addEventListener('click', () => { couponTouched = true; quote(); });
     $('coupon').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); couponTouched = true; quote(); } });
 
+    // الزرار الثابت: لو "موافق" مش متعلّم، نوديه عليه بدل ما نبعت الفورم
+    $('place-btn-sticky').addEventListener('click', (e) => {
+        const agree = $('agree');
+        if (agree && !agree.checked) {
+            e.preventDefault();
+            agree.scrollIntoView({behavior: 'smooth', block: 'center'});
+            agree.classList.add('is-invalid');
+            setTimeout(() => agree.focus({preventScroll: true}), 400);
+        }
+    });
+    $('agree')?.addEventListener('change', (e) => e.target.classList.toggle('is-invalid', !e.target.checked && e.target.classList.contains('is-invalid')));
+
+    // الزرار الثابت يستخبى لما زرار الملخص الأصلي يبقى ظاهر على الشاشة
+    const sticky = $('co-sticky');
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([en]) => sticky.classList.toggle('show', !en.isIntersecting), {threshold: 0.1}).observe($('place-btn'));
+    } else {
+        sticky.classList.add('show');
+    }
+
     // منع الضغط مرتين
     form.addEventListener('submit', () => {
-        const btn = $('place-btn');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        ['place-btn', 'place-btn-sticky'].forEach((id) => {
+            const btn = $(id);
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        });
     });
 
     toggle();
