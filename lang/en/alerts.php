@@ -16,4 +16,5 @@ return [
     'expired' => ':count expired product(s) still in stock',
     'staff_no_branch' => ':count pharmacist(s) without a branch',
     'coupons_expiring' => ':count coupon(s) ending within 3 days',
+    'consultations' => ':count consultation(s) awaiting a reply',
 ];

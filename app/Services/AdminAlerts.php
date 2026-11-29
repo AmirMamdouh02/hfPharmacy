@@ -51,6 +51,16 @@ class AdminAlerts
                 $lateRx ? __('alerts.late', ['count' => $lateRx]) : null));
         }
 
+        // ===== استشارات جديدة مستنية رد =====
+        $consult = \App\Models\Consultation::whereIn('status', ['new', 'in_progress']);
+        $consultCount = (clone $consult)->count();
+        if ($consultCount) {
+            $lateConsult = (clone $consult)->where('created_at', '<', $late)->count();
+            $alerts->push($this->item('consultations', 'bi-chat-heart', 'primary', $consultCount,
+                route('admin.consultations.index', ['status' => 'new']), $lateConsult > 0,
+                $lateConsult ? __('alerts.late', ['count' => $lateConsult]) : null));
+        }
+
         // ===== مخزون (عدد المنتجات، مش عدد صفوف الفروع) =====
         $products = fn (string $condition) => Stock::query()
             ->condition($condition, $branchId)

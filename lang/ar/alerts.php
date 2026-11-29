@@ -16,4 +16,5 @@ return [
     'expired' => ':count منتج صلاحيته خلصت وفيه كمية',
     'staff_no_branch' => ':count صيدلي مش مربوط بفرع',
     'coupons_expiring' => ':count كوبون بيخلص خلال 3 أيام',
+    'consultations' => ':count استشارة مستنية رد',
 ];

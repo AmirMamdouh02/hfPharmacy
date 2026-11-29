@@ -32,6 +32,15 @@ class CustomerNotificationView
         $d = $n->data;
         $event = $d['event'] ?? '';
 
+        if (($d['kind'] ?? null) === 'consultation') {
+            $params = ['code' => $d['code'] ?? ''];
+
+            return self::make($n, 'bi-chat-heart-fill', 'success',
+                __('notify.consult_answered_title', $params),
+                __('notify.consult_answered_body', $params),
+                route('store.account.consultations.show', ['consultation' => $d['id'] ?? 0]));
+        }
+
         if (($d['kind'] ?? null) === 'prescription') {
             [$icon, $color] = self::RX_STYLE[$event] ?? ['bi-file-earmark-medical', 'info'];
             $params = ['code' => $d['code'] ?? '', 'number' => $d['number'] ?? '', 'reason' => $d['reason'] ?? ''];

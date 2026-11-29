@@ -176,6 +176,7 @@
                             <li><a class="dropdown-item" href="{{ route('store.account') }}"><i class="bi bi-bag-check me-2"></i>{{ __('account.my_orders') }}</a></li>
                             <li><a class="dropdown-item" href="{{ route('store.account.prescriptions') }}"><i class="bi bi-file-earmark-medical me-2"></i>{{ __('account.my_prescriptions') }}</a></li>
                             <li><a class="dropdown-item" href="{{ route('store.account.wishlist') }}"><i class="bi bi-heart me-2"></i>{{ __('store.wishlist') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('store.account.consultations') }}"><i class="bi bi-chat-heart me-2"></i>{{ __('consultations.my_consultations') }}</a></li>
                             <li><a class="dropdown-item" href="{{ route('store.account.profile') }}"><i class="bi bi-person me-2"></i>{{ __('account.profile') }}</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
@@ -231,10 +232,12 @@
                     </div>
                 </li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.home') ? 'active' : '' }}" href="{{ route('store.home') }}">{{ __('store.home') }}</a></li>
-                @foreach ($navCategories->take(4) as $cat)
+                @foreach ($navCategories->take(3) as $cat)
                     <li class="nav-item"><a class="nav-link {{ request()->is('category/'.$cat->slug) ? 'active' : '' }}" href="{{ route('store.category', $cat->slug) }}">{{ $cat->name }}</a></li>
                 @endforeach
                 <li class="nav-item"><a class="nav-link text-danger {{ request()->boolean('offers') ? 'active' : '' }}" href="{{ route('store.shop', ['offers' => 1, 'sort' => 'discount']) }}"><i class="bi bi-tag-fill text-danger"></i> {{ __('store.offers') }}</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.consultations') ? 'active' : '' }}" href="{{ route('store.consultations') }}"><i class="bi bi-chat-heart"></i> {{ __('consultations.nav') }}</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.blog*') ? 'active' : '' }}" href="{{ route('store.blog') }}"><i class="bi bi-journal-medical"></i> {{ __('blog.blog') }}</a></li>
                 @if ($s['hotline'])
                     <li class="nav-item ms-auto">
                         <a class="nav-hotline" href="tel:{{ $s['hotline'] }}"><i class="bi bi-headset"></i><span><small>{{ __('store.consult_pharmacist') }}</small><bdi>{{ $s['hotline'] }}</bdi></span></a>
@@ -261,6 +264,8 @@
         </div>
         <div class="list-group list-group-flush">
             <a href="{{ route('store.shop', ['offers' => 1, 'sort' => 'discount']) }}" class="list-group-item list-group-item-action text-danger fw-bold"><i class="bi bi-tag-fill text-danger"></i> {{ __('store.offers') }}</a>
+            <a href="{{ route('store.consultations') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-chat-heart"></i> {{ __('consultations.nav') }}</a>
+            <a href="{{ route('store.blog') }}" class="list-group-item list-group-item-action fw-bold"><i class="bi bi-journal-medical"></i> {{ __('blog.blog') }}</a>
         </div>
         <div class="mm-title">{{ __('store.categories') }}</div>
         <div class="accordion accordion-flush" id="mmCats">
@@ -292,6 +297,7 @@
                 <a href="{{ route('store.account') }}" class="list-group-item list-group-item-action"><i class="bi bi-bag-check"></i> {{ __('account.my_orders') }}</a>
                 <a href="{{ route('store.account.prescriptions') }}" class="list-group-item list-group-item-action"><i class="bi bi-file-earmark-medical"></i> {{ __('account.my_prescriptions') }}</a>
                 <a href="{{ route('store.account.wishlist') }}" class="list-group-item list-group-item-action"><i class="bi bi-heart"></i> {{ __('store.wishlist') }}</a>
+                <a href="{{ route('store.account.consultations') }}" class="list-group-item list-group-item-action"><i class="bi bi-chat-heart"></i> {{ __('consultations.my_consultations') }}</a>
                 <a href="{{ route('store.account.profile') }}" class="list-group-item list-group-item-action"><i class="bi bi-person"></i> {{ __('account.profile') }}</a>
             </div>
         @endif
@@ -365,6 +371,8 @@
             <div class="col-6 col-md-4 col-lg-2">
                 <h6>{{ __('store.col_help') }}</h6>
                 <ul class="list-unstyled small">
+                    <li><a href="{{ route('store.consultations') }}">{{ __('consultations.nav') }}</a></li>
+                    <li><a href="{{ route('store.blog') }}">{{ __('blog.blog') }}</a></li>
                     @foreach (\App\Http\Controllers\Store\PageController::PAGES as $page)
                         <li><a href="{{ route('store.page', $page) }}">{{ __('pages.'.str_replace('-', '_', $page)) }}</a></li>
                     @endforeach

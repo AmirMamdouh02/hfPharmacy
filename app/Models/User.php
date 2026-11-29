@@ -81,6 +81,11 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->hasMany(Order::class);
     }
 
+    public function consultations(): HasMany
+    {
+        return $this->hasMany(Consultation::class);
+    }
+
     public function prescriptions(): HasMany
     {
         return $this->hasMany(Prescription::class);

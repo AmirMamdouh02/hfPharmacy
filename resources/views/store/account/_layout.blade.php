@@ -5,6 +5,7 @@
         ['store.account.notifications', 'bi-bell', 'notifications', ['store.account.notifications']],
         ['store.account.prescriptions', 'bi-file-earmark-medical', 'my_prescriptions', ['store.account.prescriptions']],
         ['store.account.wishlist', 'bi-heart', 'store.wishlist', ['store.account.wishlist']],
+        ['store.account.consultations', 'bi-chat-heart', 'consultations.my_consultations', ['store.account.consultations*']],
         ['store.account.profile', 'bi-person', 'profile', ['store.account.profile']],
     ];
 @endphp

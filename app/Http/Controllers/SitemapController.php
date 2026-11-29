@@ -40,6 +40,12 @@ class SitemapController extends Controller
             Product::visible()->orderBy('id')->select(['id', 'slug', 'updated_at'])
                 ->chunk(500, fn ($chunk) => $chunk->each(fn ($p) => $add(route('store.product', $p->slug), $p->updated_at, 'weekly', '0.7')));
 
+            // المدونة والاستشارات
+            $add(route('store.consultations'), null, 'monthly', '0.6');
+            $add(route('store.blog'), \App\Models\Post::published()->max('published_at') ? \Illuminate\Support\Carbon::parse(\App\Models\Post::published()->max('published_at')) : null, 'weekly', '0.6');
+            \App\Models\Post::published()->get(['slug', 'updated_at'])
+                ->each(fn ($p) => $add(route('store.blog.show', $p->slug), $p->updated_at, 'monthly', '0.6'));
+
             foreach (PageController::PAGES as $page) {
                 $add(route('store.page', $page), null, 'monthly', '0.3');
             }

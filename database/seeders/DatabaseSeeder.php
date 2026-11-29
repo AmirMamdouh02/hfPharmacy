@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
                 CouponSeeder::class,
                 PrescriptionSeeder::class,
                 OrderSeeder::class,
+                PostSeeder::class,
             ]);
         });
     }

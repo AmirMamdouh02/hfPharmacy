@@ -112,4 +112,6 @@ return [
     'login_perk_reports' => 'تقارير المبيعات لكل فرع',
     'visit_store' => 'عرض المتجر',
     'visit_store_hint' => 'شوف الموقع زي العميل',
+    'consultations' => 'الاستشارات',
+    'blog' => 'المدونة',
 ];

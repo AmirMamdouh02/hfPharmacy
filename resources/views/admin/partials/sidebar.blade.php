@@ -13,7 +13,9 @@
         ]],
         ['route' => 'admin.orders.index', 'active' => 'admin.orders.*', 'icon' => 'bi-cart3', 'label' => 'orders'],
         ['route' => 'admin.prescriptions.index', 'active' => 'admin.prescriptions.*', 'icon' => 'bi-file-earmark-medical', 'label' => 'prescriptions'],
+        ['route' => 'admin.consultations.index', 'active' => 'admin.consultations.*', 'icon' => 'bi-chat-heart', 'label' => 'consultations'],
         ['route' => 'admin.coupons.index', 'active' => 'admin.coupons.*', 'icon' => 'bi-ticket-perforated', 'label' => 'coupons', 'admin' => true],
+        ['route' => 'admin.posts.index', 'active' => 'admin.posts.*', 'icon' => 'bi-journal-richtext', 'label' => 'blog', 'admin' => true],
 
         ['heading' => 'management'],
         ['route' => 'admin.customers.index', 'active' => 'admin.customers.*', 'icon' => 'bi-people', 'label' => 'customers', 'admin' => true],

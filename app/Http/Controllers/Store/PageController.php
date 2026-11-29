@@ -16,12 +16,18 @@ class PageController extends Controller
 
     public function __invoke(string $page): View
     {
-        $view = in_array($page, ['faq', 'contact'], true) ? 'store.pages.'.$page : 'store.pages.text';
+        $view = in_array($page, ['faq', 'contact', 'about'], true) ? 'store.pages.'.$page : 'store.pages.text';
 
         return view($view, [
             'page' => $page,
             'key' => str_replace('-', '_', $page),
-            'branches' => $page === 'contact' ? Branch::where('is_active', true)->orderBy('id')->get() : collect(),
+            'branches' => in_array($page, ['contact', 'about'], true) ? Branch::where('is_active', true)->orderBy('id')->get() : collect(),
+            // أرقام حقيقية لصفحة "من إحنا"
+            'stats' => $page === 'about' ? [
+                'products' => \App\Models\Product::visible()->count(),
+                'delivered' => \App\Models\Order::where('status', 'delivered')->count(),
+                'consultations' => \App\Models\Consultation::whereNotNull('reply')->count(),
+            ] : [],
         ]);
     }
 }

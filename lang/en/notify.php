@@ -42,4 +42,7 @@ return [
     'reset_btn' => 'Set a new password',
     'reset_expire' => 'This link expires in :minutes minutes.',
     'reset_ignore' => 'If you did not request this, ignore this email and your account stays unchanged.',
+    'consult_answered_title' => 'The pharmacist answered your question',
+    'consult_answered_body' => 'A pharmacist answered your consultation :code. Open your account on the site to read the answer.',
+    'view_consultation' => 'View answer',
 ];

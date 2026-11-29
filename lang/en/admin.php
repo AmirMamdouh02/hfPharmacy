@@ -112,4 +112,6 @@ return [
     'login_perk_reports' => 'Sales reports per branch',
     'visit_store' => 'View store',
     'visit_store_hint' => 'See the site as a customer',
+    'consultations' => 'Consultations',
+    'blog' => 'Blog',
 ];

@@ -24,6 +24,10 @@ use App\Http\Controllers\Store\PasswordResetController;
 use App\Http\Controllers\Store\ProductController as StoreProductController;
 use App\Http\Controllers\Store\ShopController;
 use App\Http\Controllers\Store\PageController;
+use App\Http\Controllers\Store\BlogController;
+use App\Http\Controllers\Store\ConsultationController as StoreConsultationController;
+use App\Http\Controllers\Admin\ConsultationController;
+use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Store\PaymentController;
 use App\Http\Controllers\PaymobController;
 use App\Http\Controllers\Store\WishlistController;
@@ -38,6 +42,11 @@ Route::name('store.')->group(function () {
     Route::get('brand/{brand:slug}', [ShopController::class, 'brand'])->name('brand');
     Route::get('search/suggest', [ShopController::class, 'suggest'])->name('search.suggest')->middleware('throttle:60,1');
     Route::get('product/{slug}', [StoreProductController::class, 'show'])->name('product');
+
+    // المدونة والاستشارات
+    Route::get('blog', [BlogController::class, 'index'])->name('blog');
+    Route::get('blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+    Route::get('consultations', [StoreConsultationController::class, 'create'])->name('consultations');
 
     Route::get('cart', [CartController::class, 'index'])->name('cart');
     Route::post('cart', [CartController::class, 'add'])->name('cart.add');
@@ -67,6 +76,8 @@ Route::name('store.')->group(function () {
         Route::post('checkout/quote', [CheckoutController::class, 'quote'])->name('checkout.quote');
         Route::post('checkout', [CheckoutController::class, 'place'])->name('checkout.place')->middleware('throttle:10,1');
 
+        Route::post('consultations', [StoreConsultationController::class, 'store'])->name('consultations.store')->middleware('throttle:6,1');
+
         // الدفع الأونلاين (Paymob)
         Route::post('orders/{order:number}/pay', [PaymentController::class, 'start'])->name('payments.start')->middleware('throttle:10,1');
         Route::post('orders/{order:number}/pay-cash', [PaymentController::class, 'cash'])->name('payments.cash');
@@ -86,6 +97,9 @@ Route::name('store.')->group(function () {
             Route::get('prescriptions', [StorePrescriptionController::class, 'index'])->name('.prescriptions');
             Route::get('prescriptions/{prescription}/image', [StorePrescriptionController::class, 'image'])->name('.prescriptions.image');
             Route::get('wishlist', [WishlistController::class, 'index'])->name('.wishlist');
+            Route::get('consultations', [StoreConsultationController::class, 'index'])->name('.consultations');
+            Route::get('consultations/{consultation}', [StoreConsultationController::class, 'show'])->name('.consultations.show');
+            Route::get('consultations/{consultation}/attachment', [StoreConsultationController::class, 'attachment'])->name('.consultations.attachment');
             Route::get('profile', [AccountController::class, 'profile'])->name('.profile');
             Route::put('profile', [AccountController::class, 'updateProfile'])->name('.profile.update');
             Route::put('password', [AccountController::class, 'updatePassword'])->name('.password.update');
@@ -149,6 +163,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('prescriptions/{prescription}/convert', [PrescriptionController::class, 'convert'])->name('prescriptions.convert');
 
         // المنتجات: العرض للأدمن والصيدلي، والتعديل للأدمن بس
+        // استشارات العملاء (كل الصيادلة)
+        Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
+        Route::get('consultations/{consultation}', [ConsultationController::class, 'show'])->name('consultations.show');
+        Route::post('consultations/{consultation}/take', [ConsultationController::class, 'take'])->name('consultations.take');
+        Route::post('consultations/{consultation}/reply', [ConsultationController::class, 'reply'])->name('consultations.reply');
+        Route::post('consultations/{consultation}/close', [ConsultationController::class, 'close'])->name('consultations.close');
+        Route::get('consultations/{consultation}/attachment', [ConsultationController::class, 'attachment'])->name('consultations.attachment');
+
         Route::get('products', [ProductController::class, 'index'])->name('products.index');
         Route::get('products/search', [ProductController::class, 'search'])->name('products.search');
         Route::middleware('staff:admin')->group(function () {
@@ -163,6 +185,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             // الكوبونات (أدمن بس)
             Route::resource('coupons', CouponController::class)->except(['show']);
+            Route::resource('posts', PostController::class)->except(['show']);
             Route::patch('coupons/{coupon}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
 
             // العملاء والفروع والموظفين (أدمن بس)
