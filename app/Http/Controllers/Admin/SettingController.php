@@ -36,6 +36,11 @@ class SettingController extends Controller
             'payment_wallet' => ['bool', ['boolean'], '0'],
             'payment_online' => ['bool', ['boolean'], '0'],
         ],
+        'seo' => [
+            'seo_description_ar' => ['text', ['nullable', 'string', 'max:300'], ''],
+            'seo_description_en' => ['text', ['nullable', 'string', 'max:300'], ''],
+            'google_site_verification' => ['text', ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9_\-]+$/'], ''],
+        ],
         'social' => [
             'facebook' => ['url', ['nullable', 'url', 'max:255'], ''],
             'instagram' => ['url', ['nullable', 'url', 'max:255'], ''],

@@ -8,6 +8,13 @@
 @section('title', $title)
 @section('description', $faq['intro'])
 
+@push('jsonld')
+    {{ \App\Support\Seo::jsonLd([
+        '@type' => 'FAQPage',
+        'mainEntity' => collect($faq['items'])->map(fn ($i) => ['@type' => 'Question', 'name' => $i['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $i['a']]])->all(),
+    ]) }}
+@endpush
+
 @section('content')
 <x-store.page-shell page="faq" :title="$title" :intro="$faq['intro']">
     <div class="page-card">

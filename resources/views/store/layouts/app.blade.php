@@ -15,13 +15,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script>document.documentElement.classList.add('js')</script>
-    <title>@hasSection('title')@yield('title') | @endif{{ $s['name'] }}</title>
-    <meta name="description" content="@yield('description', __('store.meta_description', ['name' => $s['name']]))">
+    @php
+        // ===== SEO =====
+        // @section('x', $value) بيعمل escape للقيمة، وإحنا بنعمل escape تاني تحت، فبنرجّعها نص عادي الأول
+        $plain = fn (string $section) => html_entity_decode(trim($__env->yieldContent($section)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $seoTitle = $plain('title');
+        $seoTitle = $seoTitle !== '' ? $seoTitle.' | '.$s['name'] : ($s['name'].' | '.__('store.home_title_suffix'));
+        $seoDesc = \App\Support\Seo::describe($plain('description') ?: ($s['seo_description'] ?: __('store.meta_description', ['name' => $s['name']])));
+        $seoCanonical = \App\Support\Seo::canonical();
+        $seoImage = $plain('og_image') ?: asset('images/og-default.png');
+        $seoRobots = $__env->yieldContent('robots') ?: \App\Support\Seo::robots();
+    @endphp
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDesc }}">
+    <meta name="robots" content="{{ $seoRobots }}">
+    <link rel="canonical" href="{{ $seoCanonical }}">
+    @if (str_starts_with($seoRobots, 'index'))
+        @foreach (\App\Support\Seo::alternates() as $hl => $href)
+            <link rel="alternate" hreflang="{{ $hl }}" href="{{ $href }}">
+        @endforeach
+    @endif
+    @if ($s['google_verification'])<meta name="google-site-verification" content="{{ $s['google_verification'] }}">@endif
     <meta name="theme-color" content="#2b3990">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+
+    {{-- Open Graph / Twitter (شكل اللينك لما يتشارك على واتساب وفيسبوك) --}}
     <meta property="og:site_name" content="{{ $s['name'] }}">
-    <meta property="og:title" content="@hasSection('title')@yield('title') | @endif{{ $s['name'] }}">
-    <meta property="og:description" content="@yield('description', __('store.meta_description', ['name' => $s['name']]))">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:image" content="{{ $seoImage }}">
+    <meta property="og:locale" content="{{ $isRtl ? 'ar_EG' : 'en_US' }}">
+    <meta property="og:locale:alternate" content="{{ $isRtl ? 'en_US' : 'ar_EG' }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDesc }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
     @stack('meta')
+
+    {{-- بيانات منظّمة: الموقع والصيدلية (كل الصفحات) + اللي كل صفحة بتضيفه --}}
+    @include('store.partials.jsonld-site')
+    @stack('jsonld')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,7 +96,7 @@
             @if ($isCustomer)
                 <a href="{{ route('store.account') }}" class="d-none d-md-inline"><i class="bi bi-truck"></i> {{ __('store.track_order') }}</a>
             @endif
-            <a class="lang-link" href="{{ route('lang.switch', $isRtl ? 'en' : 'ar') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}">{{ $isRtl ? 'English' : 'العربية' }}</a>
+            <a class="lang-link" href="{{ \App\Support\Seo::switchUrl($isRtl ? 'en' : 'ar') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}" lang="{{ $isRtl ? 'en' : 'ar' }}">{{ $isRtl ? 'English' : 'العربية' }}</a>
         </div>
     </div>
 </div>
@@ -264,7 +300,7 @@
             @foreach (['faq' => 'bi-question-circle', 'delivery-returns' => 'bi-truck', 'contact' => 'bi-headset', 'about' => 'bi-info-circle'] as $page => $icon)
                 <a href="{{ route('store.page', $page) }}" class="list-group-item list-group-item-action"><i class="bi {{ $icon }}"></i> {{ __('pages.'.str_replace('-', '_', $page)) }}</a>
             @endforeach
-            <a href="{{ route('lang.switch', $isRtl ? 'en' : 'ar') }}" class="list-group-item list-group-item-action"><i class="bi bi-translate"></i> {{ $isRtl ? 'English' : 'العربية' }}</a>
+            <a href="{{ \App\Support\Seo::switchUrl($isRtl ? 'en' : 'ar') }}" hreflang="{{ $isRtl ? 'en' : 'ar' }}" class="list-group-item list-group-item-action"><i class="bi bi-translate"></i> {{ $isRtl ? 'English' : 'العربية' }}</a>
             @if ($isCustomer)
                 <form method="POST" action="{{ route('store.logout') }}">@csrf
                     <button class="list-group-item list-group-item-action text-danger"><i class="bi bi-box-arrow-right text-danger"></i> {{ __('admin.logout') }}</button>

@@ -6,7 +6,32 @@
     $keep = fn (array $extra = []) => array_filter(array_merge(request()->except('page'), $extra), fn ($v) => $v !== null && $v !== '');
 @endphp
 
-@section('title', $title)
+@php
+    $storeName = (\App\Models\Setting::get('store_name_'.app()->getLocale()) ?: __('admin.brand'));
+    $seoDesc = $brand
+        ? __('store.brand_meta', ['brand' => $brand->name, 'store' => $storeName])
+        : __('store.shop_meta', ['what' => $category ? $category->name.($category->children->isNotEmpty() ? ' ('.$category->children->pluck('name')->take(4)->implode('، ').')' : '') : $title, 'name' => $storeName]);
+    // رقم الصفحة في العنوان علشان ما يبقاش فيه عناوين متكررة
+    $pageTitle = $title.($products->currentPage() > 1 ? ' - '.__('store.page_n', ['n' => $products->currentPage()]) : '');
+    $crumbs = [['name' => __('admin.home'), 'item' => route('store.home')]];
+    if ($category?->parent) $crumbs[] = ['name' => $category->parent->name, 'item' => route('store.category', $category->parent->slug)];
+    if ($category || $brand) $crumbs[] = ['name' => $title, 'item' => $base];
+@endphp
+
+@section('title', $pageTitle)
+@section('description', $seoDesc)
+@if ($products->isNotEmpty())
+    @section('og_image', $products->first()->image_url ?? '')
+@endif
+
+@if (count($crumbs) > 1)
+    @push('jsonld')
+        {{ \App\Support\Seo::jsonLd([
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => collect($crumbs)->values()->map(fn ($c, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $c['name'], 'item' => \App\Support\Seo::localized($c['item'])])->all(),
+        ]) }}
+    @endpush
+@endif
 
 @section('content')
 <div class="container py-4">

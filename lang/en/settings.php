@@ -12,10 +12,15 @@ return [
     'group_contact' => 'Contact',
     'group_orders' => 'Orders & delivery',
     'group_social' => 'Social media',
+    'group_seo' => 'Search engines (SEO)',
+    'hint_seo' => 'The description shows under the site name in search results (best 120–155 characters). Leave empty for an automatic one.',
     'hint_contact' => 'Shown to customers on the store.',
     'hint_orders' => 'Delivery fees themselves are set per branch on the Branches page.',
 
     'fields' => [
+        'seo_description_ar' => 'Site description (Arabic)',
+        'seo_description_en' => 'Site description (English)',
+        'google_site_verification' => 'Google Search Console code',
         'store_name_ar' => 'Store name (Arabic)',
         'store_name_en' => 'Store name (English)',
         'store_logo' => 'Logo',

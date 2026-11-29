@@ -204,4 +204,9 @@ return [
     'order_details' => 'Order details',
     'order_items' => 'Items',
     'delivery_info' => 'Delivery & payment',
+    'home_title_suffix' => 'Online pharmacy: medicines, care and home delivery',
+    'shop_meta' => 'Shop :what at :name at pharmacy prices: genuine products, fast delivery from your nearest branch, cash on delivery.',
+    'product_meta' => ':name :extra for EGP :price at :store. Genuine product, fast home delivery or branch pickup.',
+    'brand_meta' => 'All genuine :brand products at :store at the best price, delivered to your door.',
+    'page_n' => 'Page :n',
 ];

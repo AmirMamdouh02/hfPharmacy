@@ -1,7 +1,59 @@
 @extends('store.layouts.app')
 
-@section('title', $product->name)
-@section('description', \Illuminate\Support\Str::limit(strip_tags($product->description ?? $product->name), 155))
+@php
+    $storeName = (\App\Models\Setting::get('store_name_'.app()->getLocale()) ?: __('admin.brand'));
+    $extra = collect([$product->strength, $product->pack_size])->filter()->implode(' ');
+    $metaTitle = trim($product->name.' '.($product->strength ?? '')).($product->brand ? ' - '.$product->brand->name : '');
+    // الوصف القصير جدًا (أقل من 70 حرف) مش كفاية لجوجل، فبنستخدم الوصف الجاهز
+    $metaDesc = mb_strlen(trim(strip_tags((string) $product->description))) >= 70
+        ? \App\Support\Seo::describe($product->description)
+        : __('store.product_meta', ['name' => $product->name, 'extra' => $extra, 'price' => number_format((float) $product->final_price, 2), 'store' => $storeName]);
+    $productImages = collect([$product->image_url])->filter()->merge($product->images->map->url)->values();
+@endphp
+@section('title', $metaTitle)
+@section('description', $metaDesc)
+@section('og_type', 'product')
+@if ($productImages->isNotEmpty())
+    @section('og_image', $productImages->first())
+@endif
+
+@push('meta')
+    <meta property="product:price:amount" content="{{ number_format((float) $product->final_price, 2, '.', '') }}">
+    <meta property="product:price:currency" content="EGP">
+    <meta property="product:availability" content="{{ $product->availableQty() > 0 ? 'in stock' : 'out of stock' }}">
+@endpush
+
+@push('jsonld')
+    {{ \App\Support\Seo::jsonLd(['@graph' => [
+        array_filter([
+            '@type' => 'Product',
+            'name' => trim($product->name.' '.($product->strength ?? '')),
+            'description' => $metaDesc,
+            'sku' => $product->sku,
+            'image' => $productImages->all() ?: null,
+            'brand' => $product->brand ? ['@type' => 'Brand', 'name' => $product->brand->name] : null,
+            'category' => $product->category->name,
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => \App\Support\Seo::localized(route('store.product', $product->slug)),
+                'priceCurrency' => 'EGP',
+                'price' => number_format((float) $product->final_price, 2, '.', ''),
+                'availability' => $product->availableQty() > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                'itemCondition' => 'https://schema.org/NewCondition',
+                'seller' => ['@type' => 'Organization', 'name' => $storeName],
+            ],
+        ]),
+        [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => collect([
+                ['name' => __('admin.home'), 'item' => route('store.home')],
+                $product->category->parent ? ['name' => $product->category->parent->name, 'item' => route('store.category', $product->category->parent->slug)] : null,
+                ['name' => $product->category->name, 'item' => route('store.category', $product->category->slug)],
+                ['name' => $product->name, 'item' => route('store.product', $product->slug)],
+            ])->filter()->values()->map(fn ($c, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $c['name'], 'item' => \App\Support\Seo::localized($c['item'])])->all(),
+        ],
+    ]]) }}
+@endpush
 
 @php
     $icon = $product->category->icon ?? $product->category->parent?->icon ?? 'bi-capsule';

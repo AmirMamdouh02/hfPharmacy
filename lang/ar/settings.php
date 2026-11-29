@@ -12,10 +12,15 @@ return [
     'group_contact' => 'التواصل',
     'group_orders' => 'الطلبات والتوصيل',
     'group_social' => 'السوشيال ميديا',
+    'group_seo' => 'الظهور في جوجل (SEO)',
+    'hint_seo' => 'الوصف بيظهر تحت اسم الموقع في نتايج البحث (أحسن طول من 120 لـ 155 حرف). لو سبته فاضي هيتكتب وصف تلقائي.',
     'hint_contact' => 'البيانات دي هتظهر للعملاء في المتجر.',
     'hint_orders' => 'مصاريف التوصيل نفسها بتتحدد لكل فرع من صفحة الفروع.',
 
     'fields' => [
+        'seo_description_ar' => 'وصف الموقع بالعربي',
+        'seo_description_en' => 'وصف الموقع بالإنجليزي',
+        'google_site_verification' => 'كود Google Search Console',
         'store_name_ar' => 'اسم المتجر بالعربي',
         'store_name_en' => 'اسم المتجر بالإنجليزي',
         'store_logo' => 'اللوجو',

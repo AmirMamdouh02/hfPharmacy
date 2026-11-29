@@ -41,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
                     'facebook' => $get('facebook'),
                     'instagram' => $get('instagram'),
                     'tiktok' => $get('tiktok'),
+                    'seo_description' => $get('seo_description_'.$locale),
+                    'google_verification' => $get('google_site_verification'),
                     // طرق الدفع المفعّلة من الإعدادات (للفوتر)
                     'payments' => array_filter([
                         'cash' => $get('payment_cash', '1') ? 'bi-cash-coin' : null,

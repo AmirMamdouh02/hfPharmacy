@@ -105,6 +105,10 @@ Route::name('store.')->group(function () {
 // إشعار Paymob من سيرفر لسيرفر (من غير CSRF ولا تسجيل دخول؛ التوقيع HMAC هو الحماية)
 Route::post('payments/paymob/webhook', [PaymobController::class, 'webhook'])->name('payments.paymob.webhook')->middleware('throttle:120,1');
 
+// SEO: خريطة الموقع وملف robots
+Route::get('sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('robots.txt', [\App\Http\Controllers\SitemapController::class, 'robots'])->name('robots');
+
 // تبديل اللغة (عربي / إنجليزي)
 Route::get('/lang/{locale}', function (string $locale) {
     abort_unless(in_array($locale, SetLocale::SUPPORTED, true), 404);
