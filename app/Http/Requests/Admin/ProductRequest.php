@@ -30,6 +30,9 @@ class ProductRequest extends FormRequest
 
         return [
             'name_ar' => ['required', 'string', 'max:255'],
+            // "اتشرى معاه": لحد 8 منتجات
+            'suggestions' => ['nullable', 'array', 'max:8'],
+            'suggestions.*' => ['integer', 'distinct', Rule::exists('products', 'id')],
             'name_en' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
             'brand_id' => ['nullable', 'integer', Rule::exists('brands', 'id')],

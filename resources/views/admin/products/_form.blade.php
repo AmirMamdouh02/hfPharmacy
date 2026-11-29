@@ -201,6 +201,64 @@
             </div>
         </div>
 
+        {{-- اتشرى معاه --}}
+        @php
+            $picked = old('suggestions')
+                ? \App\Models\Product::whereKey(old('suggestions'))->get()->sortBy(fn ($p) => array_search($p->id, old('suggestions')))
+                : ($product->exists ? $product->suggestions : collect());
+        @endphp
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-bag-plus me-1"></i> {{ __('products.section_suggestions') }}</h5>
+                <p class="small text-muted">{{ __('products.suggestions_hint') }}</p>
+                <div class="position-relative">
+                    <input type="search" class="form-control" id="suggest-search" placeholder="{{ __('products.search_placeholder') }}" autocomplete="off" data-url="{{ route('admin.products.search') }}">
+                    <div class="list-group search-results d-none" id="suggest-results"></div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-2" id="suggest-list">
+                    @foreach ($picked as $sp)
+                        <span class="badge text-bg-light border d-inline-flex align-items-center gap-1 p-2" data-id="{{ $sp->id }}">
+                            {{ $sp->name }}<input type="hidden" name="suggestions[]" value="{{ $sp->id }}">
+                            <button type="button" class="btn-close btn-sm" aria-label="x" data-remove></button>
+                        </span>
+                    @endforeach
+                </div>
+                @error('suggestions')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+            </div>
+        </div>
+        @push('scripts')
+        <script>
+        (() => {
+            const input = document.getElementById('suggest-search');
+            const box = document.getElementById('suggest-results');
+            const list = document.getElementById('suggest-list');
+            if (!input) return;
+            const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            let timer;
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+                const q = input.value.trim();
+                if (q.length < 2) { box.classList.add('d-none'); return; }
+                timer = setTimeout(async () => {
+                    const res = await fetch(`${input.dataset.url}?q=${encodeURIComponent(q)}`, {headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'}});
+                    const items = await res.json();
+                    box.innerHTML = items.map(p => `<button type="button" class="list-group-item list-group-item-action" data-id="${p.id}" data-name="${esc(p.name)}">${esc(p.name)} <small class="text-muted">${esc(p.sku)}</small></button>`).join('');
+                    box.classList.toggle('d-none', !items.length);
+                }, 250);
+            });
+            box.addEventListener('click', (e) => {
+                const b = e.target.closest('[data-id]');
+                if (!b || list.querySelector(`[data-id="${b.dataset.id}"]`) || list.children.length >= 8) return;
+                list.insertAdjacentHTML('beforeend', `<span class="badge text-bg-light border d-inline-flex align-items-center gap-1 p-2" data-id="${b.dataset.id}">${esc(b.dataset.name)}<input type="hidden" name="suggestions[]" value="${b.dataset.id}"><button type="button" class="btn-close btn-sm" aria-label="x" data-remove></button></span>`);
+                box.classList.add('d-none');
+                input.value = '';
+            });
+            list.addEventListener('click', (e) => { if (e.target.matches('[data-remove]')) e.target.closest('[data-id]').remove(); });
+            document.addEventListener('click', (e) => { if (!e.target.closest('#suggest-results, #suggest-search')) box.classList.add('d-none'); });
+        })();
+        </script>
+        @endpush
+
         {{-- Images --}}
         <div class="card">
             <div class="card-body">

@@ -45,7 +45,9 @@ class ProductController extends Controller
         session(['recently_viewed' => array_slice([$product->id, ...$recentIds], 0, 12)]);
         $recent = self::recent(array_slice($recentIds, 0, 6));
 
-        return view('store.product', compact('product', 'branches', 'alternatives', 'related', 'recent'));
+        $together = app(\App\Services\Suggestions::class)->for([$product->id], 3);
+
+        return view('store.product', compact('product', 'branches', 'alternatives', 'related', 'recent', 'together'));
     }
 
     /** المنتجات بنفس ترتيب الأرقام (المنتجات اللي اتقفلت أو اتمسحت بتتشال) */

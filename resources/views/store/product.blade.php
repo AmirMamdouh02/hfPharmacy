@@ -203,6 +203,31 @@
         </div>
     </div>
 
+    @if ($together->isNotEmpty() && $available > 0)
+        @php $bundle = collect([$product])->merge($together); @endphp
+        <section class="together" data-together>
+            <h2 class="h5 fw-bold text-navy mb-3"><i class="bi bi-bag-plus text-accent"></i> {{ __('store.bought_together') }}</h2>
+            <div class="together-row">
+                @foreach ($bundle as $i => $tp)
+                    @if ($i)<span class="together-plus" aria-hidden="true">+</span>@endif
+                    <label class="together-item">
+                        <input type="checkbox" value="{{ $tp->id }}" data-price="{{ (float) $tp->final_price }}" checked @if (! $i) disabled @endif>
+                        <span class="ti-media">
+                            @if ($tp->image_url)<img src="{{ $tp->image_url }}" alt="">@else<i class="bi {{ $tp->category->icon ?? $tp->category->parent?->icon ?? 'bi-capsule' }}"></i>@endif
+                        </span>
+                        <span class="ti-name">{{ $i ? '' : __('store.this_item').': ' }}{{ $tp->name }}</span>
+                        <span class="ti-price">{{ number_format((float) $tp->final_price, 2) }} {{ __('admin.currency') }}</span>
+                    </label>
+                @endforeach
+                <div class="together-total">
+                    <small>{{ __('store.together_total') }}</small>
+                    <strong><span data-together-sum>{{ number_format((float) $bundle->sum(fn ($p) => (float) $p->final_price), 2) }}</span> {{ __('admin.currency') }}</strong>
+                    <button type="button" class="btn btn-primary" data-together-add><i class="bi bi-bag-plus"></i> {{ __('store.add_selected') }}</button>
+                </div>
+            </div>
+        </section>
+    @endif
+
     <div class="pd-tabs">
         <ul class="nav" role="tablist">
             @if ($product->description)

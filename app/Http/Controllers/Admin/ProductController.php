@@ -119,6 +119,7 @@ class ProductController extends Controller
             $product = Product::create($data);
             $this->saveImages($request, $product);
             $this->saveStock($request, $product);
+            $this->saveSuggestions($request, $product);
 
             return $product;
         });
@@ -129,7 +130,7 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        return view('admin.products.edit', $this->formData($product->load(['images', 'branches'])));
+        return view('admin.products.edit', $this->formData($product->load(['images', 'branches', 'suggestions'])));
     }
 
     public function update(ProductRequest $request, Product $product): RedirectResponse
@@ -144,6 +145,7 @@ class ProductController extends Controller
             $product->update($data);
             $this->saveImages($request, $product);
             $this->saveStock($request, $product);
+            $this->saveSuggestions($request, $product);
         });
 
         return redirect()->route('admin.products.edit', $product)
@@ -191,8 +193,15 @@ class ProductController extends Controller
     private function productData(ProductRequest $request): array
     {
         return collect($request->validated())
-            ->except(['image', 'gallery', 'remove_gallery', 'remove_image', 'stock'])
+            ->except(['image', 'gallery', 'remove_gallery', 'remove_image', 'stock', 'suggestions'])
             ->all();
+    }
+
+    /** "اتشرى معاه" بالترتيب اللي الصيدلي اختاره (ومينفعش المنتج يقترح نفسه) */
+    private function saveSuggestions(ProductRequest $request, Product $product): void
+    {
+        $ids = array_values(array_diff(array_map('intval', (array) $request->input('suggestions', [])), [$product->id]));
+        $product->suggestions()->sync(collect($ids)->mapWithKeys(fn ($id, $i) => [$id => ['sort' => $i]])->all());
     }
 
     private function saveImages(ProductRequest $request, Product $product): void

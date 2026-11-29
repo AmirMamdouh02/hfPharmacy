@@ -239,4 +239,8 @@ return [
     'notify_sms' => ':store: :name رجع متوفر! اطلبه من هنا: :url',
     'notify_back_title' => 'المنتج رجع متوفر',
     'notify_back_body' => ':name رجع متوفر، اطلبه قبل ما يخلص.',
+    'bought_together' => 'بيتشرى معاه غالبًا',
+    'this_item' => 'المنتج ده',
+    'together_total' => 'الإجمالي',
+    'add_selected' => 'ضيف المختار للسلة',
 ];

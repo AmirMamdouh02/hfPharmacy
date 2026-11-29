@@ -117,6 +117,33 @@ class PharmacyFeaturesTest extends TestCase
         \Illuminate\Support\Facades\Notification::assertSentToTimes($this->customer, \App\Notifications\BackInStockNotification::class, 1);
     }
 
+    // ===================== 6. Bought together =====================
+
+    public function test_pharmacist_picks_and_customers_see_bought_together(): void
+    {
+        $vitamin = $this->product('VitaminC', 30, ['nasr' => 10]);
+
+        // الأدمن بيختار البروبيوتيك مع البنادول من فورم المنتج
+        $form = [
+            'name_ar' => 'Panadol ع', 'name_en' => 'Panadol', 'category_id' => $this->cat->id, 'price' => 50,
+            'is_active' => 1, 'suggestions' => [$this->probiotic->id, $this->panadol->id],
+        ];
+        $this->actingAs($this->admin)->put(route('admin.products.update', $this->panadol), $form)->assertSessionHasNoErrors();
+        $this->assertSame([$this->probiotic->id], $this->panadol->suggestions()->pluck('products.id')->all()); // مش نفسه
+        // الفورم الحقيقي بيبعت المخزون؛ هنا بنرجّعه بعد التعديل
+        Stock::updateOrCreate(['branch_id' => $this->nasr->id, 'product_id' => $this->panadol->id], ['quantity' => 20]);
+
+        // ومن مشتريات العملاء: فيتامين اتشرى مع البنادول
+        $this->checkout([[$this->panadol, 1], [$vitamin, 1]]);
+
+        $html = $this->get('/product/panadol')->assertOk()->assertSee(__('store.bought_together'))->getContent();
+        $this->assertLessThan(strpos($html, 'VitaminC ع'), strpos($html, 'Probiotic ع')); // اختيار الصيدلي الأول
+
+        // والسلة بتقترحهم
+        $this->actingAs($this->customer)->postJson('/cart', ['product_id' => $this->panadol->id, 'quantity' => 1]);
+        $this->actingAs($this->customer)->get('/cart')->assertOk()->assertSee('Probiotic ع');
+    }
+
     // ===================== 11. Thermal receipt =====================
 
     public function test_thermal_receipt_prints_in_80_and_58_mm(): void

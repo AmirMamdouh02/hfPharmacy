@@ -382,6 +382,39 @@
     }
   }
 
+  // ===== "اتشرى معاه": الإجمالي + إضافة المختار للسلة =====
+  document.querySelectorAll("[data-together]").forEach((box) => {
+    const boxes = [...box.querySelectorAll("input[type=checkbox]")];
+    const sumEl = box.querySelector("[data-together-sum]");
+    const btn = box.querySelector("[data-together-add]");
+    const refresh = () => {
+      const sum = boxes.filter((b) => b.checked).reduce((a, b) => a + Number(b.dataset.price), 0);
+      sumEl.textContent = sum.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      box.querySelectorAll(".together-item").forEach((l) => l.classList.toggle("off", !l.querySelector("input").checked));
+    };
+    boxes.forEach((b) => b.addEventListener("change", refresh));
+    btn?.addEventListener("click", async () => {
+      btn.classList.add("loading");
+      let last = null;
+      for (const b of boxes.filter((x) => x.checked)) {
+        try {
+          const res = await fetch(S.cartAdd, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-TOKEN": csrf },
+            body: JSON.stringify({ product_id: Number(b.value), quantity: 1 }),
+          });
+          last = await res.json();
+        } catch (err) { /* keep going */ }
+      }
+      btn.classList.remove("loading");
+      if (last) {
+        window.StoreFx?.flyToCart(btn);
+        if (typeof last.count === "number") setCartCount(last.count);
+        toast(last.ok ? S.i18n.view_cart : last.message, !!last.ok, !!last.ok);
+      }
+    });
+  });
+
   // ===== Copy link =====
   document.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-copy-link]");

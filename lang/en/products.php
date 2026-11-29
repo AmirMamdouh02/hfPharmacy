@@ -86,4 +86,6 @@ return [
         'stock_expiry_date' => 'Expiry date',
     ],
     'waiting_customers' => ':count customer(s) are waiting for this product and will be texted once stock is added.',
+    'section_suggestions' => 'Bought together',
+    'suggestions_hint' => 'Pick products to show with this one on its page and in the cart (e.g. a probiotic with an antibiotic). If empty, we suggest from what customers bought together.',
 ];

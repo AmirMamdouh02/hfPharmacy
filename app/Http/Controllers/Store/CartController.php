@@ -38,12 +38,18 @@ class CartController extends Controller
 
         $inCart = $lines->pluck('product.id');
 
-        return Product::visible()->withAvailability()->with(['category.parent', 'brand'])
+        // الأول "اتشرى معاه" (اختيار الصيدلي + مشتريات العملاء)، وبعدين من نفس الأقسام
+        $paired = app(\App\Services\Suggestions::class)->for($inCart->all(), 5);
+        if ($paired->count() >= 5) {
+            return $paired;
+        }
+
+        return $paired->merge(Product::visible()->withAvailability()->with(['category.parent', 'brand'])
             ->whereIn('category_id', $lines->pluck('product.category_id')->unique())
             ->whereNotIn('id', $inCart)
             ->where('requires_prescription', false)
             ->inRandomOrder()->limit(10)->get()
-            ->filter->inStock()->take(5)->values();
+            ->filter->inStock()->reject(fn ($p) => $paired->contains('id', $p->id)))->take(5)->values();
     }
 
     public function add(Request $request): JsonResponse|RedirectResponse
