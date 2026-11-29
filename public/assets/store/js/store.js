@@ -333,6 +333,55 @@
     },
   };
 
+  // ===== Hero: العنوان اللي بيتغير + الحركة مع الماوس =====
+  const hx = document.querySelector("[data-hx]");
+  if (hx) {
+    const rot = hx.querySelector("[data-rotator]");
+    const words = rot ? [...rot.children] : [];
+    if (!calm && words.length > 1) {
+      let i = 0;
+      setInterval(() => {
+        if (document.hidden) return;
+        const cur = words[i];
+        i = (i + 1) % words.length;
+        const next = words[i];
+        cur.classList.remove("is-on");
+        cur.classList.add("is-out");
+        cur.setAttribute("aria-hidden", "true");
+        next.classList.remove("is-out");
+        next.classList.add("is-on");
+        next.removeAttribute("aria-hidden");
+        setTimeout(() => cur.classList.remove("is-out"), 700);
+      }, 2800);
+    }
+
+    // parallax: الطبقات بتتحرك بعكس الماوس بدرجات مختلفة (--d في كل طبقة)
+    const stage = hx.querySelector("[data-parallax]");
+    if (!calm && stage && window.matchMedia("(pointer: fine)").matches) {
+      let raf = 0;
+      hx.addEventListener("pointermove", (e) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const r = hx.getBoundingClientRect();
+          const x = ((e.clientX - r.left) / r.width - 0.5) * -2;
+          const y = ((e.clientY - r.top) / r.height - 0.5) * -2;
+          hx.style.setProperty("--mx", x.toFixed(3));
+          hx.style.setProperty("--my", y.toFixed(3));
+        });
+      });
+      hx.addEventListener("pointerleave", () => {
+        hx.style.setProperty("--mx", "0");
+        hx.style.setProperty("--my", "0");
+      });
+    }
+
+    // الأنيميشن التقيلة بتقف لما الهيرو يبقى برا الشاشة (توفير بطارية)
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => hx.classList.toggle("hx-paused", !en.isIntersecting)).observe(hx);
+    }
+  }
+
   // ===== Copy link =====
   document.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-copy-link]");

@@ -130,7 +130,10 @@ class StoreWishlistAndPagesTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee(__('store.shop_by_need'))
             ->assertSee('البرد والإنفلونزا')
-            ->assertSee(__('store.up_to_off', ['percent' => 30]))
+            ->assertSee(__('store.hx_title_1'))
+            ->assertSee('<b dir="ltr">30%</b>', false)
+            ->assertSee('data-count="1"', false)
+            ->assertSee('class="hx-product', false)
             ->assertSee(__('store.how_title'))
             ->assertSee(__('pages.faq_page.items.0.q'))
             ->assertSee('فرع مدينة نصر');

@@ -39,6 +39,11 @@ class HomeController extends Controller
                 ->orderByDesc('sold')->limit(10)->get(),
             'brands' => Brand::where('is_active', true)->whereHas('products', fn ($q) => $q->visible())->orderBy('name_en')->get(),
             'branches' => Branch::where('is_active', true)->orderBy('id')->get(),
+            // أرقام حقيقية للهيرو
+            'heroStats' => [
+                'products' => Product::visible()->count(),
+                'categories' => Category::where('is_active', true)->count(),
+            ],
         ]);
     }
 }

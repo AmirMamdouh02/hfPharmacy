@@ -18,81 +18,8 @@
 
 @section('content')
 
-{{-- ===== Hero: slider + side tiles ===== --}}
-<section class="hero-wrap">
-    <div class="container">
-        <div class="row g-3">
-            <div class="col-lg-8">
-                <div id="heroSlider" class="carousel slide hero-slider" data-bs-ride="carousel" data-bs-interval="6000">
-                    <div class="carousel-indicators">
-                        @foreach (range(0, 2) as $i)
-                            <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="{{ $i }}" class="{{ $i ? '' : 'active' }}" @if (! $i) aria-current="true" @endif aria-label="{{ $i + 1 }}"></button>
-                        @endforeach
-                    </div>
-                    <div class="carousel-inner h-100">
-                        <div class="carousel-item active h-100">
-                            <div class="hero-slide s1">
-                                <i class="bi bi-capsule-pill deco"></i>
-                                <div class="content">
-                                    <span class="hero-tag"><i class="bi bi-shield-check"></i> {{ __('store.hero_tag') }}</span>
-                                    <h1 class="hero-title">{!! __('store.hero_title') !!}</h1>
-                                    <p class="hero-text">{{ __('store.hero_text') }}</p>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <a href="{{ route('store.shop') }}" class="btn btn-light btn-lg px-4"><i class="bi bi-bag"></i> {{ __('store.shop_now') }}</a>
-                                        <a href="{{ route('store.shop', ['offers' => 1, 'sort' => 'discount']) }}" class="btn btn-outline-light btn-lg px-4"><i class="bi bi-tag"></i> {{ __('store.see_offers') }}</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="carousel-item h-100">
-                            <div class="hero-slide s2">
-                                <i class="bi bi-file-earmark-medical deco"></i>
-                                <div class="content">
-                                    <span class="hero-tag"><i class="bi bi-person-badge"></i> {{ __('store.slide_rx_tag') }}</span>
-                                    <h2 class="hero-title">{!! __('store.slide_rx_title') !!}</h2>
-                                    <p class="hero-text">{{ __('store.slide_rx_text') }}</p>
-                                    <a href="{{ route('store.prescriptions.upload') }}" class="btn btn-light btn-lg px-4"><i class="bi bi-camera"></i> {{ __('account.upload_rx') }}</a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="carousel-item h-100">
-                            <div class="hero-slide s3">
-                                <i class="bi bi-percent deco"></i>
-                                <div class="content">
-                                    <span class="hero-tag"><i class="bi bi-lightning-charge-fill"></i> {{ $maxOff ? __('store.up_to_off', ['percent' => $maxOff]) : __('store.slide_offers_tag') }}</span>
-                                    <h2 class="hero-title">{!! __('store.slide_offers_title') !!}</h2>
-                                    <p class="hero-text">{{ __('store.slide_offers_text') }}</p>
-                                    <a href="{{ route('store.shop', ['offers' => 1, 'sort' => 'discount']) }}" class="btn btn-light btn-lg px-4"><i class="bi bi-tag"></i> {{ __('store.see_offers') }}</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4 d-none d-lg-block">
-                <div class="hero-side">
-                    @foreach ([['devices', 't1', 'bi-activity', 'side_devices'], ['mother-baby', 't2', 'bi-balloon-heart', 'side_baby']] as [$slug, $tone, $icon, $key])
-                        @php $cat = $catBySlug->get($slug) ?? $categories->get($loop->index); @endphp
-                        @if ($cat)
-                            <a href="{{ route('store.category', $cat->slug) }}" class="side-tile {{ $tone }}">
-                                <h5>{{ $catBySlug->has($slug) ? __('store.'.$key) : $cat->name }}</h5>
-                                <p>{{ $catBySlug->has($slug) ? __('store.'.$key.'_text') : __('store.products_count', ['count' => $cat->products_count]) }}</p>
-                                <span class="go">{{ __('store.shop_now_short') }} <i class="bi bi-arrow-{{ $arrow }}"></i></span>
-                                <i class="bi {{ $catBySlug->has($slug) ? $icon : ($cat->icon ?: 'bi-grid') }}"></i>
-                            </a>
-                        @endif
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-        <div class="trust-strip">
-            @foreach ([['bi-patch-check', 'trust_original'], ['bi-truck', 'trust_delivery'], ['bi-person-badge', 'trust_pharmacist'], ['bi-cash-coin', 'trust_cod']] as [$icon, $key])
-                <div class="trust-item"><i class="bi {{ $icon }}"></i><div><strong>{{ __('store.'.$key) }}</strong><span>{{ __('store.'.$key.'_text') }}</span></div></div>
-            @endforeach
-        </div>
-    </div>
-</section>
+{{-- ===== Hero ===== --}}
+@include('store.partials.hero')
 
 {{-- ===== Categories ===== --}}
 <section class="section">
