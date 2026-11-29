@@ -174,6 +174,44 @@
                 @endif
             </div>
 
+            {{-- تذكير بإعادة الطلب (للأدوية المزمنة) --}}
+            @php $myRefill = auth()->user() && ! auth()->user()->isStaff() ? auth()->user()->refillReminders()->where('product_id', $product->id)->first() : null; @endphp
+            <details class="refill-box" @if ($errors->hasAny(['quantity', 'interval_days', 'next_date'])) open @endif>
+                <summary>
+                    <i class="bi bi-calendar2-heart"></i>
+                    @if ($myRefill)
+                        {{ __('refill.on_product', ['date' => $myRefill->next_date->translatedFormat('d M')]) }}
+                    @else
+                        {{ __('refill.remind_me') }}
+                    @endif
+                    <i class="bi bi-chevron-down ms-auto small"></i>
+                </summary>
+                @auth
+                    @unless (auth()->user()->isStaff())
+                        <form method="POST" action="{{ route('store.account.refills.store', $product) }}" class="row g-2 mt-1">
+                            @csrf
+                            <div class="col-4">
+                                <label class="form-label small" for="rf-qty">{{ __('orders.qty') }}</label>
+                                <input type="number" id="rf-qty" name="quantity" min="1" max="99" dir="ltr" class="form-control form-control-sm" value="{{ old('quantity', $myRefill->quantity ?? 1) }}">
+                            </div>
+                            <div class="col-8">
+                                <label class="form-label small" for="rf-int">{{ __('refill.every') }}</label>
+                                <select id="rf-int" name="interval_days" class="form-select form-select-sm">
+                                    @foreach (\App\Models\RefillReminder::INTERVALS as $d)
+                                        <option value="{{ $d }}" @selected((int) old('interval_days', $myRefill->interval_days ?? 30) === $d)>{{ __('refill.interval_'.$d) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 small text-muted">{{ __('refill.explain') }}</div>
+                            <div class="col-12"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-bell"></i> {{ $myRefill ? __('refill.update') : __('refill.save') }}</button></div>
+                        </form>
+                    @endunless
+                @else
+                    <p class="small mb-2 mt-2">{{ __('refill.login') }}</p>
+                    <a href="{{ route('store.login') }}" class="btn btn-sm btn-soft">{{ __('account.login_btn') }}</a>
+                @endauth
+            </details>
+
             <div class="pd-perks">
                 <div class="pd-perk"><i class="bi bi-truck"></i><div><strong>{{ __('store.trust_delivery') }}</strong><span>{{ __('store.trust_delivery_text') }}</span></div></div>
                 <div class="pd-perk"><i class="bi bi-patch-check"></i><div><strong>{{ __('store.trust_original') }}</strong><span>{{ __('store.trust_original_text') }}</span></div></div>

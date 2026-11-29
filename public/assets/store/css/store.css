@@ -1197,3 +1197,13 @@ html[dir="rtl"] .post-card:hover .post-more i { transform: translateX(-4px); }
 .ph-balance small { font-size: 18px; }
 .ph-value { font-weight: 700; opacity: .95; }
 .ph-icon { font-size: 90px; opacity: .25; animation: floaty 3s ease-in-out infinite; }
+
+/* Refill reminders */
+.refill-box { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; background: #fff; }
+.refill-box summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 800; color: var(--navy); font-size: 14px; }
+.refill-box summary > i:first-child { color: var(--accent); font-size: 18px; }
+.refill-box[open] { border-color: #c3c8e6; box-shadow: var(--shadow-sm); }
+.refill-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; transition: box-shadow .2s; }
+.refill-card:hover { box-shadow: var(--shadow); }
+.refill-card.paused { opacity: .65; }
+.refill-card details summary { cursor: pointer; }

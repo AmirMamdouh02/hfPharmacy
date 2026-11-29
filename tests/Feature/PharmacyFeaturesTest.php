@@ -234,6 +234,59 @@ class PharmacyFeaturesTest extends TestCase
         $this->actingAs($this->pharmacist)->post(route('admin.customers.points', $this->customer), ['points' => 10, 'note' => 'x'])->assertForbidden();
     }
 
+    // ===================== 4. Refill reminders =====================
+
+    public function test_refill_reminder_flow(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+
+        // من صفحة المنتج: كل شهر، علبتين
+        $this->actingAs($this->customer)->get('/product/panadol')->assertSee(__('refill.remind_me'));
+        $this->actingAs($this->customer)->post(route('store.account.refills.store', $this->panadol), ['quantity' => 2, 'interval_days' => 30])->assertSessionHas('success');
+        $r = $this->customer->refillReminders()->first();
+        $this->assertTrue($r->next_date->equalTo(today()->addDays(30)));
+
+        // لسه بدري: مفيش تذكير
+        $this->artisan('refills:remind')->assertSuccessful();
+        \Illuminate\Support\Facades\Notification::assertNothingSent();
+
+        // قبل الميعاد بيومين: تذكير واحد بس
+        $r->update(['next_date' => today()->addDays(2)]);
+        $this->artisan('refills:remind')->assertSuccessful();
+        $this->artisan('refills:remind')->assertSuccessful();
+        \Illuminate\Support\Facades\Notification::assertSentToTimes($this->customer, \App\Notifications\RefillReminderNotification::class, 1);
+
+        // لينك التذكير بيحط الكمية في السلة
+        $this->actingAs($this->customer)->get(route('store.account.refills.reorder', ['ids' => $r->id]))->assertRedirect(route('store.cart'));
+        $this->assertSame([$this->panadol->id => 2], session('cart'));
+
+        // لما يطلب، الميعاد الجاي بيبدأ من النهارده
+        $this->checkout([]);
+        $this->assertTrue($r->fresh()->next_date->equalTo(today()->addDays(30)));
+        $this->assertNull($r->fresh()->last_notified_for);
+
+        // صفحة "أدويتي الشهرية"، إيقاف، وعميل تاني ما يلمسهاش
+        $this->actingAs($this->customer)->get(route('store.account.refills'))->assertOk()->assertSee('Panadol ع');
+        $this->actingAs($this->customer)->patch(route('store.account.refills.toggle', $r));
+        $this->assertFalse($r->fresh()->is_active);
+        $other = User::factory()->create(['phone' => '01011112222']);
+        $this->actingAs($other)->delete(route('store.account.refills.destroy', $r))->assertNotFound();
+    }
+
+    public function test_refill_from_order_and_overdue_rolls_forward(): void
+    {
+        $order = $this->checkout([[$this->panadol, 1], [$this->probiotic, 3]]);
+        $this->actingAs($this->customer)->post(route('store.account.refills.order', $order))->assertRedirect(route('store.account.refills'));
+        $this->assertSame(2, $this->customer->refillReminders()->count());
+        $this->assertSame(3, $this->customer->refillReminders()->where('product_id', $this->probiotic->id)->value('quantity'));
+
+        // فات الميعاد بأكتر من أسبوع من غير طلب → الدورة الجاية
+        $r = $this->customer->refillReminders()->first();
+        $r->update(['next_date' => today()->subDays(10)]);
+        $this->artisan('refills:remind')->assertSuccessful();
+        $this->assertTrue($r->fresh()->next_date->equalTo(today()->subDays(10)->addDays(30)));
+    }
+
     // ===================== 11. Thermal receipt =====================
 
     public function test_thermal_receipt_prints_in_80_and_58_mm(): void

@@ -105,6 +105,10 @@
                             </div>
                         @endforeach
                     </div>
+                    <form method="POST" action="{{ route('store.account.refills.order', $order) }}" class="mt-3">
+                        @csrf
+                        <button class="btn btn-soft btn-sm"><i class="bi bi-calendar2-heart"></i> {{ __('refill.from_order') }}</button>
+                    </form>
                     @if (in_array($order->status, ['delivered', 'cancelled'], true))
                         <div class="mt-3 small text-muted">{{ __('account.reorder_hint') }} <a href="{{ route('store.shop') }}">{{ __('store.shop_now') }}</a></div>
                     @endif

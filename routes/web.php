@@ -99,6 +99,13 @@ Route::name('store.')->group(function () {
             Route::get('prescriptions/{prescription}/image', [StorePrescriptionController::class, 'image'])->name('.prescriptions.image');
             Route::get('wishlist', [WishlistController::class, 'index'])->name('.wishlist');
             Route::get('points', [\App\Http\Controllers\Store\LoyaltyController::class, 'index'])->name('.points');
+            Route::get('refills', [\App\Http\Controllers\Store\RefillController::class, 'index'])->name('.refills');
+            Route::get('refills/reorder', [\App\Http\Controllers\Store\RefillController::class, 'reorder'])->name('.refills.reorder');
+            Route::post('refills/product/{product}', [\App\Http\Controllers\Store\RefillController::class, 'store'])->name('.refills.store');
+            Route::post('refills/order/{order:number}', [\App\Http\Controllers\Store\RefillController::class, 'fromOrder'])->name('.refills.order');
+            Route::put('refills/{refill}', [\App\Http\Controllers\Store\RefillController::class, 'update'])->name('.refills.update');
+            Route::patch('refills/{refill}/toggle', [\App\Http\Controllers\Store\RefillController::class, 'toggle'])->name('.refills.toggle');
+            Route::delete('refills/{refill}', [\App\Http\Controllers\Store\RefillController::class, 'destroy'])->name('.refills.destroy');
             Route::get('consultations', [StoreConsultationController::class, 'index'])->name('.consultations');
             Route::get('consultations/{consultation}', [StoreConsultationController::class, 'show'])->name('.consultations.show');
             Route::get('consultations/{consultation}/attachment', [StoreConsultationController::class, 'attachment'])->name('.consultations.attachment');

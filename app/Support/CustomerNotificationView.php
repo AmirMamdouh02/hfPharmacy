@@ -32,6 +32,14 @@ class CustomerNotificationView
         $d = $n->data;
         $event = $d['event'] ?? '';
 
+        if (($d['kind'] ?? null) === 'refill') {
+            $names = app()->getLocale() === 'en' ? ($d['names_en'] ?? '') : ($d['names_ar'] ?? '');
+
+            return self::make($n, 'bi-calendar2-heart', 'warning',
+                __('refill.notify_title'), __('refill.notify_body', ['names' => $names]),
+                route('store.account.refills.reorder', ['ids' => implode(',', $d['ids'] ?? [])]));
+        }
+
         if (($d['kind'] ?? null) === 'stock') {
             $name = app()->getLocale() === 'en' ? ($d['name_en'] ?? '') : ($d['name_ar'] ?? '');
 

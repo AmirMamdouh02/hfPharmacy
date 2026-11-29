@@ -224,6 +224,11 @@ class Checkout
 
         $this->cart->clear();
 
+        // الأدوية الشهرية اللي اتطلبت: الميعاد الجاي من النهارده
+        foreach ($user->refillReminders()->whereIn('product_id', $lines->pluck('product.id'))->get() as $r) {
+            $r->update(['next_date' => today()->addDays($r->interval_days), 'last_notified_for' => null]);
+        }
+
         $order = $order->fresh(['branch']);
         $user->notify(new \App\Notifications\CustomerOrderNotification($order, 'placed'));
 

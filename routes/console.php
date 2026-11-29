@@ -12,3 +12,5 @@ Artisan::command('inspire', function () {
 Schedule::command('orders:cancel-unpaid')->everyTenMinutes()->withoutOverlapping();
 // "بلّغني لما يتوفر"
 Schedule::command('stock-alerts:send')->everyTenMinutes()->withoutOverlapping();
+// تذكير الأدوية الشهرية (الساعة 10 الصبح بتوقيت القاهرة)
+Schedule::command('refills:remind')->dailyAt('10:00')->timezone('Africa/Cairo')->withoutOverlapping();
