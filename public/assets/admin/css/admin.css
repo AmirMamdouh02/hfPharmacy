@@ -730,3 +730,7 @@ html[dir="rtl"] .sidebar-nav .nav-link.collapsed:hover { transform: translateX(-
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1 !important; transform: none !important; }
 }
+
+/* Stock transfers */
+.transfer-row { padding: 14px 0; border-bottom: 1px solid var(--hf-line); }
+.transfer-row:last-of-type { border-bottom: 0; }

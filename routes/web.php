@@ -173,6 +173,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('prescriptions/{prescription}/convert', [PrescriptionController::class, 'convert'])->name('prescriptions.convert');
 
         // المنتجات: العرض للأدمن والصيدلي، والتعديل للأدمن بس
+        // تحويل المخزون بين الفروع (كل الصيادلة)
+        Route::get('transfers', [\App\Http\Controllers\Admin\StockTransferController::class, 'index'])->name('transfers.index');
+        Route::get('transfers/stock', [\App\Http\Controllers\Admin\StockTransferController::class, 'stock'])->name('transfers.stock');
+        Route::post('transfers', [\App\Http\Controllers\Admin\StockTransferController::class, 'store'])->name('transfers.store');
+        Route::post('transfers/{transfer}/send', [\App\Http\Controllers\Admin\StockTransferController::class, 'send'])->name('transfers.send');
+        Route::post('transfers/{transfer}/reject', [\App\Http\Controllers\Admin\StockTransferController::class, 'reject'])->name('transfers.reject');
+        Route::post('transfers/{transfer}/receive', [\App\Http\Controllers\Admin\StockTransferController::class, 'receive'])->name('transfers.receive');
+        Route::post('transfers/{transfer}/cancel', [\App\Http\Controllers\Admin\StockTransferController::class, 'cancel'])->name('transfers.cancel');
+
         // استشارات العملاء (كل الصيادلة)
         Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
         Route::get('consultations/{consultation}', [ConsultationController::class, 'show'])->name('consultations.show');

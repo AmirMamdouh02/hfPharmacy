@@ -114,4 +114,5 @@ return [
     'visit_store_hint' => 'شوف الموقع زي العميل',
     'consultations' => 'الاستشارات',
     'blog' => 'المدونة',
+    'transfers' => 'تحويلات المخزون',
 ];

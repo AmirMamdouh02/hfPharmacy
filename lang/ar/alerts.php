@@ -18,4 +18,6 @@ return [
     'coupons_expiring' => ':count كوبون بيخلص خلال 3 أيام',
     'consultations' => ':count استشارة مستنية رد',
     'stock_waiting' => ':count منتج خلص وفيه عملاء مستنيينه',
+    'transfers_to_send' => ':count طلب تحويل مستني فرعك يبعته',
+    'transfers_to_receive' => ':count تحويل في الطريق لفرعك',
 ];

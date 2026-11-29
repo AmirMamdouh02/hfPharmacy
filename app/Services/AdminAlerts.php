@@ -61,6 +61,16 @@ class AdminAlerts
                 $lateConsult ? __('alerts.late', ['count' => $lateConsult]) : null));
         }
 
+        // ===== تحويلات مخزون مستنية الفرع ده (يبعت أو يستلم) =====
+        $toSend = \App\Models\StockTransfer::where('status', 'requested')->when($branchId !== null, fn ($q) => $q->where('from_branch_id', $branchId))->count();
+        $toReceive = \App\Models\StockTransfer::where('status', 'in_transit')->when($branchId !== null, fn ($q) => $q->where('to_branch_id', $branchId))->count();
+        if ($toSend) {
+            $alerts->push($this->item('transfers_to_send', 'bi-box-arrow-up', 'warning', $toSend, route('admin.transfers.index', ['status' => 'requested'])));
+        }
+        if ($toReceive) {
+            $alerts->push($this->item('transfers_to_receive', 'bi-box-arrow-in-down', 'info', $toReceive, route('admin.transfers.index', ['status' => 'in_transit'])));
+        }
+
         // ===== عملاء مستنيين منتجات خلصت =====
         $waitingProducts = \App\Models\StockAlert::whereNull('notified_at')->distinct()->count('product_id');
         if ($waitingProducts) {

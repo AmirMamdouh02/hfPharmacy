@@ -287,6 +287,53 @@ class PharmacyFeaturesTest extends TestCase
         $this->assertTrue($r->fresh()->next_date->equalTo(today()->subDays(10)->addDays(30)));
     }
 
+    // ===================== 10. Stock transfers =====================
+
+    public function test_branch_requests_stock_and_other_branch_sends_it(): void
+    {
+        $maadiPh = User::factory()->create(['role' => 'pharmacist', 'branch_id' => $this->maadi->id, 'phone' => '01000000005']);
+        $stock = fn ($branch) => (int) Stock::where('branch_id', $branch->id)->where('product_id', $this->probiotic->id)->value('quantity');
+
+        // المعادي (معندوش بروبيوتيك) بيطلب 4 من مدينة نصر
+        $this->actingAs($maadiPh)->get(route('admin.transfers.stock', ['product_id' => $this->probiotic->id]))->assertJsonFragment(['qty' => 10]);
+        $this->actingAs($maadiPh)->post(route('admin.transfers.store'), [
+            'product_id' => $this->probiotic->id, 'from_branch_id' => $this->nasr->id, 'to_branch_id' => $this->nasr->id, 'quantity' => 4,
+        ])->assertRedirect();
+        $t = \App\Models\StockTransfer::first();
+        $this->assertSame($this->maadi->id, $t->to_branch_id); // الصيدلي بيطلب لفرعه هو بس
+
+        // في جرس مدينة نصر
+        $this->assertTrue((new \App\Services\AdminAlerts($this->pharmacist))->all()->contains(fn ($a) => $a['key'] === 'transfers_to_send'));
+
+        // المعادي ما يقدرش يبعت لنفسه، مدينة نصر بتبعت
+        $this->actingAs($maadiPh)->post(route('admin.transfers.send', $t))->assertForbidden();
+        $this->actingAs($this->pharmacist)->post(route('admin.transfers.send', $t))->assertSessionHas('success');
+        $this->assertSame(6, $stock($this->nasr));
+        $this->assertSame('in_transit', $t->fresh()->status);
+
+        // المعادي بيستلم
+        $this->actingAs($this->pharmacist)->post(route('admin.transfers.receive', $t))->assertForbidden();
+        $this->actingAs($maadiPh)->post(route('admin.transfers.receive', $t))->assertSessionHas('success');
+        $this->assertSame(4, $stock($this->maadi));
+        $this->assertSame('received', $t->fresh()->status);
+    }
+
+    public function test_transfer_cannot_send_more_than_available_and_can_be_rejected(): void
+    {
+        $t = \App\Models\StockTransfer::create(['product_id' => $this->probiotic->id, 'from_branch_id' => $this->nasr->id, 'to_branch_id' => $this->maadi->id, 'quantity' => 50, 'status' => 'requested']);
+        $this->actingAs($this->pharmacist)->post(route('admin.transfers.send', $t))->assertSessionHasErrors('quantity');
+        $this->assertSame('requested', $t->fresh()->status);
+
+        $this->actingAs($this->pharmacist)->post(route('admin.transfers.reject', $t), [])->assertSessionHasErrors('reply_note');
+        $this->actingAs($this->pharmacist)->post(route('admin.transfers.reject', $t), ['reply_note' => 'مش متوفر عندنا كفاية'])->assertSessionHas('success');
+        $this->assertSame('rejected', $t->fresh()->status);
+
+        // صيدلي فرع مش طرف ما يشوفش التحويل
+        $third = Branch::create(['name_ar' => 'فرع زايد', 'name_en' => 'Zayed', 'slug' => 'zayed', 'city_ar' => 'x', 'city_en' => 'x', 'address_ar' => 'x', 'address_en' => 'x']);
+        $zayedPh = User::factory()->create(['role' => 'pharmacist', 'branch_id' => $third->id, 'phone' => '01000000006']);
+        $this->actingAs($zayedPh)->get(route('admin.transfers.index'))->assertOk()->assertDontSee($t->code);
+    }
+
     // ===================== 11. Thermal receipt =====================
 
     public function test_thermal_receipt_prints_in_80_and_58_mm(): void

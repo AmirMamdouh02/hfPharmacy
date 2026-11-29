@@ -18,4 +18,6 @@ return [
     'coupons_expiring' => ':count coupon(s) ending within 3 days',
     'consultations' => ':count consultation(s) awaiting a reply',
     'stock_waiting' => ':count out-of-stock product(s) with customers waiting',
+    'transfers_to_send' => ':count transfer request(s) waiting for your branch to send',
+    'transfers_to_receive' => ':count transfer(s) on the way to your branch',
 ];
