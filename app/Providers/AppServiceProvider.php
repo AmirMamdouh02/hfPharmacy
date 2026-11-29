@@ -46,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
                         'cash' => $get('payment_cash', '1') ? 'bi-cash-coin' : null,
                         'card' => $get('payment_card', '0') ? 'bi-credit-card' : null,
                         'wallet' => $get('payment_wallet', '0') ? 'bi-phone' : null,
+                        'online' => $get('payment_online', '0') && \App\Services\Payments\Paymob::configured() ? 'bi-shield-lock' : null,
                     ]),
                 ],
                 'wishlistCount' => count(\App\Support\Wishlist::ids()),

@@ -18,10 +18,12 @@ return [
     'payment' => 'Payment',
     'payment_status_unpaid' => 'Unpaid',
     'payment_status_paid' => 'Paid',
+    'payment_status_refund_pending' => 'Refund due',
     'payment_status_refunded' => 'Refunded',
     'method_cash' => 'Cash on delivery',
     'method_card' => 'Card',
     'method_wallet' => 'Mobile wallet',
+    'method_online' => 'Online (Paymob)',
 
     'delivery' => 'Fulfilment',
     'delivery_delivery' => 'Home delivery',

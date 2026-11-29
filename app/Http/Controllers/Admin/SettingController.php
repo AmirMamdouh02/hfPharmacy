@@ -34,6 +34,7 @@ class SettingController extends Controller
             'payment_cash' => ['bool', ['boolean'], '1'],
             'payment_card' => ['bool', ['boolean'], '0'],
             'payment_wallet' => ['bool', ['boolean'], '0'],
+            'payment_online' => ['bool', ['boolean'], '0'],
         ],
         'social' => [
             'facebook' => ['url', ['nullable', 'url', 'max:255'], ''],
@@ -73,7 +74,7 @@ class SettingController extends Controller
         ], collect(array_keys($rules))->mapWithKeys(fn ($k) => [$k => __('settings.fields.'.$k)])->all());
 
         // لازم طريقة دفع واحدة على الأقل
-        if (! $data['payment_cash'] && ! $data['payment_card'] && ! $data['payment_wallet']) {
+        if (! $data['payment_cash'] && ! $data['payment_card'] && ! $data['payment_wallet'] && ! $data['payment_online']) {
             return back()->withInput()->withErrors(['payment_cash' => __('settings.err_payment')]);
         }
 

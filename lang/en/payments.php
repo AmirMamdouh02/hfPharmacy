@@ -1,0 +1,38 @@
+<?php
+
+return [
+    'method_online' => 'Pay online',
+    'method_online_hint' => 'Visa / Mastercard / Meeza or mobile wallet, on Paymob\'s secure page',
+    'redirecting' => 'Taking you to the secure payment page...',
+    'pay_now' => 'Pay now',
+    'pay_again' => 'Try paying again',
+    'switch_to_cash' => 'I\'ll pay cash on delivery',
+    'switched_to_cash' => 'Done, this order will be paid in cash on delivery.',
+    'awaiting_title' => 'Your order is awaiting payment',
+    'awaiting_text' => 'The pharmacy starts preparing your order once payment is complete. If it is not paid within :minutes minutes, the order is cancelled automatically.',
+    'success' => 'Payment successful ✅ Your order was sent to the pharmacy.',
+    'failed' => 'The payment did not go through. You were not charged; you can try again or pay cash.',
+    'pending_check' => 'We are still confirming the payment; this page will refresh in a few seconds.',
+    'unavailable' => 'Online payment is unavailable right now. Try again shortly or choose cash.',
+    'err_not_paid' => 'This is an unpaid online order. It cannot be confirmed before payment.',
+    'secure_note' => 'Card details are entered on Paymob\'s page directly; this site never sees or stores them.',
+    'cancelled_unpaid' => 'Cancelled automatically because the online payment was not completed in time',
+
+    // Admin
+    'payments' => 'Payments',
+    'online_payment' => 'Online payment',
+    'reference' => 'Reference',
+    'transaction' => 'Transaction',
+    'attempts' => 'Payment attempts',
+    'status_pending' => 'Pending',
+    'status_paid' => 'Paid',
+    'status_failed' => 'Failed',
+    'status_refunded' => 'Refunded',
+    'refund' => 'Refund via Paymob',
+    'refund_confirm' => ':amount will be returned to the customer on the same payment method. Are you sure?',
+    'refunded' => ':amount was refunded to the customer.',
+    'refund_failed' => 'Paymob rejected the refund: :reason',
+    'refund_due' => 'This order was paid online and then cancelled; the customer must be refunded.',
+    'awaiting_admin' => 'Awaiting online payment',
+    'not_configured' => 'Online payment is enabled but the Paymob keys are not set in .env, so customers will not see it.',
+];

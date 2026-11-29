@@ -104,6 +104,19 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public const PAYMENT_STATUS_COLORS = ['unpaid' => 'secondary', 'paid' => 'success', 'refund_pending' => 'danger', 'refunded' => 'dark'];
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->latest('id');
+    }
+
+    /** طلب أونلاين لسه ما اتدفعش (والعميل يقدر يدفع أو يحوّل لكاش) */
+    public function awaitingOnlinePayment(): bool
+    {
+        return $this->payment_method === 'online' && $this->payment_status === 'unpaid' && $this->status === 'pending';
+    }
+
     public function statusHistory(): HasMany
     {
         return $this->hasMany(OrderStatusHistory::class)->latest('created_at');

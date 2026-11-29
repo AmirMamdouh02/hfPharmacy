@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Paymob بيبعت الإشعار من سيرفره (مفيش CSRF token)، والحماية هنا بتوقيع HMAC
+        $middleware->validateCsrfTokens(except: ['payments/paymob/webhook']);
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);

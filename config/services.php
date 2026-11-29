@@ -41,4 +41,18 @@ return [
         'driver' => env('SMS_DRIVER', 'log'),
     ],
 
+    // الدفع الأونلاين (Paymob). القيم بتتحط في .env من لوحة Paymob، ومفيش أي مفتاح بيتكتب في الكود.
+    'paymob' => [
+        'base_url' => env('PAYMOB_BASE_URL', 'https://accept.paymob.com'),
+        'checkout_url' => env('PAYMOB_CHECKOUT_URL', 'https://eg.checkout.paymob.com'),
+        'secret_key' => env('PAYMOB_SECRET_KEY'),
+        'public_key' => env('PAYMOB_PUBLIC_KEY'),
+        'hmac_secret' => env('PAYMOB_HMAC_SECRET'),
+        // أرقام الـ integrations من لوحة Paymob (بطاقات / محافظ). ممكن واحد بس منهم.
+        'card_integration_id' => env('PAYMOB_CARD_INTEGRATION_ID'),
+        'wallet_integration_id' => env('PAYMOB_WALLET_INTEGRATION_ID'),
+        // الطلب اللي ما اتدفعش أونلاين بيتلغي بعد كام دقيقة
+        'unpaid_timeout_minutes' => (int) env('PAYMOB_UNPAID_TIMEOUT', 120),
+    ],
+
 ];

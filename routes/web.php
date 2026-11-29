@@ -24,6 +24,8 @@ use App\Http\Controllers\Store\PasswordResetController;
 use App\Http\Controllers\Store\ProductController as StoreProductController;
 use App\Http\Controllers\Store\ShopController;
 use App\Http\Controllers\Store\PageController;
+use App\Http\Controllers\Store\PaymentController;
+use App\Http\Controllers\PaymobController;
 use App\Http\Controllers\Store\WishlistController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
@@ -65,6 +67,10 @@ Route::name('store.')->group(function () {
         Route::post('checkout/quote', [CheckoutController::class, 'quote'])->name('checkout.quote');
         Route::post('checkout', [CheckoutController::class, 'place'])->name('checkout.place')->middleware('throttle:10,1');
 
+        // الدفع الأونلاين (Paymob)
+        Route::post('orders/{order:number}/pay', [PaymentController::class, 'start'])->name('payments.start')->middleware('throttle:10,1');
+        Route::post('orders/{order:number}/pay-cash', [PaymentController::class, 'cash'])->name('payments.cash');
+
         Route::post('wishlist/{product}', [WishlistController::class, 'toggle'])->name('wishlist.toggle')->middleware('throttle:60,1');
 
         Route::get('prescriptions/upload', [StorePrescriptionController::class, 'create'])->name('prescriptions.upload');
@@ -89,9 +95,15 @@ Route::name('store.')->group(function () {
         });
     });
 
+    // رجوع العميل من صفحة Paymob (التوقيع بيتراجع جوه الكنترولر)
+    Route::get('payments/paymob/return', [PaymobController::class, 'return'])->name('payments.paymob.return');
+
     // الصفحات الثابتة: /about, /faq, /contact ...
     Route::get('{page}', PageController::class)->whereIn('page', PageController::PAGES)->name('page');
 });
+
+// إشعار Paymob من سيرفر لسيرفر (من غير CSRF ولا تسجيل دخول؛ التوقيع HMAC هو الحماية)
+Route::post('payments/paymob/webhook', [PaymobController::class, 'webhook'])->name('payments.paymob.webhook')->middleware('throttle:120,1');
 
 // تبديل اللغة (عربي / إنجليزي)
 Route::get('/lang/{locale}', function (string $locale) {
@@ -123,6 +135,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
         Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+        Route::post('orders/{order}/refund', [OrderController::class, 'refund'])->name('orders.refund')->middleware('staff:admin');
 
         // الروشتات: الأدمن كل الفروع، والصيدلي فرعه + الروشتات اللي ملهاش فرع
         Route::get('prescriptions', [PrescriptionController::class, 'index'])->name('prescriptions.index');

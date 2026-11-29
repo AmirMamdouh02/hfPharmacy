@@ -57,7 +57,7 @@ class OrderController extends Controller
         abort_unless($order->isVisibleTo($request->user()), 403);
 
         $order->load([
-            'items.product.category',
+            'payments', 'items.product.category',
             'branch',
             'user',
             'coupon',
@@ -102,5 +102,21 @@ class OrderController extends Controller
         return view('admin.orders.invoice', [
             'order' => $order->load(['items', 'branch', 'coupon']),
         ]);
+    }
+
+    /** استرداد مبلغ طلب أونلاين اتلغى (الأدمن بس) */
+    public function refund(Order $order, \App\Services\Payments\PaymentService $payments): RedirectResponse
+    {
+        if ($order->payment_status !== 'refund_pending') {
+            return back();
+        }
+
+        try {
+            $payment = $payments->refund($order);
+        } catch (\RuntimeException $e) {
+            return back()->with('error', __('payments.refund_failed', ['reason' => \Illuminate\Support\Str::limit($e->getMessage(), 150)]));
+        }
+
+        return back()->with('success', __('payments.refunded', ['amount' => number_format((float) $payment->amount, 2).' '.__('admin.currency')]));
     }
 }

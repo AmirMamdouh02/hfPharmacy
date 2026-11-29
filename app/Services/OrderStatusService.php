@@ -62,6 +62,11 @@ class OrderStatusService
                 ]);
             }
 
+            // الطلب الأونلاين ما يتأكدش (ولا يتجهز) قبل ما الدفع يوصل
+            if ($to === 'confirmed' && $order->awaitingOnlinePayment()) {
+                throw ValidationException::withMessages(['status' => __('payments.err_not_paid')]);
+            }
+
             $wasHeld = in_array($from, self::STOCK_HELD, true);
             $willHold = in_array($to, self::STOCK_HELD, true);
 
@@ -81,8 +86,13 @@ class OrderStatusService
                 }
             }
 
-            if ($to === 'returned' && $order->payment_status === 'paid') {
-                $updates['payment_status'] = 'refunded';
+            // فلوس اتدفعت ولازم ترجع: الأونلاين بيستنى الأدمن يعمل استرداد من Paymob، والكاش بيرجع يدوي
+            if (in_array($to, ['cancelled', 'returned'], true) && $order->payment_status === 'paid') {
+                if ($order->payment_method === 'online') {
+                    $updates['payment_status'] = 'refund_pending';
+                } elseif ($to === 'returned') {
+                    $updates['payment_status'] = 'refunded';
+                }
             }
 
             $order->update($updates);

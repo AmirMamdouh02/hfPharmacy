@@ -238,9 +238,41 @@
                     <h5 class="card-title"><i class="bi bi-credit-card me-1 text-primary"></i> {{ __('orders.payment') }}</h5>
                     <div class="d-flex justify-content-between">
                         <span>{{ __('orders.method_'.$order->payment_method) }}</span>
-                        <span class="badge bg-{{ ['paid' => 'success', 'unpaid' => 'secondary', 'refunded' => 'dark'][$order->payment_status] }}">{{ __('orders.payment_status_'.$order->payment_status) }}</span>
+                        <span class="badge bg-{{ \App\Models\Order::PAYMENT_STATUS_COLORS[$order->payment_status] }}">{{ __('orders.payment_status_'.$order->payment_status) }}</span>
                     </div>
                     <div class="small text-muted mt-1">{{ __('orders.created_at') }}: {{ $order->created_at->translatedFormat('d M Y – H:i') }}</div>
+
+                    @if ($order->awaitingOnlinePayment())
+                        <div class="alert alert-warning small py-2 mt-3 mb-0"><i class="bi bi-hourglass-split"></i> {{ __('payments.awaiting_admin') }}</div>
+                    @endif
+
+                    @if ($order->payment_status === 'refund_pending')
+                        <div class="alert alert-danger small py-2 mt-3 mb-2"><i class="bi bi-exclamation-triangle"></i> {{ __('payments.refund_due') }}</div>
+                        @if (auth()->user()->isAdmin() && ($paid = $order->payments->firstWhere('status', 'paid')))
+                            <form method="POST" action="{{ route('admin.orders.refund', $order) }}" onsubmit="return confirm(@js(__('payments.refund_confirm', ['amount' => number_format((float) $paid->amount, 2).' '.__('admin.currency')])))">
+                                @csrf
+                                <button class="btn btn-danger btn-sm w-100"><i class="bi bi-arrow-counterclockwise"></i> {{ __('payments.refund') }}</button>
+                            </form>
+                        @endif
+                    @endif
+
+                    @if ($order->payments->isNotEmpty())
+                        <div class="small fw-bold text-navy mt-3 mb-1">{{ __('payments.attempts') }}</div>
+                        @foreach ($order->payments as $p)
+                            <div class="d-flex justify-content-between align-items-start small py-1 border-top">
+                                <div class="min-w-0">
+                                    <div><bdi class="text-muted">{{ $p->reference }}</bdi></div>
+                                    @if ($p->method_detail)<div>{{ $p->method_detail }}</div>@endif
+                                    @if ($p->transaction_id)<div class="text-muted">{{ __('payments.transaction') }}: <bdi>{{ $p->transaction_id }}</bdi></div>@endif
+                                    @if ($p->failure_reason)<div class="text-danger">{{ $p->failure_reason }}</div>@endif
+                                </div>
+                                <div class="text-end text-nowrap">
+                                    <span class="badge bg-{{ \App\Models\Payment::STATUS_COLORS[$p->status] }}">{{ __('payments.status_'.$p->status) }}</span>
+                                    <div class="text-muted">{{ ($p->paid_at ?? $p->updated_at)->translatedFormat('d M – H:i') }}</div>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
                 </div>
             </div>
 

@@ -170,6 +170,7 @@ return [
     'pay_cash' => 'كاش عند الاستلام',
     'pay_card' => 'بطاقة بنكية',
     'pay_wallet' => 'محفظة إلكترونية',
+    'pay_online' => 'دفع أونلاين آمن',
     'back_to_top' => 'لأعلى',
     'share' => 'شارك',
     'share_whatsapp' => 'ابعته واتساب',

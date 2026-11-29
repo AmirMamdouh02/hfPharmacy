@@ -18,10 +18,12 @@ return [
     'payment' => 'الدفع',
     'payment_status_unpaid' => 'لم يُدفع',
     'payment_status_paid' => 'مدفوع',
+    'payment_status_refund_pending' => 'محتاج استرداد',
     'payment_status_refunded' => 'مسترد',
     'method_cash' => 'كاش عند الاستلام',
     'method_card' => 'بطاقة',
     'method_wallet' => 'محفظة إلكترونية',
+    'method_online' => 'أونلاين (Paymob)',
 
     'delivery' => 'الاستلام',
     'delivery_delivery' => 'توصيل للبيت',

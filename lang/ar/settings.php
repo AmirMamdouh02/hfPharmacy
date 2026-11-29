@@ -30,6 +30,7 @@ return [
         'payment_cash' => 'الدفع كاش عند الاستلام',
         'payment_card' => 'الدفع بالبطاقة',
         'payment_wallet' => 'الدفع بالمحفظة الإلكترونية',
+        'payment_online' => 'الدفع الأونلاين (Paymob: بطاقات ومحافظ)',
         'facebook' => 'فيسبوك',
         'instagram' => 'إنستجرام',
         'tiktok' => 'تيك توك',

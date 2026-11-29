@@ -45,6 +45,28 @@
                 @endif
             </div>
 
+            {{-- الدفع الأونلاين لسه ما تمّش --}}
+            @if ($order->awaitingOnlinePayment())
+                <div class="pay-box mb-4">
+                    <span class="pb-icon"><i class="bi bi-credit-card-2-front"></i></span>
+                    <div class="flex-grow-1">
+                        <h2 class="h6 fw-bold mb-1">{{ __('payments.awaiting_title') }}</h2>
+                        <p class="small mb-2">{{ __('payments.awaiting_text', ['minutes' => config('services.paymob.unpaid_timeout_minutes')]) }}</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <form method="POST" action="{{ route('store.payments.start', $order) }}">@csrf
+                                <button class="btn btn-accent btn-shine"><i class="bi bi-lock"></i> {{ $order->payments->isEmpty() ? __('payments.pay_now') : __('payments.pay_again') }} · {{ $money($order->total) }}</button>
+                            </form>
+                            @if (in_array('cash', \App\Services\Checkout::paymentMethods(), true))
+                                <form method="POST" action="{{ route('store.payments.cash', $order) }}">@csrf
+                                    <button class="btn btn-outline-secondary"><i class="bi bi-cash-coin"></i> {{ __('payments.switch_to_cash') }}</button>
+                                </form>
+                            @endif
+                        </div>
+                        <div class="small text-muted mt-2"><i class="bi bi-shield-lock"></i> {{ __('payments.secure_note') }}</div>
+                    </div>
+                </div>
+            @endif
+
             {{-- Status --}}
             <div class="cart-box track-box p-4 mb-4">
                 @if ($ended)

@@ -31,6 +31,8 @@ return [
     'pay_card_hint' => 'Card on delivery',
     'pay_wallet' => 'Wallet',
     'pay_wallet_hint' => 'Vodafone Cash / InstaPay',
+    'pay_online' => 'Online',
+    'pay_online_hint' => 'Card or wallet on the secure Paymob page',
     'notes' => 'Notes',
     'notes_placeholder' => 'e.g. Call before arriving / 3rd floor, no lift',
     'edit_cart' => 'Edit cart',

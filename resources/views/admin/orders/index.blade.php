@@ -142,7 +142,7 @@
                                 <td class="fw-semibold text-nowrap">{{ $money($order->total) }}</td>
                                 <td class="small text-nowrap">
                                     {{ __('orders.method_'.$order->payment_method) }}
-                                    <div><span class="badge bg-{{ ['paid' => 'success', 'unpaid' => 'secondary', 'refunded' => 'dark'][$order->payment_status] }}-subtle text-{{ ['paid' => 'success', 'unpaid' => 'secondary', 'refunded' => 'dark'][$order->payment_status] }}">{{ __('orders.payment_status_'.$order->payment_status) }}</span></div>
+                                    <div><span class="badge bg-{{ \App\Models\Order::PAYMENT_STATUS_COLORS[$order->payment_status] }}-subtle text-{{ \App\Models\Order::PAYMENT_STATUS_COLORS[$order->payment_status] }}">{{ __('orders.payment_status_'.$order->payment_status) }}</span></div>
                                 </td>
                                 <td><span class="badge bg-{{ $order->statusColor() }}">{{ __('admin.status_'.$order->status) }}</span></td>
                                 <td class="text-end"><a href="{{ route('admin.orders.show', $order) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>

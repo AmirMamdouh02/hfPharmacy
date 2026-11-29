@@ -39,7 +39,7 @@ class AccountController extends Controller
     {
         abort_unless($order->user_id === $request->user()->id, 404);
 
-        $order->load(['items.product', 'branch', 'coupon', 'prescription', 'statusHistory']);
+        $order->load(['items.product', 'branch', 'coupon', 'prescription', 'statusHistory', 'payments']);
 
         return view('store.account.order', [
             'order' => $order,

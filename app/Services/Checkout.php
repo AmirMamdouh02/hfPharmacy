@@ -90,7 +90,14 @@ class Checkout
     /** طرق الدفع المفعّلة من الإعدادات */
     public static function paymentMethods(): array
     {
-        return array_values(array_filter(['cash', 'card', 'wallet'], fn ($m) => Setting::get('payment_'.$m, $m === 'cash' ? '1' : '0') === '1'));
+        $methods = array_filter(['cash', 'card', 'wallet', 'online'], fn ($m) => Setting::get('payment_'.$m, $m === 'cash' ? '1' : '0') === '1');
+
+        // الدفع الأونلاين بيظهر بس لو مفاتيح Paymob متظبطة في .env
+        if (! \App\Services\Payments\Paymob::configured()) {
+            $methods = array_diff($methods, ['online']);
+        }
+
+        return array_values($methods);
     }
 
     public static function pickupAllowed(): bool

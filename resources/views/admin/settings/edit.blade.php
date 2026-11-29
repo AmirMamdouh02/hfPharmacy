@@ -13,6 +13,9 @@
 @endphp
 
 @section('content')
+@if ($values['payment_online'] === '1' && ! \App\Services\Payments\Paymob::configured())
+    <div class="alert alert-warning d-flex gap-2"><i class="bi bi-exclamation-triangle"></i> {{ __('payments.not_configured') }}</div>
+@endif
 <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" novalidate>
     @csrf @method('PUT')
 

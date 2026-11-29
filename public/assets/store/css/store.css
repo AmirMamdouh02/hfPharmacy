@@ -780,3 +780,9 @@ html[dir="rtl"] .track::before { background: linear-gradient(to left, var(--gree
 }
 .co-progress .cp-label { white-space: nowrap; }
 .co-sticky .btn { min-width: 150px; }
+
+/* Online payment */
+.pay-box { display: flex; gap: 16px; align-items: flex-start; background: linear-gradient(135deg, #fff5f5, #fff); border: 1px solid #ffd6d6; border-inline-start: 4px solid var(--accent); border-radius: 18px; padding: 18px 20px; }
+.pay-box .pb-icon { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 16px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; animation: floaty 3s ease-in-out infinite; }
+.pay-redirect { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.pay-redirect .spinner-border { width: 3rem; height: 3rem; color: var(--primary); }

@@ -170,6 +170,7 @@ return [
     'pay_cash' => 'Cash on delivery',
     'pay_card' => 'Bank card',
     'pay_wallet' => 'Mobile wallet',
+    'pay_online' => 'Secure online payment',
     'back_to_top' => 'Back to top',
     'share' => 'Share',
     'share_whatsapp' => 'Send on WhatsApp',

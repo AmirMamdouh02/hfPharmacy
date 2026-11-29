@@ -30,6 +30,7 @@ return [
         'payment_cash' => 'Cash on delivery',
         'payment_card' => 'Card payment',
         'payment_wallet' => 'Mobile wallet',
+        'payment_online' => 'Online payment (Paymob: cards & wallets)',
         'facebook' => 'Facebook',
         'instagram' => 'Instagram',
         'tiktok' => 'TikTok',

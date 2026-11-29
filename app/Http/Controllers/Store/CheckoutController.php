@@ -125,6 +125,15 @@ class CheckoutController extends Controller
 
         $order = $this->checkout->place($user, $data, $prescription, $request->file('prescription_image'));
 
+        // الدفع الأونلاين: الطلب اتسجّل، ودلوقتي نودّي العميل على صفحة Paymob
+        if ($order->payment_method === 'online') {
+            try {
+                return redirect()->away(app(\App\Services\Payments\PaymentService::class)->start($order));
+            } catch (\RuntimeException) {
+                return redirect()->route('store.account.order', ['order' => $order, 'placed' => 1])->with('error', __('payments.unavailable'));
+            }
+        }
+
         return redirect()->route('store.account.order', ['order' => $order, 'placed' => 1]);
     }
 }

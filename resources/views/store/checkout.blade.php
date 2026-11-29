@@ -189,7 +189,7 @@
                             <div class="col-sm-4">
                                 <label class="co-option">
                                     <input type="radio" name="payment_method" value="{{ $m }}" @checked(old('payment_method', $paymentMethods[0]) === $m)>
-                                    <span><i class="bi bi-{{ ['cash' => 'cash-coin', 'card' => 'credit-card', 'wallet' => 'phone'][$m] }}"></i> <strong>{{ __('checkout.pay_'.$m) }}</strong><small>{{ __('checkout.pay_'.$m.'_hint') }}</small></span>
+                                    <span><i class="bi bi-{{ ['cash' => 'cash-coin', 'card' => 'credit-card', 'wallet' => 'phone', 'online' => 'shield-lock'][$m] }}"></i> <strong>{{ __('checkout.pay_'.$m) }}</strong><small>{{ __('checkout.pay_'.$m.'_hint') }}</small></span>
                                 </label>
                             </div>
                         @endforeach

@@ -31,6 +31,8 @@ return [
     'pay_card_hint' => 'بالفيزا عند الاستلام',
     'pay_wallet' => 'محفظة',
     'pay_wallet_hint' => 'فودافون كاش / إنستاباي',
+    'pay_online' => 'أونلاين',
+    'pay_online_hint' => 'بطاقة أو محفظة من صفحة Paymob الآمنة',
     'notes' => 'ملاحظات',
     'notes_placeholder' => 'مثلاً: اتصل قبل ما توصل / الدور التالت من غير أسانسير',
     'edit_cart' => 'تعديل السلة',
