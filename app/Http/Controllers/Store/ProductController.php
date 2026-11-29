@@ -40,6 +40,23 @@ class ProductController extends Controller
             ->where('category_id', $product->category_id)
             ->inRandomOrder()->limit(4)->get();
 
-        return view('store.product', compact('product', 'branches', 'alternatives', 'related'));
+        // "شفتها مؤخرًا": آخر 12 منتج في السيشن (الأحدث الأول)
+        $recentIds = array_values(array_diff(session('recently_viewed', []), [$product->id]));
+        session(['recently_viewed' => array_slice([$product->id, ...$recentIds], 0, 12)]);
+        $recent = self::recent(array_slice($recentIds, 0, 6));
+
+        return view('store.product', compact('product', 'branches', 'alternatives', 'related', 'recent'));
+    }
+
+    /** المنتجات بنفس ترتيب الأرقام (المنتجات اللي اتقفلت أو اتمسحت بتتشال) */
+    public static function recent(array $ids)
+    {
+        if (! $ids) {
+            return collect();
+        }
+
+        return Product::visible()->withAvailability()->with(['category.parent', 'brand'])
+            ->whereKey($ids)->get()
+            ->sortBy(fn (Product $p) => array_search($p->id, $ids))->values();
     }
 }

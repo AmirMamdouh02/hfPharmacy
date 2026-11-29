@@ -45,7 +45,8 @@
             </div>
             <div class="form-check mb-3">
                 <input class="form-check-input {{ $err('terms') }}" type="checkbox" name="terms" value="1" id="terms" @checked(old('terms'))>
-                <label class="form-check-label small" for="terms">{{ __('account.terms_text') }}</label>
+                <label class="form-check-label small" for="terms">{{ __('account.terms_text') }}
+                    (<a href="{{ route('store.page', 'terms') }}" target="_blank">{{ __('pages.terms') }}</a> · <a href="{{ route('store.page', 'privacy') }}" target="_blank">{{ __('pages.privacy') }}</a>)</label>
                 @error('terms')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <button class="btn btn-primary btn-lg w-100">{{ __('account.register_btn') }}</button>

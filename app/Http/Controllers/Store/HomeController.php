@@ -23,11 +23,20 @@ class HomeController extends Controller
                 ->orderBy('sort_order')->get()
                 ->each(fn (Category $c) => $c->products_count += $c->children->sum('products_count')),
             'offers' => $base()->whereNotNull('sale_price')->whereColumn('sale_price', '<', 'price')
-                ->orderByRaw('(price - sale_price) / price DESC')->limit(8)->get(),
-            'featured' => $base()->where('is_featured', true)->latest()->limit(8)->get(),
+                ->orderByRaw('(price - sale_price) / price DESC')->limit(10)->get(),
+            'newArrivals' => $base()->latest()->limit(10)->get(),
+            // "تسوّق حسب احتياجك": الأقسام الفرعية اللي فيها منتجات
+            'needs' => Category::whereNotNull('parent_id')->where('is_active', true)
+                ->whereHas('parent', fn ($q) => $q->where('is_active', true))
+                ->withCount(['products' => fn ($q) => $q->visible()])
+                ->with('parent')->orderBy('sort_order')->get()
+                ->filter(fn (Category $c) => $c->products_count > 0)->values(),
+            'recent' => ProductController::recent(array_slice(session('recently_viewed', []), 0, 10)),
+            'faqs' => array_slice(__('pages.faq_page.items'), 0, 5),
+            'featured' => $base()->where('is_featured', true)->latest()->limit(10)->get(),
             'bestSellers' => $base()
                 ->withSum(['orderItems as sold' => fn ($q) => $q->whereHas('order', fn ($o) => $o->whereIn('status', ['confirmed', 'processing', 'shipped', 'delivered']))], 'quantity')
-                ->orderByDesc('sold')->limit(8)->get(),
+                ->orderByDesc('sold')->limit(10)->get(),
             'brands' => Brand::where('is_active', true)->whereHas('products', fn ($q) => $q->visible())->orderBy('name_en')->get(),
             'branches' => Branch::where('is_active', true)->orderBy('id')->get(),
         ]);

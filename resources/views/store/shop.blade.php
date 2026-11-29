@@ -22,24 +22,27 @@
         </ol>
     </nav>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-        <div>
+    @php
+        $heroIcon = $category ? ($category->icon ?: ($category->parent->icon ?? 'bi-grid')) : ($brand ? 'bi-award' : ($term !== '' ? 'bi-search' : (($filters['offers'] ?? null) ? 'bi-tag' : 'bi-grid')));
+        // الفلاتر المفعّلة كـ chips تقدر تشيلها واحدة واحدة
+        $active = [];
+        foreach ((array) ($filters['brand'] ?? []) as $bid) {
+            if ($b = $brands->firstWhere('id', (int) $bid)) {
+                $active[] = [$b->name, $keep(['brand' => array_values(array_diff((array) $filters['brand'], [$bid]))])];
+            }
+        }
+        if (($filters['min'] ?? '') !== '' || ($filters['max'] ?? '') !== '') {
+            $active[] = [__('store.price').': '.($filters['min'] ?? '0').' - '.($filters['max'] ?? '∞'), $keep(['min' => null, 'max' => null])];
+        }
+        if ($filters['in_stock'] ?? false) $active[] = [__('store.in_stock_only'), $keep(['in_stock' => null])];
+        if ($filters['offers'] ?? false) $active[] = [__('store.offers_only'), $keep(['offers' => null])];
+        if (($filters['rx'] ?? '') === '0') $active[] = [__('store.no_rx_only'), $keep(['rx' => null])];
+    @endphp
+    <div class="shop-hero">
+        <span class="sh-icon"><i class="bi {{ $heroIcon }}"></i></span>
+        <div class="min-w-0">
             <h1 class="page-title">{{ $title }}</h1>
             <div class="text-muted small">{{ __('store.n_products', ['count' => $products->total()]) }}</div>
-        </div>
-        <div class="d-flex gap-2 align-items-center">
-            <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filters"><i class="bi bi-funnel"></i> {{ __('store.filters') }}</button>
-            <form method="GET" action="{{ $base }}" class="d-flex align-items-center gap-2">
-                @foreach ($keep(['sort' => null]) as $k => $v)
-                    @foreach ((array) $v as $vv)<input type="hidden" name="{{ $k }}{{ is_array($v) ? '[]' : '' }}" value="{{ $vv }}">@endforeach
-                @endforeach
-                <label class="small text-muted text-nowrap" for="sort">{{ __('customers.sort') }}</label>
-                <select name="sort" id="sort" class="form-select form-select-sm" onchange="this.form.submit()">
-                    @foreach (\App\Http\Controllers\Store\ShopController::SORTS as $s)
-                        <option value="{{ $s }}" @selected($filters['sort'] === $s)>{{ __('store.sort_'.$s) }}</option>
-                    @endforeach
-                </select>
-            </form>
         </div>
     </div>
 
@@ -47,7 +50,7 @@
     @if ($category && $category->children->isNotEmpty())
         <div class="chip-row mb-3">
             @foreach ($category->children as $child)
-                <a href="{{ route('store.category', $child->slug) }}" class="chip">{{ $child->name }}</a>
+                <a href="{{ route('store.category', $child->slug) }}" class="chip"><i class="bi bi-chevron-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }} small"></i>{{ $child->name }}</a>
             @endforeach
         </div>
     @endif
@@ -122,6 +125,28 @@
 
         {{-- Products --}}
         <div class="col-lg-9">
+            <div class="shop-toolbar">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filters"><i class="bi bi-funnel"></i> {{ __('store.filters') }}@if ($active) <span class="badge bg-primary">{{ count($active) }}</span>@endif</button>
+                    @foreach ($active as [$label, $query])
+                        <a href="{{ $base }}{{ $query ? '?'.http_build_query($query) : '' }}" class="chip chip-x small">{{ $label }} <i class="bi bi-x"></i></a>
+                    @endforeach
+                    @if (count($active) > 1)
+                        <a href="{{ $base }}{{ $term !== '' ? '?q='.urlencode($term) : '' }}" class="small fw-bold text-danger">{{ __('store.clear_all') }}</a>
+                    @endif
+                </div>
+                <form method="GET" action="{{ $base }}" class="d-flex align-items-center gap-2">
+                    @foreach ($keep(['sort' => null]) as $k => $v)
+                        @foreach ((array) $v as $vv)<input type="hidden" name="{{ $k }}{{ is_array($v) ? '[]' : '' }}" value="{{ $vv }}">@endforeach
+                    @endforeach
+                    <label class="small text-muted text-nowrap" for="sort"><i class="bi bi-sort-down"></i> {{ __('customers.sort') }}</label>
+                    <select name="sort" id="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                        @foreach (\App\Http\Controllers\Store\ShopController::SORTS as $s)
+                            <option value="{{ $s }}" @selected($filters['sort'] === $s)>{{ __('store.sort_'.$s) }}</option>
+                        @endforeach
+                    </select>
+                </form>
+            </div>
             @if ($products->isEmpty())
                 <div class="empty-state">
                     <i class="bi bi-search"></i>

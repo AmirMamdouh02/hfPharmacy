@@ -141,4 +141,103 @@
 
     document.addEventListener("click", (e) => { if (!input.parentElement.contains(e.target)) hide(); });
   });
+
+  // ===== Wishlist hearts (ajax; guests go to sign-in) =====
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-wishlist]");
+    if (!btn) return;
+    e.preventDefault();
+    btn.classList.add("loading");
+    try {
+      const res = await fetch(btn.dataset.wishlist, {
+        method: "POST",
+        headers: { Accept: "application/json", "X-CSRF-TOKEN": csrf, "X-Requested-With": "XMLHttpRequest" },
+      });
+      const data = res.headers.get("content-type")?.includes("json") ? await res.json() : null;
+      if (!data || !data.ok) {
+        // ضيف (أو حساب موظف): نوديه صفحة الدخول
+        toast(S.i18n.login_to_save, false);
+        if (res.status === 401 || res.redirected) setTimeout(() => (window.location = S.loginUrl), 900);
+        return;
+      }
+      document.querySelectorAll(`[data-wishlist="${CSS.escape(btn.dataset.wishlist)}"]`).forEach((b) => {
+        b.classList.toggle("on", data.saved);
+        b.setAttribute("aria-pressed", data.saved ? "true" : "false");
+        const label = data.saved ? S.i18n.remove_wishlist : S.i18n.add_wishlist;
+        b.setAttribute("aria-label", label);
+        b.title = label;
+        const icon = b.querySelector("i");
+        if (icon) icon.className = `bi ${data.saved ? "bi-heart-fill" : "bi-heart"}`;
+      });
+      document.querySelectorAll("[data-wishlist-count]").forEach((c) => {
+        c.textContent = data.count;
+        c.classList.toggle("d-none", !data.count);
+      });
+      toast(data.message, true);
+    } catch (err) {
+      toast("Error", false);
+    } finally {
+      btn.classList.remove("loading");
+    }
+  });
+
+  // ===== Rotating announcement bar =====
+  const ann = document.querySelector("[data-announce]");
+  if (ann) {
+    const msgs = [...ann.children];
+    let i = Math.max(0, msgs.findIndex((m) => m.classList.contains("on")));
+    if (msgs.length > 1) setInterval(() => {
+      msgs[i].classList.remove("on");
+      i = (i + 1) % msgs.length;
+      msgs[i].classList.add("on");
+    }, 4500);
+  }
+
+  // ===== Header shadow + back-to-top + sticky buy bar =====
+  const header = document.getElementById("storeHeader");
+  const toTop = document.querySelector("[data-to-top]");
+  const stickyBuy = document.querySelector("[data-sticky-buy]");
+  const buyAnchor = document.querySelector(".pd-buy");
+  const onScroll = () => {
+    const y = window.scrollY;
+    header?.classList.toggle("scrolled", y > 10);
+    toTop?.classList.toggle("show", y > 600);
+    if (stickyBuy && buyAnchor) stickyBuy.classList.toggle("show", buyAnchor.getBoundingClientRect().bottom < 0);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  toTop?.addEventListener("click", () => window.scrollTo({ top: 0 }));
+  if (header) document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
+
+  // ===== Horizontal product scrollers =====
+  document.querySelectorAll("[data-scroller]").forEach((wrap) => {
+    const track = wrap.querySelector(".scroller-track");
+    const nav = document.querySelector(`[data-scroller-nav="${wrap.dataset.scroller}"]`);
+    if (!track || !nav) return;
+    const [prev, next] = nav.querySelectorAll("button");
+    const rtl = document.dir === "rtl";
+    // في RTL الـ scrollLeft بيبقى سالب في المتصفحات الحديثة
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const pos = Math.abs(track.scrollLeft);
+      prev.disabled = pos < 4;
+      next.disabled = pos > max - 4;
+    };
+    const go = (dir) => track.scrollBy({ left: dir * track.clientWidth * 0.9 * (rtl ? -1 : 1), behavior: "smooth" });
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+    track.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  });
+
+  // ===== Copy link =====
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-copy-link]");
+    if (!btn) return;
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copyLink || window.location.href);
+      toast(S.i18n.link_copied, true);
+    } catch (err) { /* clipboard blocked */ }
+  });
 })();

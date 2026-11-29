@@ -34,6 +34,11 @@
                         <span class="product-placeholder big"><i class="bi {{ $icon }}"></i></span>
                     @endif
                     @if ($off)<span class="badge bg-danger pd-off" dir="ltr">-{{ $off }}%</span>@endif
+                    @php $saved = \App\Support\Wishlist::has($product->id); @endphp
+                    <button type="button" class="wish-btn {{ $saved ? 'on' : '' }}" data-wishlist="{{ route('store.wishlist.toggle', $product) }}"
+                            aria-pressed="{{ $saved ? 'true' : 'false' }}" aria-label="{{ $saved ? __('store.remove_wishlist') : __('store.add_wishlist') }}" title="{{ $saved ? __('store.remove_wishlist') : __('store.add_wishlist') }}">
+                        <i class="bi {{ $saved ? 'bi-heart-fill' : 'bi-heart' }}"></i>
+                    </button>
                 </div>
                 @if ($images->count() > 1)
                     <div class="pd-thumbs">
@@ -51,14 +56,29 @@
                 <a href="{{ route('store.brand', $product->brand->slug) }}" class="pd-brand">{{ $product->brand->name }}</a>
             @endif
             <h1 class="pd-title">{{ $product->name }}</h1>
-            <div class="text-muted small mb-3"><bdi>{{ app()->getLocale() === 'ar' ? $product->name_en : $product->name_ar }}</bdi></div>
+            <div class="text-muted small mb-2"><bdi>{{ app()->getLocale() === 'ar' ? $product->name_en : $product->name_ar }}</bdi></div>
 
+            <div class="pd-chips">
+                @if ($available > 5)
+                    <span class="pd-chip ok"><i class="bi bi-check-circle-fill"></i> {{ __('store.available') }}</span>
+                @elseif ($available > 0)
+                    <span class="pd-chip warn"><i class="bi bi-exclamation-circle-fill"></i> {{ __('store.only_left', ['qty' => $available]) }}</span>
+                @else
+                    <span class="pd-chip no"><i class="bi bi-x-circle"></i> {{ __('store.out_of_stock_short') }}</span>
+                @endif
+                @if ($product->requires_prescription)<span class="pd-chip" style="background:#e7f5ff;color:#0b7285"><i class="bi bi-file-earmark-medical"></i> {{ __('store.rx_required') }}</span>@endif
+                @if ($product->active_ingredient)<span class="pd-chip"><i class="bi bi-capsule"></i> <bdi>{{ $product->active_ingredient }}</bdi></span>@endif
+                @if ($product->strength)<span class="pd-chip"><bdi>{{ $product->strength }}</bdi></span>@endif
+            </div>
+
+            <div class="pd-price-box">
             <div class="pd-price">
                 <span class="price">{{ number_format((float) $product->final_price, 2) }} <small>{{ __('admin.currency') }}</small></span>
                 @if ($off)
                     <del>{{ number_format((float) $product->price, 2) }}</del>
                     <span class="save">{{ __('store.you_save', ['amount' => number_format((float) $product->price - (float) $product->final_price, 2)]) }}</span>
                 @endif
+            </div>
             </div>
 
             @if ($product->requires_prescription)
@@ -86,25 +106,22 @@
                     <div class="alert alert-secondary mb-0 w-100"><i class="bi bi-x-circle"></i> {{ __('store.out_of_stock') }}</div>
                 @endif
             </div>
-            @if ($available > 0 && $available <= 5)
-                <div class="small text-danger mt-2"><i class="bi bi-exclamation-circle"></i> {{ __('store.only_left', ['qty' => $available]) }}</div>
-            @endif
 
-            {{-- Specs --}}
-            <table class="table pd-specs mt-4">
-                <tbody>
-                    @foreach (['active_ingredient', 'strength', 'dosage_form', 'pack_size'] as $field)
-                        @if ($product->{$field})
-                            <tr><th>{{ __('products.fields.'.$field) }}</th><td><bdi>{{ $product->{$field} }}</bdi></td></tr>
-                        @endif
-                    @endforeach
-                    <tr><th>{{ __('products.fields.category_id') }}</th><td><a href="{{ route('store.category', $product->category->slug) }}">{{ $product->category->name }}</a></td></tr>
-                    <tr><th>{{ __('products.fields.sku') }}</th><td><bdi>{{ $product->sku }}</bdi></td></tr>
-                </tbody>
-            </table>
+            <div class="pd-perks">
+                <div class="pd-perk"><i class="bi bi-truck"></i><div><strong>{{ __('store.trust_delivery') }}</strong><span>{{ __('store.trust_delivery_text') }}</span></div></div>
+                <div class="pd-perk"><i class="bi bi-patch-check"></i><div><strong>{{ __('store.trust_original') }}</strong><span>{{ __('store.trust_original_text') }}</span></div></div>
+                <div class="pd-perk"><i class="bi bi-cash-coin"></i><div><strong>{{ __('store.trust_cod') }}</strong><span>{{ __('store.trust_cod_text') }}</span></div></div>
+            </div>
+
+            <div class="pd-share">
+                {{ __('store.share') }}:
+                <a href="https://wa.me/?text={{ urlencode($product->name.' - '.url()->current()) }}" target="_blank" rel="noopener" aria-label="{{ __('store.share_whatsapp') }}" title="{{ __('store.share_whatsapp') }}"><i class="bi bi-whatsapp"></i></a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                <button type="button" data-copy-link="{{ url()->current() }}" aria-label="{{ __('store.copy_link') }}" title="{{ __('store.copy_link') }}"><i class="bi bi-link-45deg"></i></button>
+            </div>
 
             {{-- Branch availability --}}
-            <div class="pd-branches">
+            <div class="pd-branches mt-3">
                 <h6 class="fw-bold text-navy"><i class="bi bi-shop"></i> {{ __('store.availability_branches') }}</h6>
                 @foreach ($branches as $row)
                     <div class="d-flex justify-content-between small py-1">
@@ -122,15 +139,45 @@
         </div>
     </div>
 
-    @if ($product->description)
-        <div class="pd-section">
-            <h5>{{ __('store.description') }}</h5>
-            <div class="pd-desc">{!! nl2br(e($product->description)) !!}</div>
-        </div>
-    @endif
+    <div class="pd-tabs">
+        <ul class="nav" role="tablist">
+            @if ($product->description)
+                <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pd-desc" type="button" role="tab">{{ __('store.description') }}</button></li>
+            @endif
+            <li class="nav-item" role="presentation"><button class="nav-link {{ $product->description ? '' : 'active' }}" data-bs-toggle="tab" data-bs-target="#pd-spec" type="button" role="tab">{{ __('store.details') }}</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pd-delivery" type="button" role="tab">{{ __('pages.delivery_returns') }}</button></li>
+        </ul>
+        <div class="tab-content">
+            @if ($product->description)
+                <div class="tab-pane fade show active" id="pd-desc" role="tabpanel">
+                    <div class="pd-desc">{!! nl2br(e($product->description)) !!}</div>
+                </div>
+            @endif
+            <div class="tab-pane fade {{ $product->description ? '' : 'show active' }}" id="pd-spec" role="tabpanel">
+            {{-- Specs --}}
+            <table class="table pd-specs">
+                <tbody>
+                    @foreach (['active_ingredient', 'strength', 'dosage_form', 'pack_size'] as $field)
+                        @if ($product->{$field})
+                            <tr><th>{{ __('products.fields.'.$field) }}</th><td><bdi>{{ $product->{$field} }}</bdi></td></tr>
+                        @endif
+                    @endforeach
+                    <tr><th>{{ __('products.fields.category_id') }}</th><td><a href="{{ route('store.category', $product->category->slug) }}">{{ $product->category->name }}</a></td></tr>
+                    <tr><th>{{ __('products.fields.sku') }}</th><td><bdi>{{ $product->sku }}</bdi></td></tr>
+                </tbody>
+            </table>
 
-    <div class="pd-disclaimer small text-muted">
-        <i class="bi bi-info-circle"></i> {{ __('store.medical_disclaimer') }}
+            </div>
+            <div class="tab-pane fade" id="pd-delivery" role="tabpanel">
+                @foreach (array_slice(__('pages.sections.delivery_returns.blocks'), 0, 5) as $block)
+                    <p class="mb-2"><strong class="text-navy">{{ $block['title'] }}:</strong> <span class="text-muted">{{ $block['text'] }}</span></p>
+                @endforeach
+                <a href="{{ route('store.page', 'delivery-returns') }}" class="fw-bold">{{ __('pages.delivery_returns') }} <i class="bi bi-box-arrow-up-right small"></i></a>
+            </div>
+            <div class="pd-disclaimer small text-muted">
+                <i class="bi bi-info-circle"></i> {{ __('store.medical_disclaimer') }}
+            </div>
+        </div>
     </div>
 
     @if ($alternatives->isNotEmpty())
@@ -154,5 +201,27 @@
             </div>
         </div>
     @endif
+
+    @if ($recent->isNotEmpty())
+        <div class="pd-section">
+            <h5><i class="bi bi-clock-history text-primary"></i> {{ __('store.recently_viewed') }}</h5>
+            <div class="product-grid">
+                @foreach ($recent as $rec)
+                    @include('store.partials.product-card', ['product' => $rec])
+                @endforeach
+            </div>
+        </div>
+    @endif
 </div>
+
+{{-- شريط الشراء الثابت على الموبايل (بيظهر لما زرار الإضافة يطلع برا الشاشة) --}}
+@if ($available > 0)
+    <div class="sticky-buy d-lg-none" data-sticky-buy>
+        <div class="flex-grow-1 min-w-0">
+            <div class="small text-truncate fw-semibold text-navy">{{ $product->name }}</div>
+            <div class="fw-bold text-primary">{{ number_format((float) $product->final_price, 2) }} {{ __('admin.currency') }}</div>
+        </div>
+        <button type="button" class="btn btn-primary" data-add-to-cart="{{ $product->id }}" data-qty-from="#pd-qty"><i class="bi bi-bag-plus"></i> {{ __('store.add_to_cart') }}</button>
+    </div>
+@endif
 @endsection

@@ -23,6 +23,8 @@ use App\Http\Controllers\Store\NotificationController;
 use App\Http\Controllers\Store\PasswordResetController;
 use App\Http\Controllers\Store\ProductController as StoreProductController;
 use App\Http\Controllers\Store\ShopController;
+use App\Http\Controllers\Store\PageController;
+use App\Http\Controllers\Store\WishlistController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -63,6 +65,8 @@ Route::name('store.')->group(function () {
         Route::post('checkout/quote', [CheckoutController::class, 'quote'])->name('checkout.quote');
         Route::post('checkout', [CheckoutController::class, 'place'])->name('checkout.place')->middleware('throttle:10,1');
 
+        Route::post('wishlist/{product}', [WishlistController::class, 'toggle'])->name('wishlist.toggle')->middleware('throttle:60,1');
+
         Route::get('prescriptions/upload', [StorePrescriptionController::class, 'create'])->name('prescriptions.upload');
         Route::post('prescriptions', [StorePrescriptionController::class, 'store'])->name('prescriptions.store')->middleware('throttle:10,1');
 
@@ -75,6 +79,7 @@ Route::name('store.')->group(function () {
             Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('.notifications.read');
             Route::get('prescriptions', [StorePrescriptionController::class, 'index'])->name('.prescriptions');
             Route::get('prescriptions/{prescription}/image', [StorePrescriptionController::class, 'image'])->name('.prescriptions.image');
+            Route::get('wishlist', [WishlistController::class, 'index'])->name('.wishlist');
             Route::get('profile', [AccountController::class, 'profile'])->name('.profile');
             Route::put('profile', [AccountController::class, 'updateProfile'])->name('.profile.update');
             Route::put('password', [AccountController::class, 'updatePassword'])->name('.password.update');
@@ -83,6 +88,9 @@ Route::name('store.')->group(function () {
             Route::delete('addresses/{address}', [AccountController::class, 'destroyAddress'])->name('.addresses.destroy');
         });
     });
+
+    // الصفحات الثابتة: /about, /faq, /contact ...
+    Route::get('{page}', PageController::class)->whereIn('page', PageController::PAGES)->name('page');
 });
 
 // تبديل اللغة (عربي / إنجليزي)

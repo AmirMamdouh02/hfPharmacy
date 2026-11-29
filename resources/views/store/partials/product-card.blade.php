@@ -4,30 +4,36 @@
     $icon = $product->category->icon ?? $product->category->parent?->icon ?? 'bi-capsule';
     $inStock = $product->inStock();
     $off = $product->discountPercent();
+    $saved = \App\Support\Wishlist::has($product->id);
 @endphp
 <div class="product-card {{ $inStock ? '' : 'is-out' }}">
-    <a href="{{ $url }}" class="product-media" tabindex="-1">
+    <a href="{{ $url }}" class="product-media" tabindex="-1" aria-hidden="true">
         @if ($product->image_url)
-            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">
+            <img src="{{ $product->image_url }}" alt="" loading="lazy">
         @else
             <span class="product-placeholder"><i class="bi {{ $icon }}"></i></span>
         @endif
         <span class="product-badges">
             @if ($off)<span class="badge bg-danger" dir="ltr">-{{ $off }}%</span>@endif
             @if ($product->requires_prescription)<span class="badge badge-rx" title="{{ __('store.rx_required') }}">Rx</span>@endif
+            @unless ($inStock)<span class="badge badge-out">{{ __('store.out_of_stock_short') }}</span>@endunless
         </span>
     </a>
+    <button type="button" class="wish-btn {{ $saved ? 'on' : '' }}" data-wishlist="{{ route('store.wishlist.toggle', $product) }}"
+            aria-pressed="{{ $saved ? 'true' : 'false' }}" aria-label="{{ $saved ? __('store.remove_wishlist') : __('store.add_wishlist') }}" title="{{ $saved ? __('store.remove_wishlist') : __('store.add_wishlist') }}">
+        <i class="bi {{ $saved ? 'bi-heart-fill' : 'bi-heart' }}"></i>
+    </button>
     <div class="product-body">
         @if ($product->brand)<div class="product-brand">{{ $product->brand->name }}</div>@endif
         <a href="{{ $url }}" class="product-name">{{ $product->name }}</a>
         <div class="product-meta">{{ collect([$product->strength, $product->pack_size])->filter()->implode(' · ') }}</div>
         <div class="product-footer">
-            <div class="product-price">
+            <div class="product-price {{ $off ? 'is-sale' : '' }}">
                 <span class="price">{{ number_format((float) $product->final_price, 2) }} <small>{{ __('admin.currency') }}</small></span>
                 @if ($off)<del>{{ number_format((float) $product->price, 2) }}</del>@endif
             </div>
             @if ($inStock)
-                <button type="button" class="btn btn-add" data-add-to-cart="{{ $product->id }}" aria-label="{{ __('store.add_to_cart') }}" title="{{ __('store.add_to_cart') }}">
+                <button type="button" class="btn btn-add" data-add-to-cart="{{ $product->id }}" aria-label="{{ __('store.add_to_cart') }}: {{ $product->name }}" title="{{ __('store.add_to_cart') }}">
                     <i class="bi bi-bag-plus"></i>
                 </button>
             @else

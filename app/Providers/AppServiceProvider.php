@@ -41,7 +41,14 @@ class AppServiceProvider extends ServiceProvider
                     'facebook' => $get('facebook'),
                     'instagram' => $get('instagram'),
                     'tiktok' => $get('tiktok'),
+                    // طرق الدفع المفعّلة من الإعدادات (للفوتر)
+                    'payments' => array_filter([
+                        'cash' => $get('payment_cash', '1') ? 'bi-cash-coin' : null,
+                        'card' => $get('payment_card', '0') ? 'bi-credit-card' : null,
+                        'wallet' => $get('payment_wallet', '0') ? 'bi-phone' : null,
+                    ]),
                 ],
+                'wishlistCount' => count(\App\Support\Wishlist::ids()),
                 'navCategories' => \App\Models\Category::whereNull('parent_id')->where('is_active', true)
                     ->with(['children' => fn ($q) => $q->where('is_active', true)])
                     ->orderBy('sort_order')->get(),
