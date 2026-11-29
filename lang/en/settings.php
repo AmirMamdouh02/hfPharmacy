@@ -18,6 +18,11 @@ return [
     'hint_orders' => 'Delivery fees themselves are set per branch on the Branches page.',
 
     'fields' => [
+        'loyalty_enabled' => 'Enable loyalty points',
+        'loyalty_points_per_egp' => 'Points per EGP',
+        'loyalty_point_value' => 'Point value',
+        'loyalty_min_redeem' => 'Minimum points to redeem',
+        'loyalty_max_percent' => 'Max order % payable with points',
         'seo_description_ar' => 'Site description (Arabic)',
         'seo_description_en' => 'Site description (English)',
         'google_site_verification' => 'Google Search Console code',
@@ -48,4 +53,6 @@ return [
         'low_stock_threshold' => 'Applies to new products and branches.',
         'expiry_alert_days' => 'Products expiring within this many days show up in alerts.',
     ],
+    'group_loyalty' => 'Loyalty points',
+    'hint_loyalty' => 'Customers earn points when an order is delivered and use them as a discount later. Example: 1 point per EGP and a point value of 0.05 EGP means 100 points = 5 EGP.',
 ];

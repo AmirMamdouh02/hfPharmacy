@@ -99,4 +99,18 @@ class CustomerController extends Controller
 
         return back()->with('success', __($customer->is_active ? 'customers.unblocked' : 'customers.blocked', ['name' => $customer->name]));
     }
+
+    /** تعديل يدوي لنقاط العميل (تعويض، هدية، تصحيح) */
+    public function points(\Illuminate\Http\Request $request, User $customer, \App\Services\Loyalty $loyalty): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless($customer->role === 'customer', 404);
+        $data = $request->validate([
+            'points' => ['required', 'integer', 'not_in:0', 'between:-100000,100000'],
+            'note' => ['required', 'string', 'max:150'],
+        ], [], ['points' => __('loyalty.points'), 'note' => __('loyalty.adjust_note')]);
+
+        $loyalty->record($customer, 'adjust', (int) $data['points'], null, $data['note'], $request->user());
+
+        return back()->with('success', __('loyalty.adjusted'));
+    }
 }

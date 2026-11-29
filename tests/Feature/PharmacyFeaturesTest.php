@@ -180,6 +180,60 @@ class PharmacyFeaturesTest extends TestCase
         $this->assertSame('115.00', $order->total);
     }
 
+    // ===================== 7. Loyalty points =====================
+
+    public function test_points_are_earned_on_delivery_and_redeemed_at_checkout(): void
+    {
+        $status = app(\App\Services\OrderStatusService::class);
+
+        // طلب 4 × 50 = 200 + توصيل 25 → نقاط على 200 بس
+        $order = $this->checkout([[$this->panadol, 4]]);
+        $this->assertSame(0, $this->customer->fresh()->points);
+        foreach (['confirmed', 'processing', 'shipped', 'delivered'] as $s) {
+            $status->transition($order->fresh(), $s, $this->pharmacist);
+        }
+        $this->assertSame(200, $this->customer->fresh()->points);
+        $this->assertSame(200, $order->fresh()->points_earned);
+
+        // 200 نقطة × 0.05 = 10 جنيه، وأقصى 50% من 100 = 50 جنيه → يستخدم الـ 200 كلهم
+        $this->actingAs($this->customer)->postJson('/cart', ['product_id' => $this->panadol->id, 'quantity' => 2]);
+        $this->actingAs($this->customer)->postJson(route('store.checkout.quote'), ['branch_id' => $this->nasr->id, 'delivery_type' => 'delivery', 'use_points' => 1])
+            ->assertJson(['points_used' => 200, 'points_discount' => 10, 'total' => 115]);
+        $this->actingAs($this->customer)->get(route('store.checkout'))->assertSee(__('loyalty.points_discount'));
+
+        $second = $this->checkout([], ['use_points' => 1]);
+        $this->assertSame(200, $second->points_used);
+        $this->assertSame('10.00', $second->points_discount);
+        $this->assertSame('115.00', $second->total);
+        $this->assertSame(0, $this->customer->fresh()->points);
+
+        // اتلغى → النقاط ترجع (مرة واحدة)
+        $status->transition($second->fresh(), 'cancelled', $this->pharmacist);
+        $this->assertSame(200, $this->customer->fresh()->points);
+
+        // الأول رجع → النقاط المكتسبة تتسحب
+        $status->transition($order->fresh(), 'returned', $this->pharmacist);
+        $this->assertSame(0, $this->customer->fresh()->points);
+        $this->assertSame(['earn', 'redeem', 'refund', 'reverse'], \App\Models\LoyaltyTransaction::orderBy('id')->pluck('type')->all());
+
+        $this->actingAs($this->customer)->get(route('store.account.points'))->assertOk()->assertSee(__('loyalty.type_refund'));
+    }
+
+    public function test_points_below_minimum_cannot_be_used_and_admin_can_adjust(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.customers.points', $this->customer), ['points' => 50, 'note' => 'هدية'])->assertSessionHas('success');
+        $this->assertSame(50, $this->customer->fresh()->points);
+
+        $this->actingAs($this->customer)->postJson('/cart', ['product_id' => $this->panadol->id, 'quantity' => 1]);
+        $this->actingAs($this->customer)->postJson(route('store.checkout.quote'), ['branch_id' => $this->nasr->id, 'delivery_type' => 'delivery', 'use_points' => 1])
+            ->assertJson(['points_used' => 0, 'points_available' => 0]);
+
+        // الرصيد ما ينزلش تحت الصفر
+        $this->actingAs($this->admin)->post(route('admin.customers.points', $this->customer), ['points' => -80, 'note' => 'تصحيح']);
+        $this->assertSame(0, $this->customer->fresh()->points);
+        $this->actingAs($this->pharmacist)->post(route('admin.customers.points', $this->customer), ['points' => 10, 'note' => 'x'])->assertForbidden();
+    }
+
     // ===================== 11. Thermal receipt =====================
 
     public function test_thermal_receipt_prints_in_80_and_58_mm(): void

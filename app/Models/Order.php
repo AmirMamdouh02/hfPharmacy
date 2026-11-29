@@ -108,6 +108,12 @@ class Order extends Model
 
     public const PAYMENT_STATUS_COLORS = ['unpaid' => 'secondary', 'paid' => 'success', 'refund_pending' => 'danger', 'refunded' => 'dark'];
 
+    /** النقاط المستخدمة في الطلب ده رجعت للعميل قبل كده؟ */
+    public function loyaltyRefunded(): bool
+    {
+        return LoyaltyTransaction::where('order_id', $this->id)->where('type', 'refund')->exists();
+    }
+
     public function courier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'courier_id');

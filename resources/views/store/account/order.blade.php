@@ -116,10 +116,16 @@
                         @if ((float) $order->discount > 0)
                             <div class="d-flex justify-content-between mb-2 text-success"><span>{{ __('orders.discount') }} @if ($order->coupon)(<bdi>{{ $order->coupon->code }}</bdi>)@endif</span><span>− {{ $money($order->discount) }}</span></div>
                         @endif
+                        @if ((float) $order->points_discount > 0)
+                            <div class="d-flex justify-content-between mb-2 text-success"><span><i class="bi bi-stars"></i> {{ __('loyalty.points_discount') }} ({{ number_format($order->points_used) }})</span><span>− {{ $money($order->points_discount) }}</span></div>
+                        @endif
                         <div class="d-flex justify-content-between mb-2"><span>{{ __('orders.delivery_fee') }}</span><span>{{ (float) $order->delivery_fee > 0 ? $money($order->delivery_fee) : __('orders.free') }}</span></div>
                         <hr>
                         <div class="d-flex justify-content-between fw-bold fs-5 text-navy"><span>{{ __('admin.total') }}</span><span>{{ $money($order->total) }}</span></div>
                         <hr>
+                        @if ($order->points_earned > 0)
+                            <div class="points-earn mb-2"><i class="bi bi-gift"></i> {!! __('loyalty.earned_on_order', ['points' => '<strong>'.number_format($order->points_earned).'</strong>']) !!}</div>
+                        @endif
                         <div class="small">
                             <div class="mb-1"><i class="bi bi-{{ $order->delivery_type === 'pickup' ? 'shop' : 'truck' }}"></i> {{ __('orders.delivery_'.$order->delivery_type) }} — {{ $order->branch->name }}@if ($order->deliveryZone) · {{ $order->deliveryZone->name }}@elseif ($order->delivery_zone_name) · {{ $order->delivery_zone_name }}@endif</div>
                             @if ($order->shipping_address)<div class="mb-1 text-muted"><i class="bi bi-geo-alt"></i> {{ $order->shipping_address }}</div>@endif

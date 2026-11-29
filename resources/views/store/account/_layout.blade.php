@@ -5,6 +5,7 @@
         ['store.account.notifications', 'bi-bell', 'notifications', ['store.account.notifications']],
         ['store.account.prescriptions', 'bi-file-earmark-medical', 'my_prescriptions', ['store.account.prescriptions']],
         ['store.account.wishlist', 'bi-heart', 'store.wishlist', ['store.account.wishlist']],
+        ['store.account.points', 'bi-stars', 'loyalty.my_points', ['store.account.points']],
         ['store.account.consultations', 'bi-chat-heart', 'consultations.my_consultations', ['store.account.consultations*']],
         ['store.account.profile', 'bi-person', 'profile', ['store.account.profile']],
     ];

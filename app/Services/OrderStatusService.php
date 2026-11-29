@@ -97,6 +97,14 @@ class OrderStatusService
 
             $order->update($updates);
 
+            // نقاط الولاء
+            $loyalty = app(Loyalty::class);
+            if ($to === 'delivered') {
+                $loyalty->earn($order);
+            } elseif (in_array($to, ['cancelled', 'returned'], true)) {
+                $loyalty->undo($order, $to);
+            }
+
             OrderStatusHistory::create([
                 'order_id' => $order->id,
                 'status' => $to,

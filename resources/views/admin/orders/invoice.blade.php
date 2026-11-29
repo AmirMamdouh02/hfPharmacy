@@ -111,6 +111,9 @@
             @if ((float) $order->discount > 0)
                 <div><span>{{ __('orders.discount') }} @if ($order->coupon)(<bdi>{{ $order->coupon->code }}</bdi>)@endif</span><span class="num">− {{ $money($order->discount) }}</span></div>
             @endif
+            @if ((float) $order->points_discount > 0)
+                <div><span>{{ __('loyalty.points_discount') }}</span><span class="num">− {{ $money($order->points_discount) }}</span></div>
+            @endif
             <div><span>{{ __('orders.delivery_fee') }}</span><span class="num">{{ $money($order->delivery_fee) }}</span></div>
             <div class="grand"><span>{{ __('admin.total') }}</span><span class="num">{{ $money($order->total) }} {{ __('admin.currency') }}</span></div>
         </div>

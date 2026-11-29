@@ -49,7 +49,7 @@ class Checkout
     /**
      * @return array{subtotal: float, discount: float, delivery_fee: float, total: float, coupon: ?Coupon, coupon_error: ?string, free_delivery: bool}
      */
-    public function quote(float $subtotal, ?Branch $branch, string $deliveryType, ?string $couponCode, ?User $user, ?\App\Models\DeliveryZone $zone = null): array
+    public function quote(float $subtotal, ?Branch $branch, string $deliveryType, ?string $couponCode, ?User $user, ?\App\Models\DeliveryZone $zone = null, bool $usePoints = false): array
     {
         $coupon = null;
         $couponError = null;
@@ -78,11 +78,22 @@ class Checkout
         $baseFee = $zone && $branch && $zone->branch_id === $branch->id ? (float) $zone->fee : (float) ($branch?->delivery_fee ?? 0);
         $fee = $free || ! $branch ? 0.0 : $baseFee;
 
+        // نقاط الولاء: بتتحسب على المبلغ بعد الكوبون (من غير التوصيل)
+        $afterCoupon = max(0, $subtotal - $discount);
+        $redeemable = Loyalty::redeemable($user, $afterCoupon);
+        $points = $usePoints ? $redeemable : ['points' => 0, 'discount' => 0.0];
+        $payable = max(0, $afterCoupon - $points['discount']);
+
         return [
             'subtotal' => round($subtotal, 2),
             'discount' => round($discount, 2),
+            'points_used' => $points['points'],
+            'points_discount' => round($points['discount'], 2),
+            'points_available' => $redeemable['points'],
+            'points_available_value' => $redeemable['discount'],
+            'points_to_earn' => Loyalty::pointsFor($payable),
             'delivery_fee' => round($fee, 2),
-            'total' => round(max(0, $subtotal - $discount) + $fee, 2),
+            'total' => round($payable + $fee, 2),
             'coupon' => $coupon,
             'coupon_error' => $couponError,
             'free_delivery' => $free && $deliveryType === 'delivery',
@@ -143,7 +154,7 @@ class Checkout
             }
         }
 
-        $quote = $this->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $user, $zone);
+        $quote = $this->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $user, $zone, ! empty($data['use_points']));
         if (filled($data['coupon'] ?? null) && $quote['coupon_error']) {
             throw ValidationException::withMessages(['coupon' => $quote['coupon_error']]);
         }
@@ -175,6 +186,8 @@ class Checkout
                 'shipping_address' => $address?->toLine(),
                 'subtotal' => $quote['subtotal'],
                 'discount' => $quote['discount'],
+                'points_used' => $quote['points_used'],
+                'points_discount' => $quote['points_discount'],
                 'delivery_fee' => $quote['delivery_fee'],
                 'total' => $quote['total'],
                 'notes' => $data['notes'] ?? null,
@@ -195,6 +208,11 @@ class Checkout
                 'note' => __('checkout.placed_online'),
                 'created_at' => now(),
             ]);
+
+            // النقاط المستخدمة بتتخصم من الرصيد مع الطلب
+            if ($quote['points_used'] > 0) {
+                app(Loyalty::class)->record($user, 'redeem', -$quote['points_used'], $order);
+            }
 
             // الروشتة تتربط بفرع الطلب علشان صيدلي الفرع يشوفها
             if ($prescription && ! $prescription->branch_id) {

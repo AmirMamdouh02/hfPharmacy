@@ -36,6 +36,13 @@ class SettingController extends Controller
             'payment_wallet' => ['bool', ['boolean'], '0'],
             'payment_online' => ['bool', ['boolean'], '0'],
         ],
+        'loyalty' => [
+            'loyalty_enabled' => ['bool', ['boolean'], '1'],
+            'loyalty_points_per_egp' => ['number', ['nullable', 'numeric', 'min:0', 'max:100'], '1'],
+            'loyalty_point_value' => ['money', ['nullable', 'numeric', 'min:0', 'max:100'], '0.05'],
+            'loyalty_min_redeem' => ['number', ['nullable', 'integer', 'min:1', 'max:1000000'], '100'],
+            'loyalty_max_percent' => ['number', ['nullable', 'integer', 'min:1', 'max:100'], '50'],
+        ],
         'seo' => [
             'seo_description_ar' => ['text', ['nullable', 'string', 'max:300'], ''],
             'seo_description_en' => ['text', ['nullable', 'string', 'max:300'], ''],
@@ -83,8 +90,12 @@ class SettingController extends Controller
             return back()->withInput()->withErrors(['payment_cash' => __('settings.err_payment')]);
         }
 
-        foreach (collect(self::FIELDS)->flatMap(fn ($f) => $f)->keys() as $key) {
+        foreach (collect(self::FIELDS)->flatMap(fn ($f) => $f) as $key => [$type, , $default]) {
             $value = $data[$key] ?? null;
+            // رقم فاضي = القيمة الافتراضية (مش صفر)
+            if (in_array($type, ['number', 'money'], true) && ($value === null || $value === '')) {
+                $value = $default;
+            }
             Setting::set($key, is_bool($value) ? ($value ? '1' : '0') : (string) ($value ?? ''));
         }
 

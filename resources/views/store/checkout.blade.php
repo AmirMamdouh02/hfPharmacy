@@ -244,9 +244,20 @@
                     <hr>
                     <div class="d-flex justify-content-between mb-2"><span>{{ __('orders.subtotal') }}</span><span id="q-subtotal">{{ $money($quote['subtotal']) }}</span></div>
                     <div class="d-flex justify-content-between mb-2 text-success {{ $quote['discount'] > 0 ? '' : 'd-none' }}" id="q-discount-row"><span>{{ __('orders.discount') }}</span><span id="q-discount">− {{ $money($quote['discount']) }}</span></div>
+                    {{-- نقاط الولاء --}}
+                    @if ($quote['points_available'] > 0)
+                        <label class="points-use">
+                            <input type="checkbox" name="use_points" value="1" id="use_points" @checked(old('use_points'))>
+                            <span><i class="bi bi-stars"></i> {!! __('loyalty.use_points', ['points' => '<strong>'.number_format($quote['points_available']).'</strong>', 'amount' => '<strong>'.$money($quote['points_available_value'] ?? 0).'</strong>']) !!}</span>
+                        </label>
+                    @endif
+                    <div class="d-flex justify-content-between mb-2 text-success {{ $quote['points_discount'] > 0 ? '' : 'd-none' }}" id="q-points-row"><span><i class="bi bi-stars"></i> {{ __('loyalty.points_discount') }}</span><span id="q-points">− {{ $money($quote['points_discount']) }}</span></div>
                     <div class="d-flex justify-content-between mb-2"><span>{{ __('orders.delivery_fee') }}</span><span id="q-delivery">{{ $quote['delivery_fee'] > 0 ? $money($quote['delivery_fee']) : __('orders.free') }}</span></div>
                     <hr>
                     <div class="sum-total mt-0 pt-0 border-0"><span>{{ __('admin.total') }}</span><span id="q-total">{{ $money($quote['total']) }}</span></div>
+                    @if (\App\Services\Loyalty::enabled())
+                        <div class="points-earn {{ $quote['points_to_earn'] > 0 ? '' : 'd-none' }}" id="q-earn-row"><i class="bi bi-gift"></i> {!! __('loyalty.will_earn', ['points' => '<strong id="q-earn">'.number_format($quote['points_to_earn']).'</strong>']) !!}</div>
+                    @endif
 
                     <div class="form-check mt-3">
                         <input class="form-check-input {{ $err('agree') }}" type="checkbox" name="agree" value="1" id="agree" @checked(old('agree'))>
@@ -317,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch(C.quoteUrl, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest'},
-                body: JSON.stringify({branch_id: branch() || null, delivery_type: type(), coupon: $('coupon').value.trim() || null, delivery_zone_id: zoneInput.value || null}),
+                body: JSON.stringify({branch_id: branch() || null, delivery_type: type(), coupon: $('coupon').value.trim() || null, delivery_zone_id: zoneInput.value || null, use_points: $('use_points')?.checked ? 1 : 0}),
             });
             const q = await res.json();
             $('q-subtotal').textContent = fmt(q.subtotal);
@@ -325,6 +336,9 @@ document.addEventListener('DOMContentLoaded', () => {
             $('q-discount-row').classList.toggle('d-none', !(q.discount > 0));
             $('q-delivery').textContent = q.delivery_fee > 0 ? fmt(q.delivery_fee) : C.free;
             $('q-total').textContent = fmt(q.total);
+            $('q-points').textContent = '− ' + fmt(q.points_discount);
+            $('q-points-row').classList.toggle('d-none', !(q.points_discount > 0));
+            if ($('q-earn')) { $('q-earn').textContent = Number(q.points_to_earn).toLocaleString(); $('q-earn-row').classList.toggle('d-none', !(q.points_to_earn > 0)); }
             $('q-total-sticky').textContent = fmt(q.total);
             const msg = $('coupon-msg');
             if (couponTouched) {
@@ -338,6 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('change', (e) => {
         if (['delivery_type', 'address_id'].includes(e.target.name)) toggle();
         if (['delivery_type', 'branch_id'].includes(e.target.name) || e.target.matches('[data-zone-select]')) { syncZones(); quote(); }
+        if (e.target.name === 'use_points') quote();
         // اختيار روشتة قديمة بيلغي الصورة الجديدة والعكس
         if (e.target.name === 'prescription_id') $('prescription_image').value = '';
         if (e.target.id === 'prescription_image' && e.target.files.length) form.querySelectorAll('[name=prescription_id]').forEach(r => r.checked = false);

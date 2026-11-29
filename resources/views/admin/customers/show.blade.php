@@ -50,6 +50,23 @@
 
         <div class="card">
             <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-stars me-1 text-primary"></i> {{ __('loyalty.points') }}</h5>
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                    <span class="fs-3 fw-bold text-navy">{{ number_format($customer->points) }}</span>
+                    <span class="text-muted small">= {{ number_format(\App\Services\Loyalty::valueOf($customer->points), 2) }} {{ __('admin.currency') }}</span>
+                </div>
+                <form method="POST" action="{{ route('admin.customers.points', $customer) }}" class="row g-2">
+                    @csrf
+                    <div class="col-5"><input type="number" name="points" class="form-control form-control-sm" dir="ltr" placeholder="+50 / -20" required></div>
+                    <div class="col-7"><input type="text" name="note" maxlength="150" class="form-control form-control-sm" placeholder="{{ __('loyalty.adjust_note') }}" required></div>
+                    <div class="col-12"><button class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-pencil"></i> {{ __('loyalty.adjust') }}</button></div>
+                </form>
+                @error('points')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
                 <h5 class="card-title"><i class="bi bi-graph-up me-1 text-primary"></i> {{ __('coupons.stats') }}</h5>
                 <div class="coupon-stats">
                     <div><span>{{ __('admin.orders') }}</span><strong>{{ $stats['orders'] }}</strong></div>

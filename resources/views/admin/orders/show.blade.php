@@ -132,9 +132,13 @@
                                 <span>− {{ $money($order->discount) }}</span>
                             </div>
                         @endif
+                        @if ((float) $order->points_discount > 0)
+                            <div class="d-flex justify-content-between text-success"><span><i class="bi bi-stars"></i> {{ __('loyalty.points_discount') }} ({{ number_format($order->points_used) }})</span><span>− {{ $money($order->points_discount) }}</span></div>
+                        @endif
                         <div class="d-flex justify-content-between"><span>{{ __('orders.delivery_fee') }}</span><span>{{ (float) $order->delivery_fee > 0 ? $money($order->delivery_fee) : __('orders.free') }}</span></div>
                         <hr class="my-2">
                         <div class="d-flex justify-content-between fw-bold fs-5 text-navy"><span>{{ __('admin.total') }}</span><span>{{ $money($order->total) }}</span></div>
+                        @if ($order->points_earned > 0)<div class="small text-muted text-end mt-1"><i class="bi bi-gift"></i> {{ __('loyalty.admin_earned', ['points' => number_format($order->points_earned)]) }}</div>@endif
                     </div>
                 </div>
             </div>

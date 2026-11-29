@@ -98,6 +98,7 @@ Route::name('store.')->group(function () {
             Route::get('prescriptions', [StorePrescriptionController::class, 'index'])->name('.prescriptions');
             Route::get('prescriptions/{prescription}/image', [StorePrescriptionController::class, 'image'])->name('.prescriptions.image');
             Route::get('wishlist', [WishlistController::class, 'index'])->name('.wishlist');
+            Route::get('points', [\App\Http\Controllers\Store\LoyaltyController::class, 'index'])->name('.points');
             Route::get('consultations', [StoreConsultationController::class, 'index'])->name('.consultations');
             Route::get('consultations/{consultation}', [StoreConsultationController::class, 'show'])->name('.consultations.show');
             Route::get('consultations/{consultation}/attachment', [StoreConsultationController::class, 'attachment'])->name('.consultations.attachment');
@@ -194,6 +195,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
             Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
             Route::patch('customers/{customer}/toggle', [CustomerController::class, 'toggle'])->name('customers.toggle');
+            Route::post('customers/{customer}/points', [CustomerController::class, 'points'])->name('customers.points');
 
             Route::resource('branches', BranchController::class)->except(['show']);
             Route::post('branches/{branch}/zones', [\App\Http\Controllers\Admin\DeliveryZoneController::class, 'store'])->name('zones.store');

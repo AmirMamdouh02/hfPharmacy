@@ -18,6 +18,11 @@ return [
     'hint_orders' => 'مصاريف التوصيل نفسها بتتحدد لكل فرع من صفحة الفروع.',
 
     'fields' => [
+        'loyalty_enabled' => 'تفعيل نقاط الولاء',
+        'loyalty_points_per_egp' => 'نقاط لكل جنيه',
+        'loyalty_point_value' => 'قيمة النقطة',
+        'loyalty_min_redeem' => 'أقل عدد نقاط للاستخدام',
+        'loyalty_max_percent' => 'أقصى نسبة خصم بالنقاط من الطلب (%)',
         'seo_description_ar' => 'وصف الموقع بالعربي',
         'seo_description_en' => 'وصف الموقع بالإنجليزي',
         'google_site_verification' => 'كود Google Search Console',
@@ -48,4 +53,6 @@ return [
         'low_stock_threshold' => 'بيتطبق على المنتجات والفروع الجديدة.',
         'expiry_alert_days' => 'المنتجات اللي صلاحيتها بتخلص خلال المدة دي بتظهر في التنبيهات.',
     ],
+    'group_loyalty' => 'نقاط الولاء',
+    'hint_loyalty' => 'العميل بيكسب نقاط لما طلبه يتسلّم، وبيستخدمها خصم في الطلبات الجاية. مثال: نقطة لكل جنيه، وقيمة النقطة 0.05 جنيه، يعني 100 نقطة = 5 جنيه.',
 ];

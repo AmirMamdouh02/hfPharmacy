@@ -37,7 +37,7 @@ class CheckoutController extends Controller
             ->where('created_at', '>=', now()->subDays(30))
             ->latest()->get();
 
-        $quote = $this->checkout->quote($summary['subtotal'], $defaultBranch, $addresses->isEmpty() && Checkout::pickupAllowed() ? 'pickup' : 'delivery', null, $user);
+        $quote = $this->checkout->quote($summary['subtotal'], $defaultBranch, $addresses->isEmpty() && Checkout::pickupAllowed() ? 'pickup' : 'delivery', null, $user, null, (bool) old('use_points'));
 
         return view('store.checkout', $summary + [
             'branches' => $branches,
@@ -59,18 +59,23 @@ class CheckoutController extends Controller
             'delivery_type' => ['required', Rule::in(['delivery', 'pickup'])],
             'coupon' => ['nullable', 'string', 'max:30'],
             'delivery_zone_id' => ['nullable', 'integer'],
+            'use_points' => ['nullable', 'boolean'],
         ]);
 
         $summary = $this->cart->summary();
         $branch = isset($data['branch_id']) ? Branch::where('is_active', true)->find($data['branch_id']) : null;
         $zone = $branch && ($data['delivery_zone_id'] ?? null) ? $branch->zones()->where('is_active', true)->find($data['delivery_zone_id']) : null;
-        $q = $this->checkout->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $request->user(), $zone);
+        $q = $this->checkout->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $request->user(), $zone, (bool) ($data['use_points'] ?? false));
 
         return response()->json([
             'subtotal' => $q['subtotal'],
             'discount' => $q['discount'],
             'delivery_fee' => $q['delivery_fee'],
             'total' => $q['total'],
+            'points_used' => $q['points_used'],
+            'points_discount' => $q['points_discount'],
+            'points_available' => $q['points_available'],
+            'points_to_earn' => $q['points_to_earn'],
             'free_delivery' => $q['free_delivery'],
             'coupon' => $q['coupon']?->code,
             'coupon_error' => $q['coupon_error'],
@@ -101,6 +106,7 @@ class CheckoutController extends Controller
             'address_id' => ['nullable', 'required_if:delivery_type,delivery', 'integer', Rule::exists('addresses', 'id')->where('user_id', $user->id)],
             'payment_method' => ['required', Rule::in($methods)],
             'delivery_zone_id' => ['nullable', 'integer'],
+            'use_points' => ['nullable', 'boolean'],
             'coupon' => ['nullable', 'string', 'max:30'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'prescription_id' => ['nullable', 'integer'],

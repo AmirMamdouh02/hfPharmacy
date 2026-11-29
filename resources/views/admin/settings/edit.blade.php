@@ -7,7 +7,7 @@
 @endsection
 
 @php
-    $icons = ['general' => 'bi-shop-window', 'contact' => 'bi-telephone', 'orders' => 'bi-cart-gear', 'social' => 'bi-share', 'seo' => 'bi-google'];
+    $icons = ['general' => 'bi-shop-window', 'contact' => 'bi-telephone', 'orders' => 'bi-cart-gear', 'social' => 'bi-share', 'seo' => 'bi-google', 'loyalty' => 'bi-stars'];
     $val = fn (string $key) => old($key, $values[$key]);
     $dirFor = fn (string $key, string $type) => str_ends_with($key, '_ar') ? 'rtl' : ($type === 'text' && ! str_ends_with($key, '_en') && ! in_array($key, ['hotline', 'whatsapp'], true) ? 'auto' : 'ltr');
 @endphp
