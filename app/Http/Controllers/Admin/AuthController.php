@@ -49,7 +49,7 @@ class AuthController extends Controller
             $field => $data['login'],
             'password' => $data['password'],
             // مش هيدخل غير موظف مفعّل
-            fn ($query) => $query->whereIn('role', ['admin', 'pharmacist', 'courier'])->where('is_active', true),
+            fn ($query) => $query->whereIn('role', ['admin', 'manager', 'pharmacist', 'courier'])->where('is_active', true),
         ];
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {

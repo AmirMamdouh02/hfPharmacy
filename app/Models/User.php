@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'phone', 'password', 'role', 'branch_id', 'is_active', 'locale', 'points'])]
+#[Fillable(['name', 'email', 'phone', 'password', 'role', 'branch_id', 'permissions', 'is_active', 'locale', 'points'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements HasLocalePreference
 {
@@ -52,6 +52,7 @@ class User extends Authenticatable implements HasLocalePreference
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'permissions' => 'array',
         ];
     }
 
@@ -60,10 +61,35 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->role === 'admin';
     }
 
-    /** أدمن أو صيدلي = يقدر يدخل لوحة التحكم */
+    /** أدمن أو مدير فرع أو صيدلي = يقدر يدخل لوحة التحكم */
     public function isStaff(): bool
     {
-        return in_array($this->role, ['admin', 'pharmacist'], true);
+        return in_array($this->role, ['admin', 'manager', 'pharmacist'], true);
+    }
+
+    public function isManager(): bool
+    {
+        return $this->role === 'manager';
+    }
+
+    /**
+     * صلاحيات الموظف الفعلية: الأدمن كل حاجة، وغيره اللي اتحددله
+     * (أو الافتراضي لدوره لو ما اتحددش)، ومقصوصة على اللي دوره يسمح بيه.
+     */
+    public function permissionList(): array
+    {
+        if ($this->isAdmin()) {
+            return array_keys(\App\Support\Permissions::ALL);
+        }
+
+        $chosen = $this->permissions ?? \App\Support\Permissions::defaults((string) $this->role);
+
+        return array_values(array_intersect(\App\Support\Permissions::forRole((string) $this->role), $chosen));
+    }
+
+    public function hasPermission(string $key): bool
+    {
+        return in_array($key, $this->permissionList(), true);
     }
 
     public function branch(): BelongsTo

@@ -174,48 +174,69 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('login', [AuthController::class, 'store'])->name('login.store');
     });
 
-    // صفحات محمية: أدمن أو صيدلي
+    // صفحات محمية: أدمن أو مدير فرع أو صيدلي
     Route::middleware(['auth', 'staff'])->group(function () {
         Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('alerts', [DashboardController::class, 'alerts'])->name('alerts');
 
-        // الطلبات: الأدمن كل الفروع، والصيدلي فرعه بس
-        Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
-        Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-        Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
-        Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
-        Route::get('orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
-        Route::patch('orders/{order}/courier', [OrderController::class, 'assignCourier'])->name('orders.courier');
-        Route::post('orders/{order}/refund', [OrderController::class, 'refund'])->name('orders.refund')->middleware('staff:admin');
+        // كل جزء له صلاحية؛ الأدمن كل الفروع، ومدير الفرع والصيدلي فرعهم بس
+        Route::middleware('permission:orders')->group(function () {
+            Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+            Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+            Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
+            Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+            Route::get('orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+            Route::patch('orders/{order}/courier', [OrderController::class, 'assignCourier'])->name('orders.courier');
+        });
+        Route::post('orders/{order}/refund', [OrderController::class, 'refund'])->name('orders.refund')->middleware('permission:refunds');
 
-        // الروشتات: الأدمن كل الفروع، والصيدلي فرعه + الروشتات اللي ملهاش فرع
-        Route::get('prescriptions', [PrescriptionController::class, 'index'])->name('prescriptions.index');
-        Route::get('prescriptions/{prescription}', [PrescriptionController::class, 'show'])->name('prescriptions.show');
-        Route::get('prescriptions/{prescription}/image', [PrescriptionController::class, 'image'])->name('prescriptions.image');
-        Route::patch('prescriptions/{prescription}/review', [PrescriptionController::class, 'review'])->name('prescriptions.review');
-        Route::post('prescriptions/{prescription}/convert', [PrescriptionController::class, 'convert'])->name('prescriptions.convert');
+        // الروشتات: فرع الموظف + الروشتات اللي ملهاش فرع
+        Route::middleware('permission:prescriptions')->group(function () {
+            Route::get('prescriptions', [PrescriptionController::class, 'index'])->name('prescriptions.index');
+            Route::get('prescriptions/{prescription}', [PrescriptionController::class, 'show'])->name('prescriptions.show');
+            Route::get('prescriptions/{prescription}/image', [PrescriptionController::class, 'image'])->name('prescriptions.image');
+            Route::patch('prescriptions/{prescription}/review', [PrescriptionController::class, 'review'])->name('prescriptions.review');
+            Route::post('prescriptions/{prescription}/convert', [PrescriptionController::class, 'convert'])->name('prescriptions.convert');
+        });
 
-        // المنتجات: العرض للأدمن والصيدلي، والتعديل للأدمن بس
-        // تحويل المخزون بين الفروع (كل الصيادلة)
-        Route::get('transfers', [\App\Http\Controllers\Admin\StockTransferController::class, 'index'])->name('transfers.index');
-        Route::get('transfers/stock', [\App\Http\Controllers\Admin\StockTransferController::class, 'stock'])->name('transfers.stock');
-        Route::post('transfers', [\App\Http\Controllers\Admin\StockTransferController::class, 'store'])->name('transfers.store');
-        Route::post('transfers/{transfer}/send', [\App\Http\Controllers\Admin\StockTransferController::class, 'send'])->name('transfers.send');
-        Route::post('transfers/{transfer}/reject', [\App\Http\Controllers\Admin\StockTransferController::class, 'reject'])->name('transfers.reject');
-        Route::post('transfers/{transfer}/receive', [\App\Http\Controllers\Admin\StockTransferController::class, 'receive'])->name('transfers.receive');
-        Route::post('transfers/{transfer}/cancel', [\App\Http\Controllers\Admin\StockTransferController::class, 'cancel'])->name('transfers.cancel');
+        // تحويل المخزون بين الفروع
+        Route::middleware('permission:transfers')->group(function () {
+            Route::get('transfers', [\App\Http\Controllers\Admin\StockTransferController::class, 'index'])->name('transfers.index');
+            Route::get('transfers/stock', [\App\Http\Controllers\Admin\StockTransferController::class, 'stock'])->name('transfers.stock');
+            Route::post('transfers', [\App\Http\Controllers\Admin\StockTransferController::class, 'store'])->name('transfers.store');
+            Route::post('transfers/{transfer}/send', [\App\Http\Controllers\Admin\StockTransferController::class, 'send'])->name('transfers.send');
+            Route::post('transfers/{transfer}/reject', [\App\Http\Controllers\Admin\StockTransferController::class, 'reject'])->name('transfers.reject');
+            Route::post('transfers/{transfer}/receive', [\App\Http\Controllers\Admin\StockTransferController::class, 'receive'])->name('transfers.receive');
+            Route::post('transfers/{transfer}/cancel', [\App\Http\Controllers\Admin\StockTransferController::class, 'cancel'])->name('transfers.cancel');
+        });
 
-        // استشارات العملاء (كل الصيادلة)
-        Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
-        Route::get('consultations/{consultation}', [ConsultationController::class, 'show'])->name('consultations.show');
-        Route::post('consultations/{consultation}/take', [ConsultationController::class, 'take'])->name('consultations.take');
-        Route::post('consultations/{consultation}/reply', [ConsultationController::class, 'reply'])->name('consultations.reply');
-        Route::post('consultations/{consultation}/close', [ConsultationController::class, 'close'])->name('consultations.close');
-        Route::get('consultations/{consultation}/attachment', [ConsultationController::class, 'attachment'])->name('consultations.attachment');
+        // استشارات العملاء
+        Route::middleware('permission:consultations')->group(function () {
+            Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
+            Route::get('consultations/{consultation}', [ConsultationController::class, 'show'])->name('consultations.show');
+            Route::post('consultations/{consultation}/take', [ConsultationController::class, 'take'])->name('consultations.take');
+            Route::post('consultations/{consultation}/reply', [ConsultationController::class, 'reply'])->name('consultations.reply');
+            Route::post('consultations/{consultation}/close', [ConsultationController::class, 'close'])->name('consultations.close');
+            Route::get('consultations/{consultation}/attachment', [ConsultationController::class, 'attachment'])->name('consultations.attachment');
+        });
 
-        Route::get('products', [ProductController::class, 'index'])->name('products.index');
+        // المنتجات: العرض لأي حد عنده الصلاحية، والتعديل للأدمن بس
+        Route::get('products', [ProductController::class, 'index'])->name('products.index')->middleware('permission:products');
         Route::get('products/search', [ProductController::class, 'search'])->name('products.search');
+
+        // موظفين الفرع (الأدمن كل الموظفين، ومدير الفرع صيادلة ومناديب فرعه)
+        Route::middleware('permission:staff')->group(function () {
+            Route::resource('staff', StaffController::class)->except(['show', 'destroy']);
+            Route::patch('staff/{staff}/toggle', [StaffController::class, 'toggle'])->name('staff.toggle');
+        });
+
+        // التقارير (مدير الفرع بيشوف فرعه بس)
+        Route::middleware('permission:reports')->group(function () {
+            Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+            Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
+        });
+
         Route::middleware('staff:admin')->group(function () {
             Route::resource('products', ProductController::class)->except(['index', 'show']);
             Route::patch('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
@@ -233,7 +254,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::patch('concerns/{concern}/toggle', [\App\Http\Controllers\Admin\HealthConcernController::class, 'toggle'])->name('concerns.toggle');
             Route::patch('coupons/{coupon}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
 
-            // العملاء والفروع والموظفين (أدمن بس)
+            // العملاء والفروع (أدمن بس)
             Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
             Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
             Route::patch('customers/{customer}/toggle', [CustomerController::class, 'toggle'])->name('customers.toggle');
@@ -245,12 +266,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('zones/{zone}', [\App\Http\Controllers\Admin\DeliveryZoneController::class, 'destroy'])->name('zones.destroy');
             Route::patch('branches/{branch}/toggle', [BranchController::class, 'toggle'])->name('branches.toggle');
 
-            Route::resource('staff', StaffController::class)->except(['show', 'destroy']);
-            Route::patch('staff/{staff}/toggle', [StaffController::class, 'toggle'])->name('staff.toggle');
-
-            // التقارير والإعدادات (أدمن بس)
-            Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
-            Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
+            // الإعدادات (أدمن بس)
             Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
         });

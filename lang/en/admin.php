@@ -117,4 +117,5 @@ return [
     'guide' => 'Health guide',
     'transfers' => 'Stock transfers',
     'role_courier' => 'Delivery courier',
+    'role_manager' => 'Branch manager',
 ];

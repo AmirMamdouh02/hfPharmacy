@@ -118,6 +118,8 @@ class OrderController extends Controller
     /** استرداد مبلغ طلب أونلاين اتلغى (الأدمن بس) */
     public function refund(Order $order, \App\Services\Payments\PaymentService $payments): RedirectResponse
     {
+        abort_unless($order->isVisibleTo(request()->user()), 403);
+
         if ($order->payment_status !== 'refund_pending') {
             return back();
         }

@@ -55,7 +55,7 @@
                 <div class="col-md-3">
                     <label class="form-label small text-muted mb-1">{{ __('admin.branch') }}</label>
                     <select name="branch_id" class="form-select">
-                        <option value="">{{ __('admin.all_branches') }}</option>
+                        @if (auth()->user()->isAdmin())<option value="">{{ __('admin.all_branches') }}</option>@endif
                         @foreach ($branches as $b)
                             <option value="{{ $b->id }}" @selected($filters['branch_id'] == $b->id)>{{ $b->name }}</option>
                         @endforeach

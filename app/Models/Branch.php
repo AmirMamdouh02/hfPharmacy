@@ -43,7 +43,7 @@ class Branch extends Model
 
     public function pharmacists(): HasMany
     {
-        return $this->hasMany(User::class)->where('role', 'pharmacist');
+        return $this->hasMany(User::class)->whereIn('role', ['manager', 'pharmacist']);
     }
 
     /**

@@ -106,7 +106,7 @@ class AdminAlerts
 
         // ===== للأدمن بس =====
         if ($this->user->isAdmin()) {
-            $noBranch = User::where('role', 'pharmacist')->where('is_active', true)->whereNull('branch_id')->count();
+            $noBranch = User::whereIn('role', ['manager', 'pharmacist'])->where('is_active', true)->whereNull('branch_id')->count();
             if ($noBranch) {
                 $alerts->push($this->item('staff_no_branch', 'bi-person-exclamation', 'secondary', $noBranch,
                     route('admin.staff.index', ['role' => 'pharmacist'])));

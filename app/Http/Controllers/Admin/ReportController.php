@@ -28,7 +28,7 @@ class ReportController extends Controller
             'breakdowns' => $report->breakdowns(),
             'byHour' => $report->byHour(),
             'topCoupons' => $report->topCoupons(),
-            'branches' => Branch::orderBy('id')->get(),
+            'branches' => $request->user()->isAdmin() ? Branch::orderBy('id')->get() : Branch::whereKey($request->user()->branch_id)->get(),
         ]);
     }
 
@@ -82,6 +82,11 @@ class ReportController extends Controller
             'to' => ['nullable', 'date'],
             'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
         ]);
+
+        // مدير الفرع بيشوف فرعه بس
+        if (! $request->user()->isAdmin()) {
+            $data['branch_id'] = (int) ($request->user()->branch_id ?? 0) ?: -1;
+        }
 
         $preset = $data['preset'] ?? '30d';
         $report = ReportService::forPreset($preset, $data['from'] ?? null, $data['to'] ?? null, $data['branch_id'] ?? null);

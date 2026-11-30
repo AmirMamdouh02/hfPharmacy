@@ -21,8 +21,16 @@ class UserSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        // صيدلي لكل فرع (الباسورد من .env: PHARMACIST_PASSWORD)
+        // مدير وصيدلي لكل فرع (الباسورد من .env: PHARMACIST_PASSWORD)
         foreach (Branch::all() as $branch) {
+            User::factory()->create([
+                'name' => 'د. '.fake()->firstName(),
+                'email' => "manager.{$branch->slug}@hf-pharmacy.test",
+                'role' => 'manager',
+                'branch_id' => $branch->id,
+                'password' => env('PHARMACIST_PASSWORD') ?: str()->random(16),
+            ]);
+
             User::factory()->create([
                 'name' => 'د. '.fake()->firstName(),
                 'email' => "pharmacist.{$branch->slug}@hf-pharmacy.test",

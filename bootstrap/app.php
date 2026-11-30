@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'staff' => \App\Http\Middleware\EnsureUserIsStaff::class,
             'customer' => \App\Http\Middleware\EnsureActiveCustomer::class,
             'courier' => \App\Http\Middleware\EnsureCourier::class,
+            'permission' => \App\Http\Middleware\EnsurePermission::class,
         ]);
 
         // الزائر اللي مش مسجّل دخول: لوحة التحكم -> دخول الأدمن، المتجر -> دخول العملاء

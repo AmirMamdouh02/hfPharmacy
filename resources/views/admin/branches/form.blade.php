@@ -83,7 +83,7 @@
                         <h5 class="card-title"><i class="bi bi-person-badge me-1 text-primary"></i> {{ __('branches.pharmacists') }}</h5>
                         @forelse ($branch->pharmacists as $p)
                             <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
-                                <a href="{{ route('admin.staff.edit', $p) }}" class="fw-semibold">{{ $p->name }}</a>
+                                <span><a href="{{ route('admin.staff.edit', $p) }}" class="fw-semibold">{{ $p->name }}</a>@if ($p->isManager()) <span class="badge bg-primary-subtle text-primary-emphasis ms-1">{{ __('admin.role_manager') }}</span>@endif</span>
                                 <span class="badge bg-{{ $p->is_active ? 'success' : 'secondary' }}">{{ __($p->is_active ? 'customers.active' : 'staff.disabled') }}</span>
                             </div>
                         @empty
