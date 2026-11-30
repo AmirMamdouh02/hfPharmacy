@@ -256,6 +256,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         Route::middleware('staff:admin')->group(function () {
+            // رفع المنتجات بالجملة من Excel
+            Route::get('products/import', [\App\Http\Controllers\Admin\ProductImportController::class, 'create'])->name('products.import');
+            Route::post('products/import', [\App\Http\Controllers\Admin\ProductImportController::class, 'analyze'])->name('products.import.analyze')->middleware('throttle:20,1');
+            Route::get('products/import/preview', [\App\Http\Controllers\Admin\ProductImportController::class, 'preview'])->name('products.import.preview');
+            Route::post('products/import/confirm', [\App\Http\Controllers\Admin\ProductImportController::class, 'store'])->name('products.import.store');
+            Route::get('products/import/template', [\App\Http\Controllers\Admin\ProductImportController::class, 'template'])->name('products.import.template');
+            Route::get('products/export', [\App\Http\Controllers\Admin\ProductImportController::class, 'export'])->name('products.export');
+
             Route::resource('products', ProductController::class)->except(['index', 'show']);
             Route::patch('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
 

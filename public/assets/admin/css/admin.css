@@ -875,3 +875,29 @@ html[dir="rtl"] .sidebar-nav .nav-link.collapsed:hover { transform: translateX(-
   .rx-paper { box-shadow: none; border-radius: 0; padding: 8px 0 0; }
   .rx-paper::before, .rx-patient, .rx-next { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ===== Product import ===== */
+.imp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.imp-step { position: relative; background: #f6f8fd; border-radius: 12px; padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
+.imp-step > i { font-size: 22px; color: var(--hf-primary); }
+.imp-step strong { color: var(--hf-navy); font-size: 14.5px; }
+.imp-step small { color: #6c7a99; font-size: 12.5px; line-height: 1.5; }
+.imp-num { position: absolute; top: 12px; inset-inline-end: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--hf-primary); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+@media (max-width: 767.98px) { .imp-steps { grid-template-columns: 1fr; } }
+.imp-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 30px 16px; border: 2px dashed #c9d1ea; border-radius: 14px; background: #fbfcff; cursor: pointer; transition: border-color .15s, background-color .15s; margin: 0; }
+.imp-drop > i { font-size: 38px; color: var(--hf-primary); }
+.imp-drop strong { color: var(--hf-navy); word-break: break-all; }
+.imp-drop small { color: #6c7a99; }
+.imp-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.imp-drop:hover, .imp-drop.drag { border-color: var(--hf-primary); background: #f2f4ff; }
+.imp-drop.has-file { border-style: solid; border-color: #2eca6a; background: #f1fbf5; }
+.imp-drop.has-file > i { color: #1f9d55; }
+.imp-drop.is-invalid { border-color: #dc3545; }
+.imp-rules { padding-inline-start: 18px; margin: 0; font-size: 13.5px; color: #33415f; line-height: 1.7; }
+.imp-rules li + li { margin-top: 6px; }
+.imp-sum { border: 0; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.imp-sum:not(:disabled):hover { transform: translateY(-2px); }
+.imp-sum:disabled { cursor: default; opacity: .6; }
+.imp-confirm { position: sticky; top: calc(var(--hf-header-h) + 8px); z-index: 5; border-inline-start: 4px solid var(--hf-primary); }
+.imp-errors { margin: 0; padding-inline-start: 16px; color: #b42318; }
+.table-danger-soft > td { background: #fff7f7 !important; }

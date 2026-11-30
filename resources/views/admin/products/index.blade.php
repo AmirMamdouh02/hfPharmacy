@@ -16,6 +16,9 @@
 
 @section('actions')
     @if ($isAdmin)
+        <a href="{{ route('admin.products.import') }}" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-spreadsheet"></i> {{ __('import.nav') }}
+        </a>
         <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
             <i class="bi bi-plus-lg"></i> {{ __('products.add') }}
         </a>
