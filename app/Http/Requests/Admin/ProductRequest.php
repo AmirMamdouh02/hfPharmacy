@@ -44,6 +44,7 @@ class ProductRequest extends FormRequest
             'description_en' => ['nullable', 'string', 'max:5000'],
 
             'active_ingredient' => ['nullable', 'string', 'max:255'],
+            'fda_query' => ['nullable', 'string', 'max:160'],
             'dosage_form' => ['nullable', 'string', 'max:100'],
             'strength' => ['nullable', 'string', 'max:100'],
             'pack_size' => ['nullable', 'string', 'max:100'],

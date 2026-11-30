@@ -42,6 +42,11 @@ return [
     ],
 
     // الدفع الأونلاين (Paymob). القيم بتتحط في .env من لوحة Paymob، ومفيش أي مفتاح بيتكتب في الكود.
+    // نشرات الأدوية (مجاني؛ المفتاح اختياري بيزوّد الحد اليومي)
+    'openfda' => [
+        'key' => env('OPENFDA_API_KEY'),
+    ],
+
     'paymob' => [
         'base_url' => env('PAYMOB_BASE_URL', 'https://accept.paymob.com'),
         'checkout_url' => env('PAYMOB_CHECKOUT_URL', 'https://eg.checkout.paymob.com'),

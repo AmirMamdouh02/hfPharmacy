@@ -44,6 +44,7 @@
                     <div class="col-md-6">
                         <label class="form-label" for="active_ingredient">{{ __('products.fields.active_ingredient') }}</label>
                         <input type="text" id="active_ingredient" name="active_ingredient" dir="ltr" class="form-control {{ $err('active_ingredient') }}" value="{{ $f('active_ingredient') }}" placeholder="Paracetamol">
+                        <div class="form-text">{{ __('products.active_ingredient_hint') }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="dosage_form">{{ __('products.fields.dosage_form') }}</label>
@@ -59,6 +60,12 @@
                     <div class="col-md-6">
                         <label class="form-label" for="pack_size">{{ __('products.fields.pack_size') }}</label>
                         <input type="text" id="pack_size" name="pack_size" dir="ltr" class="form-control {{ $err('pack_size') }}" value="{{ $f('pack_size') }}" placeholder="24 Tab">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="fda_query"><i class="bi bi-file-earmark-medical text-primary"></i> {{ __('products.fields.fda_query') }}</label>
+                        <input type="text" id="fda_query" name="fda_query" dir="ltr" maxlength="160" class="form-control {{ $err('fda_query') }}" value="{{ $f('fda_query') }}" placeholder="acetaminophen + caffeine">
+                        <div class="form-text">{{ __('products.fda_query_hint') }}</div>
+                        @error('fda_query')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                 </div>
             </div>

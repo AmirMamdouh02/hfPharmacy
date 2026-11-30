@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'category_id', 'brand_id', 'name_ar', 'name_en', 'slug', 'sku', 'barcode',
-    'description_ar', 'description_en', 'active_ingredient', 'dosage_form', 'strength', 'pack_size',
+    'description_ar', 'description_en', 'active_ingredient', 'fda_query', 'dosage_form', 'strength', 'pack_size',
     'requires_prescription', 'price', 'sale_price', 'sale_ends_at', 'image', 'is_active', 'is_featured',
 ])]
 class Product extends Model

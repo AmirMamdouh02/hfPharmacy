@@ -33,6 +33,11 @@
         <div class="alert alert-warning py-2 small"><i class="bi bi-info-circle"></i> {{ $notice }}</div>
     @endforeach
 
+    {{-- فحص التفاعلات بين الأدوية (openFDA) بيتحمّل بعد الصفحة --}}
+    @if ($lines->filter(fn ($l) => \App\Services\DrugInfo\OpenFda::ingredients($l->product))->count() >= 2)
+        <div class="interactions-box" data-interactions-url="{{ route('store.cart.interactions') }}" aria-live="polite"></div>
+    @endif
+
     @if ($lines->isEmpty())
         <div class="empty-state empty-card">
             <span class="empty-icon"><i class="bi bi-bag-x"></i></span>

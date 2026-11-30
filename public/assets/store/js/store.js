@@ -606,3 +606,36 @@
     } catch (err) { /* clipboard blocked */ }
   });
 })();
+
+// ===== معلومات الأدوية (openFDA): النشرة في صفحة المنتج + فحص تفاعلات السلة =====
+(() => {
+  const loadInto = async (el, url) => {
+    if (!el || el.dataset.loaded) return;
+    el.dataset.loaded = "1";
+    try {
+      const res = await fetch(url, { headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" }, credentials: "same-origin" });
+      if (!res.ok) throw new Error(res.status);
+      el.innerHTML = await res.text();
+    } catch (e) {
+      el.innerHTML = "";
+      el.hidden = true;
+    }
+  };
+
+  // النشرة: بتتحمّل أول ما العميل يفتح التاب
+  const pane = document.querySelector("[data-leaflet-url]");
+  const tab = document.getElementById("leaflet-tab");
+  if (pane && tab) {
+    tab.addEventListener("show.bs.tab", () => loadInto(pane, pane.dataset.leafletUrl));
+    if (location.hash === "#leaflet") { tab.click(); }
+  }
+
+  // السلة: فحص التفاعلات بعد تحميل الصفحة، ويتعاد لما السلة تتغيّر
+  const box = document.querySelector("[data-interactions-url]");
+  if (box) {
+    const run = () => { delete box.dataset.loaded; box.hidden = false; loadInto(box, box.dataset.interactionsUrl); };
+    run();
+    let t;
+    document.addEventListener("cart:changed", () => { clearTimeout(t); t = setTimeout(run, 600); });
+  }
+})();

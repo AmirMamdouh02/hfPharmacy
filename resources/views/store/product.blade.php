@@ -287,6 +287,9 @@
                 <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pd-desc" type="button" role="tab">{{ __('store.description') }}</button></li>
             @endif
             <li class="nav-item" role="presentation"><button class="nav-link {{ $product->description ? '' : 'active' }}" data-bs-toggle="tab" data-bs-target="#pd-spec" type="button" role="tab">{{ __('store.details') }}</button></li>
+            @if ($hasLeaflet = (bool) \App\Services\DrugInfo\OpenFda::ingredients($product))
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pd-leaflet" type="button" role="tab" id="leaflet-tab"><i class="bi bi-file-earmark-medical"></i> {{ __('drug.leaflet') }}</button></li>
+            @endif
             <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pd-delivery" type="button" role="tab">{{ __('pages.delivery_returns') }}</button></li>
         </ul>
         <div class="tab-content">
@@ -310,6 +313,14 @@
             </table>
 
             </div>
+            @if ($hasLeaflet)
+                <div class="tab-pane fade" id="pd-leaflet" role="tabpanel" data-leaflet-url="{{ route('store.product.leaflet', $product) }}">
+                    <div class="leaflet-loading" aria-live="polite">
+                        <span class="spinner-border spinner-border-sm text-primary"></span> {{ __('drug.loading') }}
+                        <div class="lf-skel"><span></span><span></span><span></span></div>
+                    </div>
+                </div>
+            @endif
             <div class="tab-pane fade" id="pd-delivery" role="tabpanel">
                 @foreach (array_slice(__('pages.sections.delivery_returns.blocks'), 0, 5) as $block)
                     <p class="mb-2"><strong class="text-navy">{{ $block['title'] }}:</strong> <span class="text-muted">{{ $block['text'] }}</span></p>

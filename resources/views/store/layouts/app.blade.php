@@ -238,7 +238,7 @@
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.consultations') ? 'active' : '' }}" href="{{ route('store.consultations') }}"><i class="bi bi-chat-heart"></i> {{ __('consultations.nav') }}</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('store.blog*') ? 'active' : '' }}" href="{{ route('store.blog') }}"><i class="bi bi-journal-medical"></i> {{ __('blog.blog') }}</a></li>
                 @if ($s['hotline'])
-                    <li class="nav-item ms-auto">
+                    <li class="nav-item ms-auto d-none d-xl-block">
                         <a class="nav-hotline" href="tel:{{ $s['hotline'] }}"><i class="bi bi-headset"></i><span><small>{{ __('store.consult_pharmacist') }}</small><bdi>{{ $s['hotline'] }}</bdi></span></a>
                     </li>
                 @endif

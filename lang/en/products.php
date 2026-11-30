@@ -71,6 +71,7 @@ return [
         'sku' => 'SKU',
         'barcode' => 'Barcode',
         'active_ingredient' => 'Active ingredient',
+        'fda_query' => 'FDA leaflet search name (optional)',
         'dosage_form' => 'Dosage form',
         'strength' => 'Strength',
         'pack_size' => 'Pack size',
@@ -88,4 +89,6 @@ return [
     'waiting_customers' => ':count customer(s) are waiting for this product and will be texted once stock is added.',
     'section_suggestions' => 'Bought together',
     'suggestions_hint' => 'Pick products to show with this one on its page and in the cart (e.g. a probiotic with an antibiotic). If empty, we suggest from what customers bought together.',
+    'active_ingredient_hint' => 'In English; separate several with +. Used to fetch the drug leaflet for customers.',
+    'fda_query_hint' => 'Usually leave empty. Enter the U.S. name if different (e.g. acetaminophen), or - to hide the leaflet for this product.',
 ];

@@ -64,6 +64,10 @@ Route::name('store.')->group(function () {
     Route::post('compare/{product}', [\App\Http\Controllers\Store\CompareController::class, 'toggle'])->name('compare.toggle')->middleware('throttle:60,1');
     Route::delete('compare', [\App\Http\Controllers\Store\CompareController::class, 'clear'])->name('compare.clear');
 
+    // معلومات الأدوية من openFDA
+    Route::get('product/{product}/leaflet', [\App\Http\Controllers\Store\DrugInfoController::class, 'leaflet'])->name('product.leaflet')->whereNumber('product')->middleware('throttle:60,1');
+    Route::get('cart/interactions', [\App\Http\Controllers\Store\DrugInfoController::class, 'cartCheck'])->name('cart.interactions')->middleware('throttle:30,1');
+
     Route::get('cart', [CartController::class, 'index'])->name('cart');
     Route::post('cart', [CartController::class, 'add'])->name('cart.add');
     Route::patch('cart/{product}', [CartController::class, 'update'])->name('cart.update');
