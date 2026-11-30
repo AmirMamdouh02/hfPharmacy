@@ -1,18 +1,12 @@
 {{-- قالب الروشتة (لوحة الدكتور + الأدمن). بيتطبع لوحده من غير باقي الصفحة. --}}
 @php
     $rxLocale = app()->getLocale();
-    $rxLogo = \App\Support\ImageField::url(\App\Models\Setting::get('store_logo'));
     $rxStore = \App\Models\Setting::get('store_name_'.$rxLocale) ?: __('admin.brand');
     $rxBranch = $visit->branch;
 @endphp
 <article class="rx-paper" id="rx-paper">
     <header class="rx-head">
         <div class="rx-brand">
-            @if ($rxLogo)
-                <img src="{{ $rxLogo }}" alt="{{ $rxStore }}">
-            @else
-                <span class="rx-mark"><i class="bi bi-capsule-pill"></i></span>
-            @endif
             <div>
                 <strong>{{ $rxStore }}</strong>
                 @if ($rxBranch)<small>{{ $rxBranch->name }}</small>@endif
