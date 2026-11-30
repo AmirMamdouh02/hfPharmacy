@@ -14,9 +14,16 @@ class LoyaltyController extends Controller
         $user = $request->user();
 
         return view('store.account.points', [
-            'balance' => $user->points,
-            'value' => Loyalty::valueOf($user->points),
+            'balance' => (int) $user->points,
+            'value' => Loyalty::valueOf((int) $user->points),
             'transactions' => $user->loyaltyTransactions()->with('order')->paginate(15),
+            // الأقسام اللي ليها نسبة نقاط مختلفة عن العامة (الأعلى الأول)
+            'categoryRates' => \App\Models\Category::where('is_active', true)->whereNotNull('points_per_egp')
+                ->where(fn ($q) => $q->whereNull('parent_id')->orWhereHas('parent', fn ($p) => $p->where('is_active', true)))
+                ->get()
+                ->filter(fn ($c) => (float) $c->points_per_egp != Loyalty::pointsPerEgp())
+                ->sortByDesc(fn ($c) => (float) $c->points_per_egp)
+                ->values(),
         ]);
     }
 }

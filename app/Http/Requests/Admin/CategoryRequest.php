@@ -21,6 +21,8 @@ class CategoryRequest extends FormRequest
             'parent_id' => $this->filled('parent_id') ? $this->input('parent_id') : null,
             'sort_order' => $this->filled('sort_order') ? $this->input('sort_order') : 0,
             'icon' => $this->filled('icon') ? trim($this->input('icon')) : null,
+            // فاضي = ياخد من القسم الرئيسي أو الإعداد العام
+            'points_per_egp' => $this->filled('points_per_egp') ? $this->input('points_per_egp') : null,
         ]);
     }
 
@@ -49,6 +51,7 @@ class CategoryRequest extends FormRequest
             ],
             'icon' => ['nullable', 'string', 'max:50', 'regex:/^bi-[a-z0-9-]+$/'],
             'sort_order' => ['integer', 'min:0', 'max:9999'],
+            'points_per_egp' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'is_active' => ['boolean'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
             'remove_image' => ['nullable', 'boolean'],

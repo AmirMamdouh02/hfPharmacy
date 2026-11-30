@@ -55,6 +55,26 @@
     </div>
 </div>
 
+@php
+    $globalRate = \App\Services\Loyalty::pointsPerEgp();
+    $parentRate = $category->parent?->points_per_egp;
+    $fmtRate = fn ($v) => rtrim(rtrim(number_format((float) $v, 2), '0'), '.');
+@endphp
+<div class="mb-3 points-rate-field">
+    <label class="form-label" for="points_per_egp"><i class="bi bi-stars text-warning"></i> {{ __('catalog.fields.points_per_egp') }}</label>
+    <div class="input-group has-validation">
+        <input type="number" step="0.01" min="0" max="100" id="points_per_egp" name="points_per_egp" dir="ltr" class="form-control {{ $err('points_per_egp') }}"
+               value="{{ $f('points_per_egp') !== null ? $fmtRate($f('points_per_egp')) : '' }}"
+               placeholder="{{ $fmtRate($parentRate ?? $globalRate) }}">
+        <span class="input-group-text">{{ __('catalog.points_unit') }}</span>
+        @error('points_per_egp')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    </div>
+    <div class="form-text">
+        {{ __('catalog.points_hint', ['rate' => $fmtRate($parentRate ?? $globalRate)]) }}
+        {{ $parentRate !== null ? __('catalog.points_from_parent') : __('catalog.points_from_settings') }}
+    </div>
+</div>
+
 <div class="mb-3">
     <label class="form-label" for="image">{{ __('catalog.fields.image') }}</label>
     @if ($category->image_url)

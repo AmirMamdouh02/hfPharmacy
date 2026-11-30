@@ -54,5 +54,5 @@ return [
         'expiry_alert_days' => 'Products expiring within this many days show up in alerts.',
     ],
     'group_loyalty' => 'Loyalty points',
-    'hint_loyalty' => 'Customers earn points when an order is delivered and use them as a discount later. Example: 1 point per EGP and a point value of 0.05 EGP means 100 points = 5 EGP.',
+    'hint_loyalty' => 'Customers earn points when an order is delivered and use them as a discount later. Example: 1 point per EGP and a point value of 0.05 EGP means 100 points = 5 EGP. "Points per EGP" here is the default rate; you can set a different rate for each category on the Categories page.',
 ];

@@ -20,6 +20,7 @@
                             <tr>
                                 <th>{{ __('catalog.categories.category') }}</th>
                                 <th>{{ __('catalog.products_count') }}</th>
+                                <th>{{ __('catalog.points_col') }}</th>
                                 <th>{{ __('catalog.fields.sort_order') }}</th>
                                 <th>{{ __('products.status') }}</th>
                                 <th class="text-end">{{ __('products.actions') }}</th>
@@ -54,6 +55,18 @@
                                                 @endif
                                             </a>
                                         </td>
+                                        <td>
+                                            @php
+                                                $cat->setRelation('parent', $isChild ? $parent : null);
+                                                $rate = \App\Services\Loyalty::rateFor($cat);
+                                                $rateTxt = rtrim(rtrim(number_format($rate, 2), '0'), '.');
+                                            @endphp
+                                            @if ($cat->points_per_egp !== null)
+                                                <span class="badge {{ $rate > 0 ? 'bg-warning-subtle text-warning-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' }}" title="{{ __('catalog.points_custom') }}"><i class="bi bi-stars"></i> {{ $rateTxt }}</span>
+                                            @else
+                                                <span class="small text-muted" title="{{ $isChild && $parent->points_per_egp !== null ? __('catalog.points_from_parent') : __('catalog.points_from_settings') }}">{{ $rateTxt }} <i class="bi bi-arrow-return-left"></i></span>
+                                            @endif
+                                        </td>
                                         <td class="text-muted">{{ $cat->sort_order }}</td>
                                         <td>
                                             <form method="POST" action="{{ route('admin.categories.toggle', $cat) }}">
@@ -74,7 +87,7 @@
                                     </tr>
                                 @endforeach
                             @empty
-                                <tr><td colspan="5" class="text-center text-muted py-5">{{ __('admin.no_data') }}</td></tr>
+                                <tr><td colspan="6" class="text-center text-muted py-5">{{ __('admin.no_data') }}</td></tr>
                             @endforelse
                         </tbody>
                     </table>

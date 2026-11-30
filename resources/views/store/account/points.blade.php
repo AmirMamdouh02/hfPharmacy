@@ -33,6 +33,21 @@
                 @endforeach
             </div>
 
+            @if ($categoryRates->isNotEmpty())
+                <div class="points-cats mb-4">
+                    <h2 class="h6 fw-bold text-navy mb-2"><i class="bi bi-stars text-warning"></i> {{ __('loyalty.category_rates') }}</h2>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach ($categoryRates as $c)
+                            @php $r = rtrim(rtrim(number_format((float) $c->points_per_egp, 2), '0'), '.'); @endphp
+                            <a href="{{ route('store.category', $c->slug) }}" class="pc-chip {{ (float) $c->points_per_egp > $L::pointsPerEgp() ? 'up' : 'down' }}">
+                                <span>{{ $c->name }}</span>
+                                <b>{{ (float) $c->points_per_egp > 0 ? __('loyalty.rate_chip', ['points' => $r]) : __('loyalty.rate_none') }}</b>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <h2 class="h5 fw-bold text-navy mb-3">{{ __('loyalty.history') }}</h2>
             @if ($transactions->isEmpty())
                 <div class="empty-state empty-card">

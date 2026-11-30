@@ -12,6 +12,7 @@ return [
         'parent_id' => 'Parent category',
         'icon' => 'Icon',
         'sort_order' => 'Order',
+        'points_per_egp' => 'Loyalty points per EGP',
         'image' => 'Category image',
         'logo' => 'Logo',
         'is_active' => 'Visible in store',
@@ -47,4 +48,10 @@ return [
         'deleted' => 'Brand ":name" was deleted.',
         'err_delete_products' => 'Cannot delete ":name" because :count products use it. Deactivate it instead.',
     ],
+    'points_unit' => 'pts / EGP',
+    'points_col' => 'Pts / EGP',
+    'points_hint' => 'Leave empty to use :rate point(s) per EGP.',
+    'points_from_parent' => '(from the parent category)',
+    'points_from_settings' => '(from the loyalty settings)',
+    'points_custom' => 'Custom rate for this category',
 ];

@@ -49,7 +49,7 @@ class Checkout
     /**
      * @return array{subtotal: float, discount: float, delivery_fee: float, total: float, coupon: ?Coupon, coupon_error: ?string, free_delivery: bool}
      */
-    public function quote(float $subtotal, ?Branch $branch, string $deliveryType, ?string $couponCode, ?User $user, ?\App\Models\DeliveryZone $zone = null, bool $usePoints = false): array
+    public function quote(float $subtotal, ?Branch $branch, string $deliveryType, ?string $couponCode, ?User $user, ?\App\Models\DeliveryZone $zone = null, bool $usePoints = false, ?float $earnBase = null): array
     {
         $coupon = null;
         $couponError = null;
@@ -91,7 +91,8 @@ class Checkout
             'points_discount' => round($points['discount'], 2),
             'points_available' => $redeemable['points'],
             'points_available_value' => $redeemable['discount'],
-            'points_to_earn' => Loyalty::pointsFor($payable),
+            // كل منتج بنسبة قسمه (earnBase من السلة)، وإلا النسبة العامة
+            'points_to_earn' => $earnBase === null ? Loyalty::pointsFor($payable) : Loyalty::pointsForBase($earnBase, $subtotal, $payable),
             'delivery_fee' => round($fee, 2),
             'total' => round($payable + $fee, 2),
             'coupon' => $coupon,
@@ -154,7 +155,7 @@ class Checkout
             }
         }
 
-        $quote = $this->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $user, $zone, ! empty($data['use_points']));
+        $quote = $this->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $user, $zone, ! empty($data['use_points']), $summary['points_base']);
         if (filled($data['coupon'] ?? null) && $quote['coupon_error']) {
             throw ValidationException::withMessages(['coupon' => $quote['coupon_error']]);
         }

@@ -219,6 +219,71 @@ class PharmacyFeaturesTest extends TestCase
         $this->actingAs($this->customer)->get(route('store.account.points'))->assertOk()->assertSee(__('loyalty.type_refund'));
     }
 
+    public function test_points_rate_per_category(): void
+    {
+        $status = app(\App\Services\OrderStatusService::class);
+
+        // تجميل: 3 نقاط/جنيه، وفرع منه (من غير نسبة) بياخد من أبوه، وقسم من غير نقاط
+        $beauty = Category::create(['name_ar' => 'تجميل', 'name_en' => 'Beauty', 'slug' => 'beauty', 'points_per_egp' => 3]);
+        $lipsticks = Category::create(['name_ar' => 'روج', 'name_en' => 'Lipsticks', 'slug' => 'lipsticks', 'parent_id' => $beauty->id]);
+        $noPoints = Category::create(['name_ar' => 'حليب أطفال', 'name_en' => 'Milk', 'slug' => 'milk', 'points_per_egp' => 0]);
+
+        $lipstick = $this->product('Lipstick', 100, ['nasr' => 10]);
+        $lipstick->update(['category_id' => $lipsticks->id]);
+        $milk = $this->product('Milk', 40, ['nasr' => 10]);
+        $milk->update(['category_id' => $noPoints->id]);
+
+        $this->assertSame(3.0, \App\Services\Loyalty::rateFor($lipsticks->fresh()));
+        $this->assertSame(0.0, \App\Services\Loyalty::rateFor($noPoints));
+        $this->assertSame(1.0, \App\Services\Loyalty::rateFor($this->cat));
+        $this->actingAs($this->customer)->get(route('store.product', $lipstick->slug))->assertOk()
+            ->assertSee(__('loyalty.earn_chip', ['points' => 300]));
+
+        // بانادول 2×50 (1) + روج 100 (3) + حليب 40 (0) = 100 + 300 + 0 = 400
+        foreach ([[$this->panadol, 2], [$lipstick, 1], [$milk, 1]] as [$product, $qty]) {
+            $this->actingAs($this->customer)->postJson('/cart', ['product_id' => $product->id, 'quantity' => $qty])->assertOk();
+        }
+        $this->actingAs($this->customer)->postJson(route('store.checkout.quote'), ['branch_id' => $this->nasr->id, 'delivery_type' => 'delivery'])
+            ->assertJson(['points_to_earn' => 400]);
+
+        // كوبون 10% → النقاط بتقل بنفس النسبة (360)
+        \App\Models\Coupon::create(['code' => 'TEN', 'type' => 'percent', 'value' => 10, 'is_active' => true]);
+        $this->actingAs($this->customer)->postJson(route('store.checkout.quote'), ['branch_id' => $this->nasr->id, 'delivery_type' => 'delivery', 'coupon' => 'TEN'])
+            ->assertJson(['points_to_earn' => 360]);
+
+        $order = $this->checkout([], ['coupon' => 'TEN']);
+        foreach (['confirmed', 'processing', 'shipped', 'delivered'] as $s) {
+            $status->transition($order->fresh(), $s, $this->pharmacist);
+        }
+        $this->assertSame(360, $order->fresh()->points_earned);
+        $this->assertSame(360, $this->customer->fresh()->points);
+
+        // صفحة النقاط بتعرض الأقسام اللي نسبتها مختلفة
+        $this->actingAs($this->customer)->get(route('store.account.points'))->assertOk()
+            ->assertSee(__('loyalty.category_rates'))->assertSee('تجميل')->assertSee(__('loyalty.rate_none'));
+    }
+
+    public function test_admin_sets_category_points_rate(): void
+    {
+        $this->actingAs($this->admin)->put(route('admin.categories.update', $this->cat), [
+            'name_ar' => 'أدوية', 'name_en' => 'Meds', 'points_per_egp' => '2.5', 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('2.50', (string) $this->cat->fresh()->points_per_egp);
+
+        $this->actingAs($this->admin)->get(route('admin.categories.index'))->assertOk()->assertSee('2.5');
+        $this->actingAs($this->admin)->get(route('admin.categories.edit', $this->cat))->assertOk()->assertSee('name="points_per_egp"', false);
+
+        // فاضي = يرجع للعام
+        $this->actingAs($this->admin)->put(route('admin.categories.update', $this->cat), [
+            'name_ar' => 'أدوية', 'name_en' => 'Meds', 'points_per_egp' => '', 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertNull($this->cat->fresh()->points_per_egp);
+
+        $this->actingAs($this->admin)->put(route('admin.categories.update', $this->cat), [
+            'name_ar' => 'أدوية', 'name_en' => 'Meds', 'points_per_egp' => '-1', 'is_active' => 1,
+        ])->assertSessionHasErrors('points_per_egp');
+    }
+
     public function test_points_below_minimum_cannot_be_used_and_admin_can_adjust(): void
     {
         $this->actingAs($this->admin)->post(route('admin.customers.points', $this->customer), ['points' => 50, 'note' => 'هدية'])->assertSessionHas('success');

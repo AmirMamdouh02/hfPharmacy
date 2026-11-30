@@ -128,6 +128,8 @@ class Cart
             'lines' => $lines,
             'subtotal' => (float) $lines->sum('total'),
             'savings' => (float) $lines->sum('saving'),
+            // أساس نقاط الولاء: كل منتج بنسبة قسمه
+            'points_base' => \App\Services\Loyalty::weightedBase($lines->map(fn ($l) => [$l->product, $l->total])),
             'count' => (int) $lines->sum('qty'),
             'has_rx' => $lines->contains(fn ($l) => $l->product->requires_prescription),
             'notices' => $notices,

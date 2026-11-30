@@ -12,6 +12,7 @@ return [
         'parent_id' => 'القسم الرئيسي',
         'icon' => 'الأيقونة',
         'sort_order' => 'الترتيب',
+        'points_per_egp' => 'نقاط الولاء لكل جنيه',
         'image' => 'صورة القسم',
         'logo' => 'اللوجو',
         'is_active' => 'ظاهر في المتجر',
@@ -47,4 +48,10 @@ return [
         'deleted' => 'تم حذف الماركة ":name".',
         'err_delete_products' => 'ما ينفعش تحذف ":name" لأن عليها :count منتج. أوقف الماركة بدل حذفها.',
     ],
+    'points_unit' => 'نقطة / جنيه',
+    'points_col' => 'نقاط / جنيه',
+    'points_hint' => 'سيبها فاضية علشان القسم ياخد :rate نقطة لكل جنيه.',
+    'points_from_parent' => '(من القسم الرئيسي)',
+    'points_from_settings' => '(من إعدادات نقاط الولاء)',
+    'points_custom' => 'نسبة خاصة بالقسم ده',
 ];

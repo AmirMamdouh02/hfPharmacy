@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['parent_id', 'name_ar', 'name_en', 'slug', 'icon', 'image', 'sort_order', 'is_active'])]
+#[Fillable(['parent_id', 'name_ar', 'name_en', 'slug', 'icon', 'image', 'sort_order', 'points_per_egp', 'is_active'])]
 class Category extends Model
 {
     use HasTranslations;
@@ -17,7 +17,7 @@ class Category extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'points_per_egp' => 'decimal:2'];
     }
 
     public function getImageUrlAttribute(): ?string

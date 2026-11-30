@@ -1625,3 +1625,10 @@ html[dir="rtl"] .th-route .line { animation-direction: reverse; }
 @media (prefers-reduced-motion: reduce) {
   .oh-tag, .th-route .line, .th-route > span.moving, .open-pill.is-open i, .bh-stats .live i, .track-result { animation: none; }
 }
+
+/* ===== Points per category chips ===== */
+.pc-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; border-radius: 999px; background: #fff; border: 1px solid #f1e2c4; color: #4a3a1a; font-size: 14px; font-weight: 600; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+[dir="rtl"] .pc-chip { padding: 7px 12px 7px 8px; }
+.pc-chip b { background: #fff3d6; color: #a15a00; border-radius: 999px; padding: 2px 10px; font-size: 12.5px; white-space: nowrap; }
+.pc-chip.down b { background: #f1f3f7; color: #5b6478; }
+.pc-chip:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(240, 160, 32, .2); color: #4a3a1a; }

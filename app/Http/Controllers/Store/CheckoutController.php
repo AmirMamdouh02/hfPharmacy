@@ -37,7 +37,7 @@ class CheckoutController extends Controller
             ->where('created_at', '>=', now()->subDays(30))
             ->latest()->get();
 
-        $quote = $this->checkout->quote($summary['subtotal'], $defaultBranch, $addresses->isEmpty() && Checkout::pickupAllowed() ? 'pickup' : 'delivery', null, $user, null, (bool) old('use_points'));
+        $quote = $this->checkout->quote($summary['subtotal'], $defaultBranch, $addresses->isEmpty() && Checkout::pickupAllowed() ? 'pickup' : 'delivery', null, $user, null, (bool) old('use_points'), $summary['points_base']);
 
         return view('store.checkout', $summary + [
             'branches' => $branches,
@@ -65,7 +65,7 @@ class CheckoutController extends Controller
         $summary = $this->cart->summary();
         $branch = isset($data['branch_id']) ? Branch::where('is_active', true)->find($data['branch_id']) : null;
         $zone = $branch && ($data['delivery_zone_id'] ?? null) ? $branch->zones()->where('is_active', true)->find($data['delivery_zone_id']) : null;
-        $q = $this->checkout->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $request->user(), $zone, (bool) ($data['use_points'] ?? false));
+        $q = $this->checkout->quote($summary['subtotal'], $branch, $data['delivery_type'], $data['coupon'] ?? null, $request->user(), $zone, (bool) ($data['use_points'] ?? false), $summary['points_base']);
 
         return response()->json([
             'subtotal' => $q['subtotal'],
