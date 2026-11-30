@@ -40,6 +40,16 @@ class UserSeeder extends Seeder
             ]);
         }
 
+        // طبيب تجريبي للوحة الأطباء (نفس باسورد الصيادلة)
+        User::factory()->create([
+            'name' => 'أحمد سالم',
+            'email' => 'doctor@hf-pharmacy.test',
+            'role' => 'doctor',
+            'specialty' => 'باطنة',
+            'branch_id' => Branch::orderBy('id')->value('id'),
+            'password' => env('PHARMACIST_PASSWORD') ?: str()->random(16),
+        ]);
+
         // عملاء + عناوين
         $areas = [
             ['القاهرة', 'مدينة نصر'], ['القاهرة', 'المعادي'], ['القاهرة', 'مصر الجديدة'],

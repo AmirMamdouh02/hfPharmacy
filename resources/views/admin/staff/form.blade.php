@@ -42,7 +42,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label d-block">{{ __('staff.fields.role') }}</label>
-                            @php $roleIcons = ['pharmacist' => 'bi-capsule', 'manager' => 'bi-person-workspace', 'courier' => 'bi-scooter', 'admin' => 'bi-shield-lock']; @endphp
+                            @php $roleIcons = ['pharmacist' => 'bi-capsule', 'manager' => 'bi-person-workspace', 'courier' => 'bi-scooter', 'doctor' => 'bi-heart-pulse', 'admin' => 'bi-shield-lock']; @endphp
                             <div class="btn-group w-100 role-picker" role="group">
                                 @foreach ($roles as $r)
                                     <input type="radio" class="btn-check" name="role" id="role-{{ $r }}" value="{{ $r }}" @checked($f('role') === $r) @disabled($isSelf && $r !== 'admin')>
@@ -53,8 +53,13 @@
                             @error('role')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             <div class="form-text" id="role-hint"></div>
                         </div>
+                        <div class="col-md-6" id="specialty-group">
+                            <label class="form-label" for="specialty">{{ __('staff.fields.specialty') }}</label>
+                            <input type="text" id="specialty" name="specialty" maxlength="120" class="form-control {{ $err('specialty') }}" value="{{ $f('specialty') }}" placeholder="{{ __('visits.specialty_placeholder') }}">
+                            @error('specialty')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
                         <div class="col-md-6" id="branch-group">
-                            <label class="form-label" for="branch_id">{{ __('admin.branch') }} <span class="text-danger">*</span></label>
+                            <label class="form-label" for="branch_id">{{ __('admin.branch') }} <span class="text-danger" id="branch-req">*</span></label>
                             <select id="branch_id" name="branch_id" class="form-select {{ $err('branch_id') }}" @disabled(! auth()->user()->isAdmin())>
                                 <option value="">{{ __('products.choose') }}</option>
                                 @foreach ($branches as $b)
@@ -139,7 +144,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('staff-form');
-    const hints = {{ Js::from(['admin' => __('staff.hint_admin'), 'manager' => __('staff.hint_manager'), 'pharmacist' => __('staff.hint_pharmacist'), 'courier' => __('staff.hint_courier')]) }};
+    const hints = {{ Js::from(['admin' => __('staff.hint_admin'), 'manager' => __('staff.hint_manager'), 'pharmacist' => __('staff.hint_pharmacist'), 'courier' => __('staff.hint_courier'), 'doctor' => __('staff.hint_doctor')]) }};
     const permMap = {{ Js::from($permissionMap) }};
     const card = document.getElementById('perm-card');
     let lastRole = null;
@@ -147,7 +152,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const applyDefaults = r => card?.querySelectorAll('[name="permissions[]"]').forEach(c => { c.checked = (permMap[r]?.defaults || []).includes(c.value); });
     const update = () => {
         const r = role();
-        document.getElementById('branch-group').classList.toggle('d-none', !['pharmacist', 'manager', 'courier'].includes(r));
+        document.getElementById('branch-group').classList.toggle('d-none', !['pharmacist', 'manager', 'courier', 'doctor'].includes(r));
+        document.getElementById('branch-req').classList.toggle('d-none', r === 'doctor');
+        document.getElementById('specialty-group').classList.toggle('d-none', r !== 'doctor');
         document.getElementById('role-hint').textContent = hints[r] || '';
         if (card) {
             const map = permMap[r];

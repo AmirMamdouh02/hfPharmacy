@@ -49,7 +49,7 @@ class AuthController extends Controller
             $field => $data['login'],
             'password' => $data['password'],
             // مش هيدخل غير موظف مفعّل
-            fn ($query) => $query->whereIn('role', ['admin', 'manager', 'pharmacist', 'courier'])->where('is_active', true),
+            fn ($query) => $query->whereIn('role', ['admin', 'manager', 'pharmacist', 'courier', 'doctor'])->where('is_active', true),
         ];
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
@@ -66,6 +66,9 @@ class AuthController extends Controller
         // المندوب ليه صفحته الخاصة
         if ($request->user()->isCourier()) {
             return redirect()->route('courier.home');
+        }
+        if ($request->user()->isDoctor()) {
+            return redirect()->intended(route('doctor.home'));
         }
 
         return redirect()->intended(route('admin.dashboard'));

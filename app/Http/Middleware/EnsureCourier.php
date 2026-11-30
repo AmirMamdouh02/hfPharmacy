@@ -18,8 +18,11 @@ class EnsureCourier
             return redirect()->guest(route('admin.login'));
         }
         if (! $user->is_active || ! $user->isCourier()) {
-            if ($user->isStaff()) {
+            if ($user->is_active && $user->isStaff()) {
                 return redirect()->route('admin.dashboard');
+            }
+            if ($user->is_active && $user->isDoctor()) {
+                return redirect()->route('doctor.home');
             }
             Auth::guard('web')->logout();
             $request->session()->invalidate();

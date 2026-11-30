@@ -21,7 +21,7 @@ class StaffRequest extends FormRequest
     /** الأدوار اللي المستخدم الحالي يقدر يدّيها */
     public static function assignableRoles($actor): array
     {
-        return $actor->isAdmin() ? ['pharmacist', 'manager', 'courier', 'admin'] : ['pharmacist', 'courier'];
+        return $actor->isAdmin() ? ['pharmacist', 'manager', 'courier', 'doctor', 'admin'] : ['pharmacist', 'courier'];
     }
 
     /** الصلاحيات اللي المستخدم الحالي يقدر يدّيها للدور ده */
@@ -40,7 +40,8 @@ class StaffRequest extends FormRequest
         $role = $this->input('role');
         $branchRoles = ['pharmacist', 'manager', 'courier'];
 
-        $branch = in_array($role, $branchRoles, true) && $this->filled('branch_id') ? $this->input('branch_id') : null;
+        // الدكتور فرعه اختياري
+        $branch = in_array($role, [...$branchRoles, 'doctor'], true) && $this->filled('branch_id') ? $this->input('branch_id') : null;
         if (! $actor->isAdmin()) {
             $branch = $actor->branch_id; // مدير الفرع ما يقدرش يضيف لفرع تاني
         }
@@ -51,6 +52,7 @@ class StaffRequest extends FormRequest
             'phone' => $this->filled('phone') ? preg_replace('/\s+/', '', $this->input('phone')) : null,
             'branch_id' => $branch,
             'permissions' => array_values(array_filter((array) $this->input('permissions', []), 'is_string')),
+            'specialty' => $role === 'doctor' && $this->filled('specialty') ? trim((string) $this->input('specialty')) : null,
         ]);
     }
 
@@ -70,6 +72,7 @@ class StaffRequest extends FormRequest
             'permissions.*' => [Rule::in(self::grantable($actor, $role))],
             'password' => [$id ? 'nullable' : 'required', 'confirmed', Password::min(8)->letters()->numbers()],
             'is_active' => ['boolean'],
+            'specialty' => ['nullable', 'string', 'max:120'],
         ];
     }
 

@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'phone', 'password', 'role', 'branch_id', 'permissions', 'is_active', 'locale', 'points'])]
+#[Fillable(['name', 'email', 'phone', 'password', 'role', 'branch_id', 'permissions', 'specialty', 'is_active', 'locale', 'points'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements HasLocalePreference
 {
@@ -65,6 +65,17 @@ class User extends Authenticatable implements HasLocalePreference
     public function isStaff(): bool
     {
         return in_array($this->role, ['admin', 'manager', 'pharmacist'], true);
+    }
+
+    public function isDoctor(): bool
+    {
+        return $this->role === 'doctor';
+    }
+
+    /** كشوفات الدكتور */
+    public function visits(): HasMany
+    {
+        return $this->hasMany(Visit::class, 'doctor_id');
     }
 
     public function isManager(): bool

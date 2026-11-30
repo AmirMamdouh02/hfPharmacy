@@ -34,6 +34,7 @@ return [
         'branch_id' => 'Branch',
         'password' => 'Password',
         'permissions' => 'Permissions',
+        'specialty' => 'Specialty',
         'is_active' => 'Account enabled',
     ],
     'hint_courier' => 'Couriers sign in on the same page and only see orders assigned to them from their branch.',
@@ -67,4 +68,6 @@ return [
         'reports' => 'Branch sales and order export.',
         'staff' => 'Add pharmacists and couriers to the branch and set their permissions.',
     ],
+    'hint_doctor' => 'Doctors sign in on the same dashboard login page and land on the doctor panel to record visits and write prescriptions from the pharmacy\'s medicines. Branch is optional.',
+    'perm_doctor' => 'Doctor panel',
 ];

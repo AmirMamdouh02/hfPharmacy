@@ -23,19 +23,20 @@ return Application::configure(basePath: dirname(__DIR__))
             'customer' => \App\Http\Middleware\EnsureActiveCustomer::class,
             'courier' => \App\Http\Middleware\EnsureCourier::class,
             'permission' => \App\Http\Middleware\EnsurePermission::class,
+            'doctor' => \App\Http\Middleware\EnsureDoctor::class,
         ]);
 
         // الزائر اللي مش مسجّل دخول: لوحة التحكم -> دخول الأدمن، المتجر -> دخول العملاء
-        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*')
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*', 'doctor', 'doctor/*', 'courier', 'courier/*')
             ? route('admin.login')
             : route('store.login'));
 
         // المسجّل دخول لو فتح صفحة الدخول تاني
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isCourier()
             ? route('courier.home')
-            : ($request->is('admin', 'admin/*')
+            : ($request->user()?->isDoctor() ? route('doctor.home') : ($request->is('admin', 'admin/*')
                 ? ($request->user()?->isStaff() ? route('admin.dashboard') : route('store.home'))
-                : route('store.account')));
+                : route('store.account'))));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

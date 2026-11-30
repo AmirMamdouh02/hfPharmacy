@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
  */
 class StaffController extends Controller
 {
-    private const ROLES = ['admin', 'manager', 'pharmacist', 'courier'];
+    private const ROLES = ['admin', 'manager', 'pharmacist', 'courier', 'doctor'];
 
     public function index(Request $request): View
     {
@@ -33,7 +33,7 @@ class StaffController extends Controller
                 ->where('name', 'like', "%{$t}%")->orWhere('email', 'like', "%{$t}%")->orWhere('phone', 'like', "%{$t}%")))
             ->when($filters['role'] ?? null, fn ($q, $r) => $q->where('role', $r))
             ->when($actor->isAdmin() && ($filters['branch_id'] ?? null), fn ($q) => $q->where('branch_id', $filters['branch_id']))
-            ->orderByRaw("FIELD(role, 'admin', 'manager', 'pharmacist', 'courier')")
+            ->orderByRaw("FIELD(role, 'admin', 'manager', 'pharmacist', 'doctor', 'courier')")
             ->orderBy('name')
             ->get();
 

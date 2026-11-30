@@ -118,4 +118,6 @@ return [
     'transfers' => 'تحويلات المخزون',
     'role_courier' => 'مندوب توصيل',
     'role_manager' => 'مدير فرع',
+    'role_doctor' => 'طبيب',
+    'doctors' => 'الأطباء',
 ];

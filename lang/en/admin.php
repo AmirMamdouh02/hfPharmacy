@@ -118,4 +118,6 @@ return [
     'transfers' => 'Stock transfers',
     'role_courier' => 'Delivery courier',
     'role_manager' => 'Branch manager',
+    'role_doctor' => 'Doctor',
+    'doctors' => 'Doctors',
 ];

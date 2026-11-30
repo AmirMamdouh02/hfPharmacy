@@ -165,6 +165,20 @@ Route::prefix('courier')->name('courier.')->middleware(['auth', 'courier'])->gro
     Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
 });
 
+// ===== لوحة الدكتور =====
+Route::prefix('doctor')->name('doctor.')->middleware(['auth', 'doctor'])->group(function () {
+    Route::get('/', [\App\Http\Controllers\Doctor\VisitController::class, 'home'])->name('home');
+    Route::get('visits', [\App\Http\Controllers\Doctor\VisitController::class, 'index'])->name('visits.index');
+    Route::get('visits/create', [\App\Http\Controllers\Doctor\VisitController::class, 'create'])->name('visits.create');
+    Route::post('visits', [\App\Http\Controllers\Doctor\VisitController::class, 'store'])->name('visits.store');
+    Route::get('visits/{visit}', [\App\Http\Controllers\Doctor\VisitController::class, 'show'])->name('visits.show');
+    Route::get('visits/{visit}/edit', [\App\Http\Controllers\Doctor\VisitController::class, 'edit'])->name('visits.edit');
+    Route::put('visits/{visit}', [\App\Http\Controllers\Doctor\VisitController::class, 'update'])->name('visits.update');
+    Route::get('medicines', [\App\Http\Controllers\Doctor\VisitController::class, 'products'])->name('products.search')->middleware('throttle:120,1');
+    Route::get('patient', [\App\Http\Controllers\Doctor\VisitController::class, 'patient'])->name('patient')->middleware('throttle:60,1');
+    Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
+});
+
 // ===== لوحة تحكم الأدمن =====
 Route::prefix('admin')->name('admin.')->group(function () {
 
@@ -265,6 +279,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('zones/{zone}', [\App\Http\Controllers\Admin\DeliveryZoneController::class, 'update'])->name('zones.update');
             Route::delete('zones/{zone}', [\App\Http\Controllers\Admin\DeliveryZoneController::class, 'destroy'])->name('zones.destroy');
             Route::patch('branches/{branch}/toggle', [BranchController::class, 'toggle'])->name('branches.toggle');
+
+            // الأطباء وكشوفاتهم (أدمن بس)
+            Route::get('doctors', [\App\Http\Controllers\Admin\DoctorController::class, 'index'])->name('doctors.index');
+            Route::get('doctors/{doctor}', [\App\Http\Controllers\Admin\DoctorController::class, 'show'])->name('doctors.show');
+            Route::get('visits', [\App\Http\Controllers\Admin\DoctorController::class, 'visits'])->name('visits.index');
+            Route::get('visits/{visit}', [\App\Http\Controllers\Admin\DoctorController::class, 'visit'])->name('visits.show');
 
             // الإعدادات (أدمن بس)
             Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');

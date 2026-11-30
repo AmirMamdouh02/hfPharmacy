@@ -55,6 +55,7 @@
                         @if ($isAdmin)
                             <option value="admin" @selected(($filters['role'] ?? '') === 'admin')>{{ __('admin.role_admin') }}</option>
                             <option value="manager" @selected(($filters['role'] ?? '') === 'manager')>{{ __('admin.role_manager') }}</option>
+                            <option value="doctor" @selected(($filters['role'] ?? '') === 'doctor')>{{ __('admin.role_doctor') }}</option>
                         @endif
                         <option value="pharmacist" @selected(($filters['role'] ?? '') === 'pharmacist')>{{ __('admin.role_pharmacist') }}</option>
                         <option value="courier" @selected(($filters['role'] ?? '') === 'courier')>{{ __('admin.role_courier') }}</option>
@@ -113,10 +114,12 @@
                                     <div><bdi>{{ $m->email }}</bdi></div>
                                     <div class="text-muted"><bdi>{{ $m->phone }}</bdi></div>
                                 </td>
-                                <td><span class="badge bg-{{ match ($m->role) { 'admin' => 'primary', 'manager' => 'success', 'courier' => 'warning', default => 'info' } }}">{{ __('admin.role_'.$m->role) }}</span></td>
+                                <td><span class="badge bg-{{ match ($m->role) { 'admin' => 'primary', 'manager' => 'success', 'courier' => 'warning', 'doctor' => 'danger', default => 'info' } }}">{{ __('admin.role_'.$m->role) }}</span></td>
                                 <td class="small">
                                     @if ($m->isAdmin())
                                         <span class="text-muted">{{ __('admin.all_branches') }}</span>
+                                    @elseif ($m->isDoctor() && ! $m->branch)
+                                        <span class="text-muted">—</span>
                                     @elseif ($m->branch)
                                         {{ $m->branch->name }}
                                     @else
@@ -128,6 +131,8 @@
                                         <span class="text-muted">{{ __('staff.perm_all') }}</span>
                                     @elseif ($m->isCourier())
                                         <span class="text-muted">{{ __('staff.perm_courier') }}</span>
+                                    @elseif ($m->isDoctor())
+                                        <a href="{{ route('admin.doctors.show', $m) }}" class="text-muted">{{ __('staff.perm_doctor') }}</a>
                                     @else
                                         <div class="perm-icons">
                                             @foreach (\App\Support\Permissions::ALL as $key => $icon)

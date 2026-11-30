@@ -22,6 +22,7 @@
         ['heading' => 'management'],
         ['route' => 'admin.customers.index', 'active' => 'admin.customers.*', 'icon' => 'bi-people', 'label' => 'customers', 'admin' => true],
         ['route' => 'admin.branches.index', 'active' => 'admin.branches.*', 'icon' => 'bi-shop', 'label' => 'branches', 'admin' => true],
+        ['route' => 'admin.doctors.index', 'active' => 'admin.doctors.*|admin.visits.*', 'icon' => 'bi-heart-pulse', 'label' => 'doctors', 'admin' => true],
         ['route' => 'admin.staff.index', 'active' => 'admin.staff.*', 'icon' => 'bi-person-badge', 'label' => 'staff', 'perm' => 'staff'],
         ['route' => 'admin.reports.index', 'active' => 'admin.reports.*', 'icon' => 'bi-bar-chart-line', 'label' => 'reports', 'perm' => 'reports'],
         ['route' => 'admin.settings.edit', 'active' => 'admin.settings.*', 'icon' => 'bi-gear', 'label' => 'settings', 'admin' => true],
@@ -39,7 +40,7 @@
     // عنوان من غير عناصر تحته يتشال
     $menu = $menu->filter(fn ($item, $i) => ! isset($item['heading']) || (isset($menu[$i + 1]) && ! isset($menu[$i + 1]['heading'])))->all();
 
-    $isActive = fn (array $item) => isset($item['active']) && request()->routeIs($item['active']);
+    $isActive = fn (array $item) => isset($item['active']) && request()->routeIs(...explode('|', $item['active']));
     $href = fn (array $item) => isset($item['route']) ? route($item['route']) : '#';
 @endphp
 

@@ -25,6 +25,10 @@ class EnsureUserIsStaff
         if ($user->is_active && $user->isCourier()) {
             return redirect()->route('courier.home');
         }
+        // والدكتور على لوحته
+        if ($user->is_active && $user->isDoctor()) {
+            return redirect()->route('doctor.home');
+        }
 
         if (! $user->is_active || ! $user->isStaff()) {
             Auth::guard('web')->logout();
