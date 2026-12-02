@@ -1,0 +1,30 @@
+<?php
+
+return [
+    'nav' => 'Request images',
+    'title' => 'Request product images from companies',
+    'intro' => 'Each company and how many of its products have no image. Download the company\'s Excel file and send it to their rep with the message; when the photos arrive, upload them from "Upload images".',
+    'search' => 'Search a company (eva, pharco…)',
+    'only_stocked' => 'Only products I stock',
+    'company' => 'Company',
+    'missing' => 'Without image',
+    'copy' => 'Copy message',
+    'copied' => 'Copied',
+    'empty' => 'No companies here.',
+    'sheet' => 'Images needed',
+    'col_file' => 'Image file name',
+    'col_barcode' => 'Barcode',
+    'col_name_en' => 'Product name',
+    'col_name_ar' => 'Arabic name',
+    'col_strength' => 'Strength',
+    'col_pack' => 'Pack',
+    'message_title' => 'Message to the company',
+    'message' => "Hello,\n\nThis is :store. We are preparing our online store and need photos of the :company products we carry (:count products, listed in the attached Excel file).\n\nPlease send a clear photo of each product: the front of the pack, on a white background if possible.\nPlease name each photo exactly as written in the \"Image file name\" column.\nA ZIP file or a Google Drive link is easiest.\n\nThank you.",
+    'message_hint' => 'Edit the message as you like. "Copy message" fills in the company name and product count for :company and :count.',
+    'steps' => [
+        'Download the company\'s Excel file.',
+        'Copy the message and send it to the rep on WhatsApp or email with the file.',
+        'When the photos arrive, upload them all at once from "Upload images".',
+        'If the photos come with other names, send them to me and I will match them to the barcodes.',
+    ],
+];

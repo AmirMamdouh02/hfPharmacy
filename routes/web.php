@@ -264,6 +264,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('products/official-prices/sync', [\App\Http\Controllers\Admin\EgDrugController::class, 'sync'])->name('products.official-prices.sync')->middleware('throttle:3,1');
             // صور المنتجات بالجملة (ZIP باسم الباركود / SKU)
             Route::get('products/images', [\App\Http\Controllers\Admin\ProductImageController::class, 'create'])->name('products.images');
+            Route::get('products/image-requests', [\App\Http\Controllers\Admin\ImageRequestController::class, 'index'])->name('products.image-requests');
+            Route::get('products/image-requests/export', [\App\Http\Controllers\Admin\ImageRequestController::class, 'export'])->name('products.image-requests.export');
             Route::post('products/images', [\App\Http\Controllers\Admin\ProductImageController::class, 'store'])->name('products.images.store')->middleware('throttle:20,1');
             // رفع المنتجات بالجملة من Excel
             Route::get('products/import', [\App\Http\Controllers\Admin\ProductImportController::class, 'create'])->name('products.import');

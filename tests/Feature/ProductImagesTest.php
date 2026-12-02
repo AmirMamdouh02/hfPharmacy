@@ -140,4 +140,39 @@ class ProductImagesTest extends TestCase
         $this->get(route('store.category', $this->cat->slug))->assertOk()->assertSee('class="product-art', false);
         $this->assertSame('bottle', \App\Support\ProductArt::shape($p));
     }
+
+    public function test_image_requests_list_companies_and_export_excel(): void
+    {
+        $eg = fn ($company) => ['eg_data' => ['company' => $company]];
+        $this->product('EG-1', ['barcode' => '111222333444'] + $eg('alexandria > glaxo smithkline'));
+        $this->product('EG-2', ['barcode' => '999888777666'] + $eg('glaxo smithkline'));
+        $this->product('EG-3', ['barcode' => '999888777666'] + $eg('pharco'));   // نفس الباركود
+        $this->product('EG-4', ['image' => 'products/x.jpg'] + $eg('pharco'));   // عنده صورة
+
+        $pharmacist = User::factory()->create(['role' => 'pharmacist', 'branch_id' => $this->branch->id]);
+        $this->actingAs($pharmacist)->get(route('admin.products.image-requests'))->assertForbidden();
+
+        $this->actingAs($this->admin)->get(route('admin.products.image-requests'))->assertOk()
+            ->assertSeeInOrder(['glaxo smithkline', '2', 'pharco', '1 <small class="text-muted">/ 2'], false)
+            ->assertSee(':company', false);
+
+        $res = $this->actingAs($this->admin)->get(route('admin.products.image-requests.export', ['company' => 'glaxo smithkline']))->assertOk();
+        $reader = new \OpenSpout\Reader\XLSX\Reader;
+        $reader->open($res->getFile()->getPathname());
+        $rows = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = $row->toArray();
+            }
+        }
+        $reader->close();
+
+        $this->assertSame(__('imgreq.col_file'), $rows[0][0]);
+        $files = array_column(array_slice($rows, 1), 0);
+        sort($files);
+        // الباركود المتكرر بياخد الـ SKU علشان الصورة تروح للمنتج الصح
+        $this->assertSame(['111222333444.jpg', 'EG-2.jpg'], $files);
+
+        $this->actingAs($this->admin)->get(route('admin.products.image-requests.export', ['company' => 'nobody']))->assertNotFound();
+    }
 }

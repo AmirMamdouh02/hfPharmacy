@@ -88,6 +88,7 @@
                 <ul class="imp-rules">
                     @foreach (__('images.sources') as $tip)<li>{{ $tip }}</li>@endforeach
                 </ul>
+                <a href="{{ route('admin.products.image-requests') }}" class="btn btn-success w-100 mt-3"><i class="bi bi-envelope-paper"></i> {{ __('imgreq.nav') }}</a>
             </div>
         </div>
     </div>
