@@ -58,9 +58,10 @@ class ProductRequest extends FormRequest
             'is_active' => ['boolean'],
             'is_featured' => ['boolean'],
 
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            // صور الموبايل كبيرة، وبتتصغّر لوحدها عند الحفظ
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'gallery' => ['nullable', 'array', 'max:8'],
-            'gallery.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gallery.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'remove_gallery' => ['nullable', 'array'],
             'remove_gallery.*' => ['integer'],
             'remove_image' => ['nullable', 'boolean'],

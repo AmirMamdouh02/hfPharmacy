@@ -22,7 +22,7 @@ class ProductController extends Controller
 {
     public function index(Request $request): View
     {
-        $filters = $request->only(['q', 'category_id', 'brand_id', 'status', 'rx', 'stock']);
+        $filters = $request->only(['q', 'category_id', 'brand_id', 'status', 'rx', 'stock', 'image']);
         // الصيدلي بيشوف كميات فرعه بس
         $stockBranch = $request->user()->isAdmin() ? null : (int) ($request->user()->branch_id ?? 0);
         $inBranch = fn (Builder $q) => $q->when($stockBranch !== null, fn ($w) => $w->where('branch_id', $stockBranch));
@@ -53,6 +53,10 @@ class ProductController extends Controller
             ->when(in_array($filters['stock'] ?? '', Stock::CONDITIONS, true), fn (Builder $q) => $q->whereHas(
                 'stock', fn (Builder $s) => $s->condition($filters['stock'], $stockBranch)
             ))
+            // متوفر في الفرع (أو في أي فرع للأدمن)
+            ->when(($filters['stock'] ?? '') === 'in', fn (Builder $q) => $q->whereHas('stock', fn (Builder $s) => $inBranch($s)->where('quantity', '>', 0)))
+            ->when(($filters['image'] ?? '') === 'missing', fn (Builder $q) => $q->whereNull('image'))
+            ->when(($filters['image'] ?? '') === 'has', fn (Builder $q) => $q->whereNotNull('image'))
             ->latest('id')
             ->paginate(15)
             ->withQueryString();
@@ -232,7 +236,14 @@ class ProductController extends Controller
 
     private function saveImages(ProductRequest $request, Product $product): void
     {
-        ImageField::sync($request, $product, 'image', 'products');
+        $resizer = app(\App\Services\ProductImages::class);
+        if ($request->hasFile('image') && ($path = $resizer->store((string) file_get_contents($request->file('image')->getRealPath())))) {
+            ImageField::delete($product->image);
+            $product->update(['image' => $path]);
+        } elseif ($request->boolean('remove_image') && $product->image) {
+            ImageField::delete($product->image);
+            $product->update(['image' => null]);
+        }
 
         if ($ids = $request->input('remove_gallery')) {
             $product->images()->whereIn('id', $ids)->get()->each(function ($img) {
@@ -244,7 +255,7 @@ class ProductController extends Controller
         $order = (int) $product->images()->max('sort_order');
         foreach ($request->file('gallery', []) as $file) {
             $product->images()->create([
-                'path' => $file->store('products/gallery', 'public'),
+                'path' => $resizer->store((string) file_get_contents($file->getRealPath())) ?? $file->store('products/gallery', 'public'),
                 'sort_order' => ++$order,
             ]);
         }

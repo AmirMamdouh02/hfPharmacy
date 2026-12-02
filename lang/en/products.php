@@ -47,7 +47,7 @@ return [
 
     'rx_hint' => 'Prescription products are only sold after pharmacist review.',
     'sku_hint' => 'Leave empty to auto-generate.',
-    'image_hint' => 'JPG / PNG / WEBP — max 2MB',
+    'image_hint' => 'JPG / PNG / WEBP up to 10MB (phone photos are resized automatically). On a phone you can photograph the pack directly.',
     'gallery_hint' => 'You can select multiple images (max 8).',
     'gallery_remove_hint' => 'Tick images to remove, then save.',
     'remove_image' => 'Remove image',

@@ -19,6 +19,9 @@
         <a href="{{ route('admin.products.official-prices') }}" class="btn btn-outline-primary">
             <i class="bi bi-journal-medical"></i> {{ __('egdrugs.prices_nav') }}
         </a>
+        <a href="{{ route('admin.products.images') }}" class="btn btn-outline-primary">
+            <i class="bi bi-images"></i> {{ __('images.nav') }}
+        </a>
         <a href="{{ route('admin.products.import') }}" class="btn btn-outline-primary">
             <i class="bi bi-file-earmark-spreadsheet"></i> {{ __('import.nav') }}
         </a>
@@ -97,6 +100,7 @@
                     <label class="form-label small text-muted mb-1">{{ __('products.stock') }}</label>
                     <select name="stock" class="form-select">
                         <option value="">{{ __('products.all') }}</option>
+                        <option value="in" @selected($active('stock', 'in'))>{{ __('images.stock_in') }}</option>
                         <option value="low" @selected($active('stock', 'low'))>{{ __('products.stock_low') }}</option>
                         <option value="out" @selected($active('stock', 'out'))>{{ __('products.stock_out') }}</option>
                         <option value="expiring" @selected($active('stock', 'expiring'))>{{ __('products.stock_expiring') }}</option>
@@ -104,6 +108,7 @@
                     </select>
                 </div>
                 <input type="hidden" name="rx" value="{{ $filters['rx'] ?? '' }}">
+                <input type="hidden" name="image" value="{{ $filters['image'] ?? '' }}">
                 <div class="col-lg-2 col-md-12 d-flex gap-2">
                     <button class="btn btn-primary flex-grow-1"><i class="bi bi-funnel"></i> {{ __('products.filter') }}</button>
                     @if (array_filter($filters, fn ($v) => $v !== null && $v !== ''))
@@ -121,6 +126,9 @@
                 <span class="text-muted small">{{ __('products.showing', ['from' => $products->firstItem() ?? 0, 'to' => $products->lastItem() ?? 0, 'total' => $products->total()]) }}</span>
             </div>
 
+            @if (($filters['image'] ?? '') === 'missing')
+                <div class="mb-2"><a href="{{ route('admin.products.index', \Illuminate\Support\Arr::except($filters, 'image')) }}" class="badge bg-warning-subtle text-warning-emphasis text-decoration-none p-2"><i class="bi bi-image"></i> {{ __('images.filter_missing') }} <i class="bi bi-x"></i></a></div>
+            @endif
             <div class="table-responsive">
                 <table class="table table-hover align-middle products-table mb-0">
                     <thead>

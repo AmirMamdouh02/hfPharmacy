@@ -83,7 +83,7 @@
                     @if ($images->isNotEmpty())
                         <img src="{{ $images->first() }}" alt="{{ $product->name }}" id="pd-main-img">
                     @else
-                        <span class="product-placeholder big"><i class="bi {{ $icon }}"></i></span>
+                        <span class="product-placeholder big is-art">{!! \App\Support\ProductArt::svg($product) !!}</span>
                     @endif
                     @if ($off)<span class="badge bg-danger pd-off" dir="ltr">-{{ $off }}%</span>@endif
                     @php $saved = \App\Support\Wishlist::has($product->id); @endphp

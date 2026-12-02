@@ -12,7 +12,7 @@
         @if ($product->image_url)
             <img src="{{ $product->image_url }}" alt="" loading="lazy">
         @else
-            <span class="product-placeholder"><i class="bi {{ $icon }}"></i></span>
+            <span class="product-placeholder is-art">{!! \App\Support\ProductArt::svg($product) !!}</span>
         @endif
         <span class="product-badges">
             @if ($off)<span class="badge bg-danger" dir="ltr">-{{ $off }}%</span>@endif

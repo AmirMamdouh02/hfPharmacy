@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'nav' => 'Upload images',
+    'title' => 'Bulk product images',
+    'intro' => 'Upload a ZIP of photos (or many photos at once) named after each product\'s barcode or SKU, and every photo goes onto its product automatically.',
+    'name_main' => 'Main image (named by barcode)',
+    'name_gallery' => 'Extra gallery image',
+    'name_sku' => 'Or named by SKU',
+    'drop' => 'Drop a ZIP or images here, or click to choose',
+    'file_hint' => 'ZIP or JPG/PNG/WEBP, up to 3,000 images at a time. Large photos are resized automatically.',
+    'selected' => ':count files selected',
+    'files' => 'files',
+    'replace' => 'Replace the main image when the product already has one',
+    'upload' => 'Upload images',
+    'done' => ':main main images and :gallery extra images added. :skipped products already had an image and were left as they were.',
+    'unmatched' => ':count images did not match any product',
+    'unmatched_hint' => 'Make sure each file name is exactly the barcode or SKU (no spaces).',
+    'invalid' => 'Not valid images or larger than 15 MB:',
+    'missing_stocked' => 'In-stock products without an image (start here)',
+    'missing_all' => 'All products without an image (they show a drawn pack)',
+    'stock_in' => 'In stock',
+    'filter_missing' => 'No image',
+    'sources_title' => 'Where to get photos',
+    'sources' => [
+        'Ask your distributors and manufacturers (Pharco, Eva, GSK, Amoun…) for their product image packs. Most have them ready for pharmacies.',
+        'Photograph the pack with a phone on a white background in good light and name the file by barcode. On a phone, the image field on the product page opens the camera.',
+        'Start with the products you stock: those are what customers buy. The rest of the database shows a drawn pack until you get its photo.',
+        'Do not copy photos from other pharmacy websites: they belong to someone else and carry their marks.',
+    ],
+];

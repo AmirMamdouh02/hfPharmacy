@@ -1693,3 +1693,9 @@ html[dir="rtl"] .th-route .line { animation-direction: reverse; }
 .eg-uses-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
 .eg-uses-list li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.7; color: var(--navy); font-size: 14.5px; }
 .eg-uses-list li i { color: #1f9d55; margin-top: 3px; flex-shrink: 0; }
+
+/* ===== صورة مرسومة للمنتج اللي ملوش صورة ===== */
+.product-placeholder.is-art, .product-placeholder.big.is-art { background: none; box-shadow: none; border-radius: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.product-card:hover .product-placeholder.is-art { transform: scale(1.04); }
+.product-art { width: 78%; height: 78%; max-width: 220px; filter: drop-shadow(0 6px 10px rgba(22, 34, 74, .08)); }
+.product-placeholder.big.is-art .product-art { max-width: 340px; width: 70%; height: 70%; }
