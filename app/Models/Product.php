@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'category_id', 'brand_id', 'name_ar', 'name_en', 'slug', 'sku', 'barcode',
-    'description_ar', 'description_en', 'active_ingredient', 'fda_query', 'dosage_form', 'strength', 'pack_size',
+    'description_ar', 'description_en', 'active_ingredient', 'fda_query', 'eg_drug_id', 'eg_data', 'eg_synced_at', 'official_price', 'eg_hash', 'dosage_form', 'strength', 'pack_size',
     'requires_prescription', 'price', 'sale_price', 'sale_ends_at', 'image', 'is_active', 'is_featured',
 ])]
 class Product extends Model
@@ -32,7 +32,24 @@ class Product extends Model
             'requires_prescription' => 'boolean',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
+            'eg_data' => 'array',
+            'eg_synced_at' => 'datetime',
+            'official_price' => 'decimal:2',
         ];
+    }
+
+    /** السعر الرسمي في مصر (من دليل الأدوية، لو المنتج مربوط) */
+    public function officialPrice(): ?float
+    {
+        $p = $this->official_price ?? ($this->eg_data['price'] ?? null);
+
+        return $p ? (float) $p : null;
+    }
+
+    /** استخدامات الدوا بالعربي من دليل الأدوية (نقط) */
+    public function egUses(): array
+    {
+        return \App\Services\DrugInfo\EgDrugs::usesList($this->eg_data['uses'] ?? null);
     }
 
     /** السعر الفعلي (بعد الخصم لو موجود) */

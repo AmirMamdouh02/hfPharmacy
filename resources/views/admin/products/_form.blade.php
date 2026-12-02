@@ -9,6 +9,8 @@
     {{-- ========== Main column ========== --}}
     <div class="col-lg-8">
 
+        @include('admin.products._eg-drug')
+
         {{-- Basic info --}}
         <div class="card">
             <div class="card-body">
@@ -83,6 +85,7 @@
                             <span class="input-group-text">{{ __('admin.currency') }}</span>
                             @error('price')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
+                        <div class="form-text official-hint" id="official-hint" data-official="{{ $product->eg_drug_id && (int) old('eg_drug_id', $product->eg_drug_id) === (int) $product->eg_drug_id ? $product->officialPrice() : '' }}"></div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="sale_price">{{ __('products.fields.sale_price') }}</label>
@@ -350,6 +353,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
     price.addEventListener('input', update);
+
+    // السعر الرسمي (دليل الأدوية المصري)
+    const off = document.getElementById('official-hint');
+    const T_OFF = {{ Js::from(['official' => __('egdrugs.official_hint'), 'above' => __('egdrugs.price_above'), 'below' => __('egdrugs.price_below'), 'equal' => __('egdrugs.price_equal')]) }};
+    const showOfficial = () => {
+        const o = parseFloat(off.dataset.official), p = parseFloat(price.value);
+        if (!o) { off.innerHTML = ''; return; }
+        const fmt = (n) => n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        let html = '<i class="bi bi-journal-medical"></i> ' + T_OFF.official.replace(':price', fmt(o));
+        if (p > o + 0.004) html += ` · <span class="text-danger fw-semibold">${T_OFF.above.replace(':diff', fmt(p - o))}</span>`;
+        else if (p < o - 0.004) html += ` · <span class="text-success">${T_OFF.below.replace(':diff', fmt(o - p))}</span>`;
+        else if (p) html += ` · <span class="text-success">${T_OFF.equal}</span>`;
+        off.innerHTML = html;
+    };
+    if (off) {
+        price.addEventListener('input', showOfficial);
+        off.addEventListener('official:changed', showOfficial);
+        showOfficial();
+    }
     sale.addEventListener('input', update);
     update();
 });

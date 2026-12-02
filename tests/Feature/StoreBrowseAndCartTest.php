@@ -113,11 +113,12 @@ class StoreBrowseAndCartTest extends TestCase
 
         $names = fn ($r) => $r->viewData('products')->pluck('name_en')->all();
 
-        $this->assertSame(['Cheap', 'OutOfStock', 'RxOnly', 'OnSale', 'Pricey'], $names($this->get('/shop?sort=price_asc')));
+        // المتوفر الأول، وبعدين بالسعر
+        $this->assertSame(['Cheap', 'RxOnly', 'OnSale', 'Pricey', 'OutOfStock'], $names($this->get('/shop?sort=price_asc')));
         $this->assertSame(['OnSale'], $names($this->get('/shop?offers=1')));
         $this->assertNotContains('OutOfStock', $names($this->get('/shop?in_stock=1')));
         $this->assertNotContains('RxOnly', $names($this->get('/shop?rx=0')));
-        $this->assertSame(['OutOfStock', 'RxOnly', 'OnSale'], $names($this->get('/shop?min=50&max=150&sort=price_asc')));
+        $this->assertSame(['RxOnly', 'OnSale', 'OutOfStock'], $names($this->get('/shop?min=50&max=150&sort=price_asc')));
     }
 
     public function test_search_suggest_json(): void

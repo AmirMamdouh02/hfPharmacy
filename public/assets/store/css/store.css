@@ -1687,3 +1687,9 @@ html[dir="rtl"] .th-route .line { animation-direction: reverse; }
 .ix-list p { margin: 6px 0 0; font-size: 13.5px; color: var(--ink); }
 .ix-quote { color: var(--muted) !important; font-style: italic; text-align: left; }
 .ix-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+
+/* ===== دليل الأدوية المصري: الاستخدامات ===== */
+.eg-uses { margin-bottom: 18px; }
+.eg-uses-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
+.eg-uses-list li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.7; color: var(--navy); font-size: 14.5px; }
+.eg-uses-list li i { color: #1f9d55; margin-top: 3px; flex-shrink: 0; }

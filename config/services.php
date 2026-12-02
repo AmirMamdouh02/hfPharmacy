@@ -47,6 +47,12 @@ return [
         'key' => env('OPENFDA_API_KEY'),
     ],
 
+    // دليل الأدوية المصري (مجاني، من غير مفتاح)
+    'eg_drugs' => [
+        'url' => env('EG_DRUGS_API_URL', 'https://eg-drugs-api.mahmoudfalous.workers.dev'),
+        'csv_url' => env('EG_DRUGS_CSV_URL', 'https://raw.githubusercontent.com/mahmoudfalous/eg-drugs/main/data/eg_drugs.csv'),
+    ],
+
     'paymob' => [
         'base_url' => env('PAYMOB_BASE_URL', 'https://accept.paymob.com'),
         'checkout_url' => env('PAYMOB_CHECKOUT_URL', 'https://eg.checkout.paymob.com'),

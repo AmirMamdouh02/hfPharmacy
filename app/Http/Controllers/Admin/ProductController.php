@@ -123,9 +123,11 @@ class ProductController extends Controller
 
             return $product;
         });
+        $warn = $this->syncEgDrug($request, $product);
 
         return redirect()->route('admin.products.edit', $product)
-            ->with('success', __('products.created', ['name' => $product->name]));
+            ->with('success', __('products.created', ['name' => $product->name]))
+            ->with('warning', $warn);
     }
 
     public function edit(Product $product): View
@@ -147,9 +149,11 @@ class ProductController extends Controller
             $this->saveStock($request, $product);
             $this->saveSuggestions($request, $product);
         });
+        $warn = $this->syncEgDrug($request, $product);
 
         return redirect()->route('admin.products.edit', $product)
-            ->with('success', __('products.updated'));
+            ->with('success', __('products.updated'))
+            ->with('warning', $warn);
     }
 
     public function destroy(Product $product): RedirectResponse
@@ -193,8 +197,30 @@ class ProductController extends Controller
     private function productData(ProductRequest $request): array
     {
         return collect($request->validated())
-            ->except(['image', 'gallery', 'remove_gallery', 'remove_image', 'stock', 'suggestions'])
+            ->except(['image', 'gallery', 'remove_gallery', 'remove_image', 'stock', 'suggestions', 'eg_drug_id'])
             ->all();
+    }
+
+    /**
+     * ربط المنتج بدليل الأدوية المصري (أو فك الربط). بيرجّع رسالة تنبيه لو الدليل ما ردّش.
+     */
+    private function syncEgDrug(ProductRequest $request, Product $product): ?string
+    {
+        $id = $request->integer('eg_drug_id') ?: null;
+        $eg = app(\App\Services\DrugInfo\EgDrugs::class);
+
+        if (! $id) {
+            if ($product->eg_drug_id) {
+                $eg->unlink($product);
+            }
+
+            return null;
+        }
+        if ($id === $product->eg_drug_id && $product->eg_data) {
+            return null;
+        }
+
+        return $eg->link($product, $id) ? null : __('egdrugs.link_failed');
     }
 
     /** "اتشرى معاه" بالترتيب اللي الصيدلي اختاره (ومينفعش المنتج يقترح نفسه) */

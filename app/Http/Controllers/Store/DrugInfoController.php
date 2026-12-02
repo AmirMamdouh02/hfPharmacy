@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Services\Cart;
 use App\Services\DrugInfo\InteractionChecker;
 use App\Services\DrugInfo\OpenFda;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
@@ -16,13 +17,15 @@ use Illuminate\Http\Response;
  */
 class DrugInfoController extends Controller
 {
-    public function leaflet(Product $product, OpenFda $fda): Response
+    public function leaflet(Request $request, Product $product, OpenFda $fda): Response
     {
         abort_unless(Product::visible()->whereKey($product->id)->exists(), 404);
 
         return response()->view('store.partials.leaflet', [
             'product' => $product,
             'label' => $fda->forProduct($product),
+            // لو الاستخدامات بالعربي ظاهرة فوق، مش محتاجين رسالة "مفيش نشرة"
+            'quietEmpty' => $request->boolean('eg'),
         ])->header('Cache-Control', 'private, max-age=600');
     }
 

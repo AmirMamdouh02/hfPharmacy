@@ -627,8 +627,8 @@
   const tab = document.getElementById("leaflet-tab");
   if (pane && tab) {
     tab.addEventListener("show.bs.tab", () => loadInto(pane, pane.dataset.leafletUrl));
-    if (location.hash === "#leaflet") { tab.click(); }
   }
+  if (tab && location.hash === "#leaflet") { tab.click(); }
 
   // السلة: فحص التفاعلات بعد تحميل الصفحة، ويتعاد لما السلة تتغيّر
   const box = document.querySelector("[data-interactions-url]");

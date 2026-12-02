@@ -1,5 +1,7 @@
 {{-- نشرة الدوا من openFDA (بتتحمّل في تاب "النشرة الطبية") --}}
-@if (! $label)
+@if (! $label && ! empty($quietEmpty))
+    {{-- الاستخدامات من دليل الأدوية المصري ظاهرة بالفعل --}}
+@elseif (! $label)
     <div class="lf-empty">
         <i class="bi bi-file-earmark-x"></i>
         <div>

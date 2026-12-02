@@ -39,6 +39,9 @@ class ShopController extends Controller
             ->when($filters['in_stock'] ?? null, fn (Builder $q) => $q->whereHas('stock', fn ($s) => $s->where('quantity', '>', 0)
                 ->whereHas('branch', fn ($b) => $b->where('is_active', true))));
 
+        // المتوفر الأول (الدليل فيه آلاف الأصناف من غير مخزون)، وبعدين الترتيب اللي العميل اختاره
+        $query->orderByRaw('COALESCE(available_qty, 0) > 0 DESC');
+
         match ($sort) {
             'newest' => $query->latest('products.id'),
             'price_asc' => $query->orderByRaw('COALESCE(sale_price, price) ASC'),

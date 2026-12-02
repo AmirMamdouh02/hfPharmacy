@@ -899,3 +899,24 @@ html[dir="rtl"] .sidebar-nav .nav-link.collapsed:hover { transform: translateX(-
 .imp-confirm { position: sticky; top: calc(var(--hf-header-h) + 8px); z-index: 5; border-inline-start: 4px solid var(--hf-primary); }
 .imp-errors { margin: 0; padding-inline-start: 16px; color: #b42318; }
 .table-danger-soft > td { background: #fff7f7 !important; }
+
+/* ===== Egyptian drug database (product form) ===== */
+.eg-card { border-inline-start: 4px solid #2eca6a; }
+.eg-linked { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #f1fbf5; border: 1px solid #c9eed8; border-radius: 10px; padding: 10px 12px; }
+.eg-linked > i { font-size: 22px; color: #1f9d55; }
+.eg-linked strong { display: block; color: var(--hf-navy); }
+.eg-linked small { display: block; color: #6c7a99; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eg-price { font-weight: 700; color: #1f9d55; white-space: nowrap; }
+.min-w-0 { min-width: 0; }
+.eg-results { position: absolute; inset-inline: 0; top: calc(100% + 4px); z-index: 20; background: #fff; border: 1px solid #dfe5f3; border-radius: 12px; box-shadow: 0 12px 28px rgba(1, 41, 112, .12); max-height: 420px; overflow-y: auto; }
+.eg-item { display: flex; gap: 12px; justify-content: space-between; align-items: center; width: 100%; padding: 10px 14px; background: none; border: 0; border-bottom: 1px solid #eef1f8; text-align: start; }
+.eg-item:last-child { border-bottom: 0; }
+.eg-item:hover, .eg-item:focus { background: #f6f8fd; outline: none; }
+.eg-item-main { display: flex; flex-direction: column; min-width: 0; }
+.eg-item-main strong { color: var(--hf-navy); font-size: 14px; }
+.eg-item-main small { color: #6c7a99; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.eg-item-meta { white-space: nowrap; }
+.eg-item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.eg-item-side b { color: #1f9d55; font-size: 13.5px; white-space: nowrap; }
+.eg-msg { padding: 14px; color: #6c7a99; font-size: 13.5px; }
+.eg-flash { box-shadow: 0 0 0 3px rgba(46, 202, 106, .35) !important; border-color: #2eca6a !important; transition: box-shadow .3s; }

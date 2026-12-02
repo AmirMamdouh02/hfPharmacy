@@ -149,6 +149,8 @@ Route::post('payments/paymob/webhook', [PaymobController::class, 'webhook'])->na
 
 // SEO: خريطة الموقع وملف robots
 Route::get('sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('sitemap-pages.xml', [\App\Http\Controllers\SitemapController::class, 'pages'])->name('sitemap.pages');
+Route::get('sitemap-products-{page}.xml', [\App\Http\Controllers\SitemapController::class, 'products'])->name('sitemap.products')->whereNumber('page');
 Route::get('robots.txt', [\App\Http\Controllers\SitemapController::class, 'robots'])->name('robots');
 
 // تبديل اللغة (عربي / إنجليزي)
@@ -256,6 +258,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         Route::middleware('staff:admin')->group(function () {
+            // دليل الأدوية المصري: البحث من فورم المنتج + مقارنة الأسعار الرسمية
+            Route::get('products/eg-drugs', [\App\Http\Controllers\Admin\EgDrugController::class, 'search'])->name('products.eg-search')->middleware('throttle:40,1');
+            Route::get('products/official-prices', [\App\Http\Controllers\Admin\EgDrugController::class, 'prices'])->name('products.official-prices');
+            Route::post('products/official-prices/sync', [\App\Http\Controllers\Admin\EgDrugController::class, 'sync'])->name('products.official-prices.sync')->middleware('throttle:3,1');
             // رفع المنتجات بالجملة من Excel
             Route::get('products/import', [\App\Http\Controllers\Admin\ProductImportController::class, 'create'])->name('products.import');
             Route::post('products/import', [\App\Http\Controllers\Admin\ProductImportController::class, 'analyze'])->name('products.import.analyze')->middleware('throttle:20,1');

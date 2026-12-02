@@ -16,6 +16,9 @@
 
 @section('actions')
     @if ($isAdmin)
+        <a href="{{ route('admin.products.official-prices') }}" class="btn btn-outline-primary">
+            <i class="bi bi-journal-medical"></i> {{ __('egdrugs.prices_nav') }}
+        </a>
         <a href="{{ route('admin.products.import') }}" class="btn btn-outline-primary">
             <i class="bi bi-file-earmark-spreadsheet"></i> {{ __('import.nav') }}
         </a>

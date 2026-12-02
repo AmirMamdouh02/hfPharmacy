@@ -24,7 +24,8 @@ class HomeController extends Controller
                 ->each(fn (Category $c) => $c->products_count += $c->children->sum('products_count')),
             'offers' => $base()->onSale()
                 ->orderByRaw('(price - sale_price) / price DESC')->limit(10)->get(),
-            'newArrivals' => $base()->latest()->limit(10)->get(),
+            // وصل حديثاً: من المتوفر بس (مش أصناف الدليل اللي لسه ما وصلتش)
+            'newArrivals' => $base()->whereHas('stock', fn ($s) => $s->where('quantity', '>', 0))->latest()->limit(10)->get(),
             // "حسب المشكلة": من الدليل الصحي (لو موجود)، وإلا الأقسام الفرعية
             'concerns' => \App\Models\HealthConcern::active()->orderBy('sort_order')->orderBy('id')->get(),
             // "تسوّق حسب احتياجك": الأقسام الفرعية اللي فيها منتجات
