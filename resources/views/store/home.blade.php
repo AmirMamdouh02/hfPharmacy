@@ -226,6 +226,7 @@
     <div class="container">
         <div class="section-head">
             <h2><span class="hicon"><i class="bi bi-award"></i></span>{{ __('store.brands') }}</h2>
+            <a href="{{ route('store.brands') }}" class="head-link">{{ __('store.all_brands') }} <i class="bi bi-arrow-{{ $arrow }}"></i></a>
         </div>
         <div class="brand-strip">
             @foreach ($brands as $brand)

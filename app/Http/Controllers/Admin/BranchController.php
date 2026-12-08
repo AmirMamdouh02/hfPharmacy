@@ -25,7 +25,7 @@ class BranchController extends Controller
                 'orders as orders_month' => fn ($q) => $q->where('created_at', '>=', $monthStart),
                 'orders as pending_orders' => fn ($q) => $q->where('status', 'pending'),
                 'pharmacists',
-                'stock as low_stock' => fn ($q) => $q->whereColumn('quantity', '<=', 'low_stock_threshold'),
+                'stock as low_stock' => fn ($q) => $q->low(),
             ])
             ->withSum(['orders as revenue_month' => fn ($q) => $q->whereIn('status', self::REVENUE_STATUSES)->where('created_at', '>=', $monthStart)], 'total')
             ->orderBy('id')

@@ -1,13 +1,14 @@
 @extends('store.layouts.app')
 
 @php
-    $title = $category ? __('blog.categories.'.$category).' | '.__('blog.title') : __('blog.title');
+    $title = ($category ? __('blog.categories.'.$category).' | '.__('blog.title') : __('blog.title'))
+        .($posts->currentPage() > 1 ? ' - '.__('store.page_n', ['n' => $posts->currentPage()]) : '');
     $featured = (! $category && $q === '' && $posts->currentPage() === 1) ? $posts->first() : null;
     $list = $featured ? $posts->slice(1) : $posts;
 @endphp
 
 @section('title', $title)
-@section('description', __('blog.subtitle'))
+@section('description', $category ? __('blog.category_meta', ['category' => __('blog.categories.'.$category), 'store' => \App\Models\Setting::get('store_name_'.app()->getLocale()) ?: __('admin.brand')]) : __('blog.subtitle'))
 @if ($q !== '')
     @section('robots', 'noindex, follow')
 @endif

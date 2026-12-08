@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'category_id', 'brand_id', 'name_ar', 'name_en', 'slug', 'sku', 'barcode',
-    'description_ar', 'description_en', 'active_ingredient', 'fda_query', 'eg_drug_id', 'eg_data', 'eg_synced_at', 'official_price', 'eg_hash', 'dosage_form', 'strength', 'pack_size',
+    'description_ar', 'description_en', 'description_auto', 'active_ingredient', 'fda_query', 'eg_drug_id', 'eg_data', 'eg_synced_at', 'official_price', 'eg_hash', 'dosage_form', 'strength', 'pack_size',
     'requires_prescription', 'price', 'sale_price', 'sale_ends_at', 'image', 'is_active', 'is_featured',
 ])]
 class Product extends Model
@@ -35,7 +35,18 @@ class Product extends Model
             'eg_data' => 'array',
             'eg_synced_at' => 'datetime',
             'official_price' => 'decimal:2',
+            'description_auto' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // الأدمن عدّل الوصف بإيده → ما يتكتبش فوقه تاني من الدليل
+        static::saving(function (Product $p) {
+            if ($p->exists && $p->isDirty(['description_ar', 'description_en']) && ! $p->isDirty('description_auto')) {
+                $p->description_auto = false;
+            }
+        });
     }
 
     /** السعر الرسمي في مصر (من دليل الأدوية، لو المنتج مربوط) */

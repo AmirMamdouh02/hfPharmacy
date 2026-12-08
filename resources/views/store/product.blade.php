@@ -5,9 +5,20 @@
     $extra = collect([$product->strength, $product->pack_size])->filter()->implode(' ');
     $metaTitle = trim($product->name.' '.($product->strength ?? '')).($product->brand ? ' - '.$product->brand->name : '');
     // الوصف القصير جدًا (أقل من 70 حرف) مش كفاية لجوجل، فبنستخدم الوصف الجاهز
-    $metaDesc = mb_strlen(trim(strip_tags((string) $product->description))) >= 70
-        ? \App\Support\Seo::describe($product->description)
-        : __('store.product_meta', ['name' => $product->name, 'extra' => $extra, 'price' => number_format((float) $product->final_price, 2), 'store' => $storeName]);
+    $price = number_format((float) $product->final_price, 2);
+    $firstUse = app()->getLocale() === 'ar' ? ($product->egUses()[0] ?? null) : null; // الاستخدامات في الدليل بالعربي بس
+    $metaDesc = match (true) {
+        // وصف كتبه الأدمن (الوصف الأوتوماتيك من الدليل بيتساب للجملة اللي تحت لأن فيها السعر)
+        ! $product->description_auto && mb_strlen(trim(strip_tags((string) $product->description))) >= 70 => \App\Support\Seo::describe($product->description),
+        // أدوية الدليل: المادة الفعالة + أول استخدام + السعر (وصف مختلف لكل دوا)
+        $product->active_ingredient || $firstUse => \App\Support\Seo::describe(trim(__('store.drug_meta', [
+            'name' => $product->name, 'active' => $product->active_ingredient ? '('.$product->active_ingredient.')' : '',
+            'use' => $firstUse ? rtrim($firstUse, '.،, ').'.' : '', 'price' => $price, 'store' => $storeName,
+        ]))),
+        default => __('store.product_meta', ['name' => $product->name, 'extra' => $extra, 'price' => $price, 'store' => $storeName]),
+    };
+    $gtin = preg_match('/^(\d{8}|\d{12,14})$/', (string) $product->barcode) ? $product->barcode : null;
+    $isDrug = (bool) ($product->active_ingredient || $product->eg_drug_id);
     $productImages = collect([$product->image_url])->filter()->merge($product->images->map->url)->values();
 @endphp
 @section('title', $metaTitle)
@@ -26,18 +37,27 @@
 @push('jsonld')
     {{ \App\Support\Seo::jsonLd(['@graph' => [
         array_filter([
-            '@type' => 'Product',
+            // الأدوية: Product + Drug علشان المادة الفعالة وحالة الروشتة
+            '@type' => $isDrug ? ['Product', 'Drug'] : 'Product',
+            '@id' => route('store.product', $product->slug).'#product',
             'name' => trim($product->name.' '.($product->strength ?? '')),
+            'alternateName' => app()->getLocale() === 'ar' ? ($product->name_en ?: null) : ($product->name_ar ?: null),
             'description' => $metaDesc,
             'sku' => $product->sku,
+            'gtin' => $gtin,
             'image' => $productImages->all() ?: null,
-            'brand' => $product->brand ? ['@type' => 'Brand', 'name' => $product->brand->name] : null,
+            'brand' => $product->brand ? ['@type' => 'Brand', 'name' => $product->brand->name, 'url' => \App\Support\Seo::localized(route('store.brand', $product->brand->slug))] : null,
             'category' => $product->category->name,
+            'activeIngredient' => $isDrug ? $product->active_ingredient : null,
+            'nonProprietaryName' => $isDrug ? $product->active_ingredient : null,
+            'dosageForm' => $isDrug ? $product->dosage_form : null,
+            'prescriptionStatus' => $isDrug ? ($product->requires_prescription ? 'https://schema.org/PrescriptionOnly' : 'https://schema.org/OTC') : null,
             'offers' => [
                 '@type' => 'Offer',
                 'url' => \App\Support\Seo::localized(route('store.product', $product->slug)),
                 'priceCurrency' => 'EGP',
                 'price' => number_format((float) $product->final_price, 2, '.', ''),
+                'priceValidUntil' => ($product->isOnSale() && $product->sale_ends_at ? $product->sale_ends_at : now()->endOfYear())->toDateString(),
                 'availability' => $product->availableQty() > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                 'itemCondition' => 'https://schema.org/NewCondition',
                 'seller' => ['@type' => 'Organization', 'name' => $storeName],

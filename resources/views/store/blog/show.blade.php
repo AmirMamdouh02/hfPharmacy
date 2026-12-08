@@ -4,6 +4,7 @@
     $storeName = \App\Models\Setting::get('store_name_'.app()->getLocale()) ?: __('admin.brand');
     $author = $post->author?->name ?: __('blog.by_team');
     $url = route('store.blog.show', $post->slug);
+    $storeLogo = \App\Support\ImageField::url(\App\Models\Setting::get('store_logo'));
 @endphp
 
 @section('title', $post->title)
@@ -17,6 +18,10 @@
     <meta property="article:published_time" content="{{ $post->published_at->toAtomString() }}">
     <meta property="article:modified_time" content="{{ $post->updated_at->toAtomString() }}">
     <meta property="article:section" content="{{ __('blog.categories.'.$post->category) }}">
+    <meta property="article:author" content="{{ $author }}">
+    <meta name="author" content="{{ $author }}">
+    <meta name="twitter:label1" content="{{ __('blog.reading_time_label') }}">
+    <meta name="twitter:data1" content="{{ trans_choice('blog.minutes', $post->readingMinutes(), ['count' => $post->readingMinutes()]) }}">
 @endpush
 
 @push('jsonld')
@@ -25,13 +30,16 @@
             '@type' => 'BlogPosting',
             'headline' => \Illuminate\Support\Str::limit($post->title, 110, ''),
             'description' => $post->summary(158),
-            'image' => $post->coverUrl() ?: asset('images/og-default.png'),
+            'image' => [$post->coverUrl() ?: asset('images/og-default.png')],
             'datePublished' => $post->published_at->toAtomString(),
             'dateModified' => $post->updated_at->toAtomString(),
             'inLanguage' => app()->getLocale(),
+            'wordCount' => str_word_count(strip_tags($post->html()), 0, 'ابتثجحخدذرزسشصضطظعغفقكلمنهويىةءأإآؤئ'),
+            'timeRequired' => 'PT'.$post->readingMinutes().'M',
+            'isPartOf' => ['@type' => 'Blog', 'name' => __('blog.title'), 'url' => \App\Support\Seo::localized(route('store.blog'))],
             'articleSection' => __('blog.categories.'.$post->category),
             'author' => ['@type' => $post->author ? 'Person' : 'Organization', 'name' => $author],
-            'publisher' => ['@type' => 'Organization', 'name' => $storeName, 'logo' => ['@type' => 'ImageObject', 'url' => asset('images/apple-touch-icon.png')]],
+            'publisher' => ['@type' => 'Organization', 'name' => $storeName, 'url' => url('/'), 'logo' => ['@type' => 'ImageObject', 'url' => $storeLogo ?: asset('images/apple-touch-icon.png')]],
             'mainEntityOfPage' => \App\Support\Seo::localized($url),
         ]),
         [

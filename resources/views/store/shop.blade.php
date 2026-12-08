@@ -113,6 +113,7 @@
                                         </div>
                                     @endforeach
                                 </div>
+                                <a href="{{ route('store.brands') }}" class="filter-link small mt-1 d-inline-block">{{ __('store.all_brands') }}</a>
                             </div>
                         @endif
 

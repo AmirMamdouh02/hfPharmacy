@@ -189,9 +189,10 @@ class EgDrugs
             return [];
         }
         $parts = preg_split('/(?:^|\s)\d{1,2}\s*[-\.)]\s+/u', $uses, -1, PREG_SPLIT_NO_EMPTY);
-        $parts = array_values(array_filter(array_map(fn ($p) => trim($p, " \t\n\r.،"), $parts)));
+        // preg مش trim: trim بيشتغل بالبايت و"،" بتشارك أول بايت مع أغلب الحروف العربي فكان بيقص أول حرف
+        $parts = array_values(array_filter(array_map(fn ($p) => preg_replace('/^[\s.،]+|[\s.،]+$/u', '', $p), $parts)));
 
-        return count($parts) > 1 ? $parts : [rtrim($uses, '.')];
+        return count($parts) > 1 ? $parts : [preg_replace('/[\s.،]+$/u', '', $uses)];
     }
 
     public static function titleName(string $name): string
@@ -290,22 +291,10 @@ class EgDrugs
         return null;
     }
 
-    /** الشركة → ماركة موجودة عندنا (لو الاسم متطابق) */
+    /** الشركة → ماركتها (وبتتعمل لو مش موجودة) */
     public static function brandId(string $company): ?int
     {
-        $names = collect(explode('>', Str::lower($company)))->map(fn ($c) => trim($c))->filter()->reverse();
-        if ($names->isEmpty()) {
-            return null;
-        }
-        $brands = Brand::where('is_active', true)->get(['id', 'name_en', 'name_ar']);
-        foreach ($names as $name) {
-            $hit = $brands->first(fn ($b) => in_array($name, [Str::lower($b->name_en), Str::lower((string) $b->name_ar)], true));
-            if ($hit) {
-                return $hit->id;
-            }
-        }
-
-        return null;
+        return EgBrands::forCompany($company);
     }
 
     // ===================== HTTP =====================

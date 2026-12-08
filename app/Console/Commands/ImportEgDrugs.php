@@ -42,8 +42,8 @@ class ImportEgDrugs extends Command
         $this->newLine();
 
         Setting::set('eg_drugs_synced_at', now()->toIso8601String());
-        $this->info(sprintf('Added %d, updated %d (%d price changes), unchanged %d, skipped %d.',
-            $stats['created'], $stats['updated'], $stats['repriced'], $stats['unchanged'], $stats['skipped']));
+        $this->info(sprintf('Added %d, updated %d (%d price changes), unchanged %d, skipped %d, new brands %d, descriptions written %d.',
+            $stats['created'], $stats['updated'], $stats['repriced'], $stats['unchanged'], $stats['skipped'], $stats['brands'], $stats['described']));
 
         return self::SUCCESS;
     }

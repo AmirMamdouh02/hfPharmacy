@@ -65,21 +65,23 @@ class SitemapController extends Controller
 
     private function productUrls(int $page): array
     {
-        return Product::visible()->orderBy('id')->select(['id', 'slug', 'updated_at'])
+        return Product::visible()->orderBy('id')->select(['id', 'slug', 'image', 'updated_at'])
             ->skip(($page - 1) * self::PRODUCTS_PER_FILE)->take(self::PRODUCTS_PER_FILE)
             ->toBase()->get()
             ->map(fn ($p) => [
                 'url' => route('store.product', $p->slug),
                 'lastmod' => $p->updated_at ? \Illuminate\Support\Carbon::parse($p->updated_at) : null,
                 'freq' => 'weekly', 'priority' => '0.7',
+                // Google Images
+                'image' => $p->image ? \Illuminate\Support\Facades\Storage::disk('public')->url($p->image) : null,
             ])->all();
     }
 
     private function pageUrls(): array
     {
         $urls = [];
-        $add = function (string $url, $lastmod = null, string $freq = 'weekly', string $priority = '0.6') use (&$urls) {
-            $urls[] = compact('url', 'lastmod', 'freq', 'priority');
+        $add = function (string $url, $lastmod = null, string $freq = 'weekly', string $priority = '0.6', ?string $image = null) use (&$urls) {
+            $urls[] = compact('url', 'lastmod', 'freq', 'priority', 'image');
         };
 
         $add(route('store.home'), null, 'daily', '1.0');
@@ -93,6 +95,7 @@ class SitemapController extends Controller
             ->get(['slug', 'updated_at'])
             ->each(fn ($c) => $add(route('store.category', $c->slug), $c->updated_at, 'daily', '0.8'));
 
+        $add(route('store.brands'), null, 'weekly', '0.6');
         Brand::where('is_active', true)->whereHas('products', fn ($q) => $q->visible())
             ->get(['slug', 'updated_at'])
             ->each(fn ($b) => $add(route('store.brand', $b->slug), $b->updated_at, 'weekly', '0.5'));
@@ -100,8 +103,13 @@ class SitemapController extends Controller
         // المدونة والاستشارات
         $add(route('store.consultations'), null, 'monthly', '0.6');
         $add(route('store.blog'), \App\Models\Post::published()->max('published_at') ? \Illuminate\Support\Carbon::parse(\App\Models\Post::published()->max('published_at')) : null, 'weekly', '0.6');
-        \App\Models\Post::published()->get(['slug', 'updated_at'])
-            ->each(fn ($p) => $add(route('store.blog.show', $p->slug), $p->updated_at, 'monthly', '0.6'));
+        foreach (array_keys(\App\Models\Post::CATEGORIES) as $cat) {
+            if (\App\Models\Post::published()->where('category', $cat)->exists()) {
+                $add(route('store.blog', ['category' => $cat]), null, 'weekly', '0.5');
+            }
+        }
+        \App\Models\Post::published()->get(['slug', 'cover', 'updated_at'])
+            ->each(fn ($p) => $add(route('store.blog.show', $p->slug), $p->updated_at, 'monthly', '0.7', $p->coverUrl()));
 
         // الدليل حسب المشكلة + الحاسبات
         $add(route('store.guide'), null, 'weekly', '0.7');

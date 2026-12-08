@@ -123,7 +123,7 @@ class EgDrugCatalog
     }
 
     /**
-     * @return array{created:int, updated:int, repriced:int, unchanged:int, skipped:int}
+     * @return array{created:int, updated:int, repriced:int, unchanged:int, skipped:int, brands:int}
      */
     public function import(string $csv, bool $create = true, int $limit = 0, ?callable $progress = null): array
     {
@@ -131,9 +131,6 @@ class EgDrugCatalog
         $stats = ['created' => 0, 'updated' => 0, 'repriced' => 0, 'unchanged' => 0, 'skipped' => 0];
 
         $categories = $this->categories();
-        $brands = Brand::get(['id', 'name_en', 'name_ar'])
-            ->flatMap(fn ($b) => [Str::lower($b->name_en) => $b->id, Str::lower((string) $b->name_ar) => $b->id])
-            ->filter(fn ($id, $k) => $k !== '')->all();
 
         // المنتجات المربوطة بالفعل (منها المحذوفة علشان ما نرجّعهاش تاني)
         $existing = [];
@@ -203,7 +200,7 @@ class EgDrugCatalog
 
                     continue;
                 }
-                $batch[] = $this->newProduct($drug, $hash, $categories, $brands, $slugs, $skus, $now);
+                $batch[] = $this->newProduct($drug, $hash, $categories, $slugs, $skus, $now);
                 if (count($batch) >= self::CHUNK) {
                     $stats['created'] += $this->insert($batch);
                     $batch = [];
@@ -218,10 +215,15 @@ class EgDrugCatalog
         fclose($handle);
         $stats['created'] += $this->insert($batch);
 
+        // كل شركة ماركة، والمنتجات الجديدة تاخد ماركة شركتها
+        $stats['brands'] = EgBrands::sync()['brands'];
+        // وصف عربي/إنجليزي للي ملوش وصف (أو وصفه أوتوماتيك وبياناته اتغيّرت)
+        $stats['described'] = EgDescriptions::fill();
+
         return $stats;
     }
 
-    private function newProduct(array $d, string $hash, array $categories, array $brands, array &$slugs, array &$skus, $now): array
+    private function newProduct(array $d, string $hash, array $categories, array &$slugs, array &$skus, $now): array
     {
         $nameEn = Str::limit(EgDrugs::titleName($d['name'] ?: $d['arabic']), 250, '');
         $nameAr = Str::limit($d['arabic'] ?: $nameEn, 250, '');
@@ -238,17 +240,9 @@ class EgDrugCatalog
         }
         $skus[$sku] = true;
 
-        $brandId = null;
-        foreach (array_reverse(array_map('trim', explode('>', Str::lower($d['company'])))) as $company) {
-            if ($company !== '' && isset($brands[$company])) {
-                $brandId = $brands[$company];
-                break;
-            }
-        }
-
         return [
             'category_id' => $categories[self::categorySlug($d['category'], $d['name'])],
-            'brand_id' => $brandId,
+            'brand_id' => null, // EgBrands::sync() بعد الإضافة
             'name_ar' => $nameAr,
             'name_en' => $nameEn,
             'slug' => $slug,

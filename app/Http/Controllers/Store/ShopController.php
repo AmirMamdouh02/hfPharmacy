@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ShopController extends Controller
 {
@@ -52,11 +53,12 @@ class ShopController extends Controller
 
         $products = $query->paginate(16)->withQueryString();
 
-        // الماركات المتاحة في القسم الحالي (للفلتر)
-        $brands = Brand::where('is_active', true)
-            ->whereHas('products', fn ($q) => $q->visible()
-                ->when($category, fn ($c) => $c->whereIn('category_id', $category->children()->pluck('id')->push($category->id))))
-            ->orderBy('name_en')->get();
+        // أكتر الماركات في القسم الحالي (للفلتر) + اللي متعلّم عليها
+        $selected = array_map('intval', (array) ($filters['brand'] ?? []));
+        $brands = Brand::popular(30, $category ? $category->children()->pluck('id')->push($category->id) : null);
+        if ($missing = array_diff($selected, $brands->pluck('id')->all())) {
+            $brands = Brand::where('is_active', true)->whereIn('id', $missing)->get()->concat($brands);
+        }
 
         return view('store.shop', [
             'products' => $products,
@@ -78,6 +80,33 @@ class ShopController extends Controller
     public function brand(Request $request, Brand $brand): View
     {
         return $this->index($request, null, $brand);
+    }
+
+    /** كل الماركات: الأشهر، أو حرف معيّن، أو بحث */
+    public function brands(Request $request): View
+    {
+        $q = trim((string) $request->query('q'));
+        $letter = mb_strtoupper(mb_substr((string) $request->query('letter'), 0, 1));
+        $counts = Brand::visibleCounts();
+        $first = fn (Brand $b) => ctype_alpha($c = strtoupper(substr($b->name_en, 0, 1))) ? $c : '#';
+
+        $all = Brand::where('is_active', true)->whereIn('id', array_keys($counts))
+            ->orderBy('name_en')->get(['id', 'name_en', 'name_ar', 'slug', 'logo'])
+            ->each(fn (Brand $b) => $b->products_total = $counts[$b->id]);
+
+        $list = match (true) {
+            $q !== '' => $all->filter(fn (Brand $b) => Str::contains($b->name_en, $q, true) || Str::contains((string) $b->name_ar, $q, true)),
+            $letter !== '' => $all->filter(fn (Brand $b) => $first($b) === $letter),
+            default => $all->sortByDesc('products_total')->take(60),
+        };
+
+        return view('store.brands', [
+            'brands' => $list->values(),
+            'letters' => $all->map($first)->unique()->sort()->values(),
+            'total' => $all->count(),
+            'q' => $q,
+            'letter' => $letter,
+        ]);
     }
 
     /** اقتراحات البحث وإنت بتكتب */

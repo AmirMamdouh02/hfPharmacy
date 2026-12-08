@@ -153,4 +153,64 @@ class SeoTest extends TestCase
         $this->get('/product/panadol-extra')->assertOk()
             ->assertSee('href="'.url('/product/panadol-extra').'?lang=en"', false);
     }
+
+    public function test_drug_page_gets_its_own_description_and_drug_schema(): void
+    {
+        $this->product->update([
+            'active_ingredient' => 'Paracetamol', 'dosage_form' => 'Tablet', 'barcode' => '6221000003295', 'requires_prescription' => false,
+            'eg_data' => ['uses' => 'تسكين الصداع وآلام الأسنان. خافض للحرارة.'],
+        ]);
+
+        $html = $this->get('/product/panadol-extra')->assertOk()->getContent();
+        $this->assertStringContainsString('<meta name="description" content="بنادول إكسترا (Paracetamol) بسعر 54.00 ج.م في صيدليات H&amp;F. تسكين الصداع وآلام الأسنان.', $html);
+
+        $product = collect($this->jsonLd($html))->pluck('@graph')->flatten(1)->first(fn ($n) => $n['@type'] === ['Product', 'Drug']);
+        $this->assertSame('Paracetamol', $product['activeIngredient']);
+        $this->assertSame('https://schema.org/OTC', $product['prescriptionStatus']);
+        $this->assertSame('6221000003295', $product['gtin']);
+        $this->assertSame(url('/brand/gsk'), $product['brand']['url']);
+        $this->assertNotEmpty($product['offers']['priceValidUntil']);
+
+        // الإنجليزي من غير الاستخدامات العربي
+        $en = $this->get('/product/panadol-extra?lang=en')->getContent();
+        $this->assertStringContainsString('content="Panadol Extra (Paracetamol) for EGP 54.00', $en);
+        preg_match('/<meta name="description" content="([^"]*)">/', $en, $m);
+        $this->assertStringNotContainsString('تسكين', $m[1]);
+    }
+
+    public function test_blog_categories_and_brand_letters_are_indexable_but_searches_are_not(): void
+    {
+        $post = \App\Models\Post::create([
+            'title_ar' => 'نصايح للبشرة', 'title_en' => 'Skin tips', 'slug' => 'skin-tips', 'category' => 'skincare',
+            'body_ar' => 'اشرب مية كتير.', 'body_en' => 'Drink water.', 'is_published' => true, 'published_at' => now()->subDay(),
+        ]);
+
+        $html = $this->get('/blog?category=skincare')->assertOk()->getContent();
+        $this->assertStringContainsString('<link rel="canonical" href="'.url('/blog').'?category=skincare">', $html);
+        $this->assertStringContainsString('content="index, follow', $html);
+
+        $this->get('/blog?q=x')->assertSee('<meta name="robots" content="noindex, follow">', false);
+        $this->get('/brands?letter=G')->assertSee('<link rel="canonical" href="'.url('/brands').'?letter=G">', false);
+        $this->get('/brands?q=gsk')->assertSee('<meta name="robots" content="noindex, follow">', false)
+            ->assertSee('<link rel="canonical" href="'.url('/brands').'">', false);
+
+        $article = $this->get('/blog/skin-tips')->assertOk()->assertSee('<meta name="author"', false)->getContent();
+        $node = collect($this->jsonLd($article))->pluck('@graph')->flatten(1)->firstWhere('@type', 'BlogPosting');
+        $this->assertSame('Blog', $node['isPartOf']['@type']);
+        $this->assertGreaterThan(0, $node['wordCount']);
+
+        $xml = $this->get('/sitemap.xml')->getContent();
+        $this->assertStringContainsString('<loc>'.url('/brands').'</loc>', $xml);
+        $this->assertStringContainsString('<loc>'.url('/blog').'?category=skincare</loc>', $xml);
+        $this->assertStringContainsString('<loc>'.url('/blog/skin-tips').'</loc>', $xml);
+    }
+
+    public function test_sitemap_lists_product_images(): void
+    {
+        $this->product->update(['image' => 'products/panadol.jpg']);
+
+        $this->get('/sitemap.xml')->assertOk()
+            ->assertSee('xmlns:image=', false)
+            ->assertSee('<image:loc>'.\Illuminate\Support\Facades\Storage::disk('public')->url('products/panadol.jpg').'</image:loc>', false);
+    }
 }

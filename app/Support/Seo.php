@@ -17,6 +17,9 @@ class Seo
     /** query params اللي ليها معنى في اللينك الأساسي */
     private const KEEP = ['page'];
 
+    /** params بتعمل صفحة مستقلة مفيدة في روت معيّن (قسم المدونة، حرف الماركات) */
+    private const KEEP_ON = ['store.blog' => ['category'], 'store.brands' => ['letter']];
+
     /** الروتس اللي ما ينفعش تظهر في جوجل */
     private const PRIVATE_ROUTES = [
         'store.account*', 'store.cart*', 'store.checkout*', 'store.login*', 'store.register*',
@@ -31,7 +34,13 @@ class Seo
         $request ??= request();
         $locale ??= app()->getLocale();
 
-        $params = array_intersect_key($request->query(), array_flip(self::KEEP));
+        $keep = self::KEEP;
+        foreach (self::KEEP_ON as $route => $extra) {
+            if ($request->routeIs($route)) {
+                $keep = [...$extra, ...$keep];
+            }
+        }
+        $params = array_filter(array_intersect_key($request->query(), array_flip($keep)), fn ($v) => is_string($v) && $v !== '');
         if (isset($params['page']) && (int) $params['page'] <= 1) {
             unset($params['page']);
         }
@@ -79,6 +88,10 @@ class Seo
         }
         if ($request->routeIs('store.shop', 'store.category', 'store.brand')
             && count(array_intersect(array_keys($request->query()), self::FILTERS)) > 0) {
+            return 'noindex, follow';
+        }
+        // نتايج البحث في الماركات والمدونة
+        if ($request->routeIs('store.brands', 'store.blog') && $request->filled('q')) {
             return 'noindex, follow';
         }
 

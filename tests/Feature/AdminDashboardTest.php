@@ -77,6 +77,15 @@ class AdminDashboardTest extends TestCase
             ->assertSee(__('admin.all_branches'));
     }
 
+    public function test_deleted_products_drop_out_of_low_stock(): void
+    {
+        $this->maadiOnly->delete(); // soft delete، ومخزونه لسه موجود
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('NasrProduct')->assertViewHas('lowStockCount', 1);
+    }
+
     public function test_pharmacist_sees_only_own_branch(): void
     {
         $pharmacist = User::factory()->create(['role' => 'pharmacist', 'branch_id' => $this->nasr->id]);

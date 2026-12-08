@@ -35,7 +35,8 @@ class Stock extends Pivot
     /** كمية أقل من أو تساوي حد التنبيه (شامل الصفر) — بيستخدمه الداشبورد */
     public function scopeLow(Builder $query): Builder
     {
-        return $query->whereColumn('quantity', '<=', 'low_stock_threshold');
+        // من غير مخزون المنتجات المحذوفة
+        return $query->whereColumn('quantity', '<=', 'low_stock_threshold')->whereHas('product');
     }
 
     public const CONDITIONS = ['low', 'out', 'expiring', 'expired'];

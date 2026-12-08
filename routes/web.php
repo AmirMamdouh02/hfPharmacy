@@ -39,6 +39,7 @@ Route::name('store.')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::get('shop', [ShopController::class, 'index'])->name('shop');
     Route::get('category/{category:slug}', [ShopController::class, 'category'])->name('category');
+    Route::get('brands', [ShopController::class, 'brands'])->name('brands');
     Route::get('brand/{brand:slug}', [ShopController::class, 'brand'])->name('brand');
     Route::get('search/suggest', [ShopController::class, 'suggest'])->name('search.suggest')->middleware('throttle:60,1');
     Route::get('product/{slug}', [StoreProductController::class, 'show'])->name('product');

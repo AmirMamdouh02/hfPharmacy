@@ -40,7 +40,7 @@ class HomeController extends Controller
             'bestSellers' => $base()
                 ->withSum(['orderItems as sold' => fn ($q) => $q->whereHas('order', fn ($o) => $o->whereIn('status', ['confirmed', 'processing', 'shipped', 'delivered']))], 'quantity')
                 ->orderByDesc('sold')->limit(10)->get(),
-            'brands' => Brand::where('is_active', true)->whereHas('products', fn ($q) => $q->visible())->orderBy('name_en')->get(),
+            'brands' => Brand::popular(18),
             'branches' => Branch::where('is_active', true)->orderBy('id')->get(),
             // أرقام حقيقية للهيرو
             'heroStats' => [

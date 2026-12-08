@@ -309,4 +309,90 @@ class EgDrugsTest extends TestCase
         $this->assertSame(9560, $advance->refresh()->eg_drug_id);
         $this->assertSame('بانادول ادفانس 500مجم 24 قرص', $advance->eg_data['arabic']);
     }
+
+    public function test_every_company_becomes_a_brand_of_its_owner(): void
+    {
+        $pain = Category::create(['name_ar' => 'مسكنات', 'name_en' => 'Pain', 'slug' => 'pain-relief']);
+        $gsk = Brand::create(['name_ar' => 'جي إس كي', 'name_en' => 'GSK', 'slug' => 'gsk']);
+        $mine = Brand::create(['name_ar' => 'ماركتي', 'name_en' => 'Mine', 'slug' => 'mine']);
+        $row = fn ($id, $company, $extra = []) => $extra + ['id' => $id, 'name' => "drug $id 500mg 20 tabs", 'arabic' => "دواء $id", 'company' => $company, 'price' => '20', 'description' => 'analgesic'];
+        // منتج الأدمن اختار ماركته: ما تتغيّرش
+        $this->product(['eg_drug_id' => 7, 'brand_id' => $mine->id, 'eg_data' => ['price' => 20]]);
+
+        $this->artisan('drugs:import-eg', ['--file' => $this->csv([
+            $row(1, 'alexandria > glaxo smithkline'),          // تصنيع لحساب GSK → GSK
+            $row(2, 'bioderma laboratories - france > biotech egypt'), // مستورد → الماركة الأصلية
+            $row(3, 'acme labs > biotech egypt'),
+            $row(4, 'glaxo smithkline'),                       // GSK بيظهر لوحده كمان، يعني مش وكيل
+            $row(5, 'eipico.'),
+            $row(6, 'company'),                                // مفيش شركة
+            $row(7, 'pharco'),
+        ])])->assertSuccessful()->expectsOutputToContain('new brands');
+
+        $brandOf = fn ($id) => Product::where('eg_drug_id', $id)->first()->brand?->name_en;
+        $this->assertSame('GSK', $brandOf(1));
+        $this->assertSame('Bioderma Laboratories', $brandOf(2));
+        $this->assertSame('Acme Labs', $brandOf(3));
+        $this->assertSame('EIPICO', $brandOf(5));
+        $this->assertNull($brandOf(6));
+        $this->assertSame('Mine', $brandOf(7));
+        $this->assertSame(0, Brand::where('name_en', 'like', '%biotech%')->count()); // الوكيل مش ماركة
+
+        // صفحة كل الماركات + الحروف + البحث
+        Product::query()->update(['category_id' => $pain->id]);
+        $this->get(route('store.brands'))->assertOk()->assertSee('جي إس كي')->assertSee('Bioderma Laboratories')->assertSee('EIPICO');
+        $this->get(route('store.brands', ['letter' => 'B']))->assertOk()->assertSee('Bioderma Laboratories')->assertDontSee('EIPICO');
+        $this->get(route('store.brands', ['q' => 'acme']))->assertOk()->assertSee('Acme Labs')->assertDontSee('Bioderma Laboratories');
+        $this->get(route('store.home'))->assertOk()->assertSee(route('store.brands'));
+        $this->get(route('store.category', 'pain-relief'))->assertOk()->assertSee('Acme Labs');
+        $this->get(route('store.brand', Brand::where('name_en', 'Acme Labs')->value('slug')))->assertOk()->assertSee('دواء 3', false);
+    }
+
+    public function test_import_writes_arabic_and_english_descriptions_from_the_data(): void
+    {
+        foreach (['pain-relief' => 'مسكنات', 'antibiotics' => 'مضادات', 'personal-care' => 'عناية'] as $slug => $ar) {
+            Category::create(['name_ar' => $ar, 'name_en' => $slug, 'slug' => $slug]);
+        }
+        $rows = $this->catalogRows();
+        // الاستخدامات فقرة واحدة، وفيها اسم دوا تاني بيتشرح بيه
+        $rows[2]['uses'] = 'أوجمنتين (Augmentin) هو مضاد حيوي قوي. يستخدم أوجمنتين لعلاج التهابات الحلق. التهابات المسالك البولية.';
+        $rows[2]['units'] = '10';
+        $this->artisan('drugs:import-eg', ['--file' => $this->csv($rows)])->assertSuccessful();
+
+        $cipro = Product::where('eg_drug_id', 50)->firstOrFail();
+        $this->assertTrue($cipro->description_auto);
+        $this->assertStringContainsString('سيبروفار 500 مجم من إنتاج', $cipro->description_ar);
+        $this->assertStringContainsString('والمادة الفعالة فيه Ciprofloxacin', $cipro->description_ar);
+        $this->assertStringContainsString('مضاد حيوي بيُستخدم لعلاج العدوى البكتيرية', $cipro->description_ar);
+        $this->assertStringContainsString("• يستخدم الدوا ده لعلاج التهابات الحلق.
+• التهابات المسالك البولية.", $cipro->description_ar);
+        $this->assertStringNotContainsString('أوجمنتين', $cipro->description_ar);
+        $this->assertStringContainsString('دوا بروشتة', $cipro->description_ar);
+        $this->assertStringContainsString('An antibiotic used to treat bacterial infections', $cipro->description_en);
+        $this->assertStringContainsString('Prescription medicine', $cipro->description_en);
+
+        // منتج عناية من غير تصنيف: وصف عام بالقسم وملاحظة عناية مش دوا
+        $shampoo = Product::where('eg_drug_id', 51)->firstOrFail();
+        $this->assertStringContainsString('من منتجات قسم عناية', $shampoo->description_ar);
+        $this->assertStringContainsString('جرّبه الأول على جزء صغير', $shampoo->description_ar);
+
+        // الأدمن عدّل الوصف → التحديث اليومي ما يكتبش فوقه
+        $cipro->update(['description_ar' => 'وصف الأدمن']);
+        $this->assertFalse($cipro->refresh()->description_auto);
+        $this->artisan('drugs:describe-eg')->assertSuccessful();
+        $this->assertSame('وصف الأدمن', $cipro->refresh()->description_ar);
+
+        // صفحة المنتج بتعرض الوصف، والـ meta description بتفضل جملة السعر للوصف الأوتوماتيك
+        $html = $this->get(route('store.product', $shampoo->slug))->assertOk()->assertSee('من منتجات قسم عناية')->getContent();
+        preg_match('/<meta name="description" content="([^"]*)">/', $html, $m);
+        $this->assertStringContainsString('بسعر 120.00 ج.م', $m[1]);
+        $this->assertStringNotContainsString('من منتجات قسم', $m[1]);
+    }
+
+    public function test_uses_are_split_safely_for_arabic_text(): void
+    {
+        // trim بالبايت كان بيقص أول حرف عربي بعد الترقيم
+        $this->assertSame(['تفتيح وتبييض لون البشرة', 'إزالة الكلف'], EgDrugs::usesList('1- تفتيح وتبييض لون البشرة . 2- إزالة الكلف.'));
+        $this->assertSame(['تخفيف الصداع', 'يقلل الحرارة'], \App\Services\DrugInfo\EgDescriptions::uses('تخفيف الصداع. يقلل الحرارة.'));
+    }
 }
