@@ -232,7 +232,7 @@
             @foreach ($brands as $brand)
                 <a href="{{ route('store.brand', $brand->slug) }}" class="brand-chip">
                     @if ($brand->logo_url)
-                        <img src="{{ $brand->logo_url }}" alt="{{ $brand->name }}">
+                        <img src="{{ $brand->logo_url }}" alt="{{ $brand->name }}" loading="lazy" decoding="async">
                     @else
                         {{ $brand->name }}
                     @endif

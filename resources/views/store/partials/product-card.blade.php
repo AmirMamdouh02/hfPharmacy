@@ -10,7 +10,7 @@
 <div class="product-card {{ $inStock ? '' : 'is-out' }}">
     <a href="{{ $url }}" class="product-media" tabindex="-1" aria-hidden="true">
         @if ($product->image_url)
-            <img src="{{ $product->image_url }}" alt="" loading="lazy">
+            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy" decoding="async" width="300" height="300">
         @else
             <span class="product-placeholder is-art">{!! \App\Support\ProductArt::svg($product) !!}</span>
         @endif

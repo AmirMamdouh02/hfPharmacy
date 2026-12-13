@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
@@ -144,10 +145,38 @@ class Product extends Model
     /** المنتجات اللي تظهر في المتجر: مفعّلة + قسمها مفعّل (+ الأب) + الماركة مفعّلة أو مفيش */
     public function scopeVisible(Builder $query): Builder
     {
+        // WHERE IN على جداول صغيرة (أقسام وماركات) بدل whereHas: أسرع بكتير على 27 ألف منتج
+        $categories = DB::table('categories as vc')->leftJoin('categories as vp', 'vp.id', '=', 'vc.parent_id')
+            ->where('vc.is_active', true)
+            ->where(fn ($p) => $p->whereNull('vc.parent_id')->orWhere('vp.is_active', true))
+            ->select('vc.id');
+
         return $query->where('products.is_active', true)
-            ->whereHas('category', fn ($c) => $c->where('is_active', true)
-                ->where(fn ($p) => $p->whereNull('parent_id')->orWhereHas('parent', fn ($pp) => $pp->where('is_active', true))))
-            ->where(fn ($b) => $b->whereNull('brand_id')->orWhereHas('brand', fn ($bb) => $bb->where('is_active', true)));
+            ->whereIn('products.category_id', $categories)
+            ->where(fn ($b) => $b->whereNull('products.brand_id')
+                ->orWhereIn('products.brand_id', DB::table('brands')->where('is_active', true)->select('id')));
+    }
+
+    /**
+     * ترتيب القوايم من غير ما نحسب subquery لكل منتج: بنعمل join على جدول مجمّع صغير
+     * (المخزون المتاح av.qty، والمبيعات sd.sold) ونرتّب بيه.
+     */
+    public function scopeJoinListingStats(Builder $query, bool $withSold = false): Builder
+    {
+        $avail = DB::table('branch_product')
+            ->join('branches', 'branches.id', '=', 'branch_product.branch_id')
+            ->where('branches.is_active', true)
+            ->where(fn ($e) => $e->whereNull('branch_product.expiry_date')->orWhereDate('branch_product.expiry_date', '>=', today()))
+            ->groupBy('branch_product.product_id')
+            ->selectRaw('branch_product.product_id AS pid, MAX(branch_product.quantity) AS qty');
+        $query->leftJoinSub($avail, 'av', 'av.pid', '=', 'products.id');
+
+        if ($withSold) {
+            $sold = DB::table('order_items')->groupBy('product_id')->selectRaw('product_id AS pid, SUM(quantity) AS sold');
+            $query->leftJoinSub($sold, 'sd', 'sd.pid', '=', 'products.id');
+        }
+
+        return $query;
     }
 
     /**

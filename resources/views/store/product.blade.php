@@ -101,7 +101,7 @@
             <div class="pd-gallery">
                 <div class="pd-main">
                     @if ($images->isNotEmpty())
-                        <img src="{{ $images->first() }}" alt="{{ $product->name }}" id="pd-main-img">
+                        <img src="{{ $images->first() }}" alt="{{ $product->name }}" id="pd-main-img" fetchpriority="high" width="600" height="600">
                     @else
                         <span class="product-placeholder big is-art">{!! \App\Support\ProductArt::svg($product) !!}</span>
                     @endif
@@ -115,7 +115,7 @@
                 @if ($images->count() > 1)
                     <div class="pd-thumbs">
                         @foreach ($images as $img)
-                            <button type="button" class="pd-thumb {{ $loop->first ? 'active' : '' }}" data-img="{{ $img }}"><img src="{{ $img }}" alt=""></button>
+                            <button type="button" class="pd-thumb {{ $loop->first ? 'active' : '' }}" data-img="{{ $img }}"><img src="{{ $img }}" alt="{{ $product->name }}" loading="lazy" decoding="async"></button>
                         @endforeach
                     </div>
                 @endif
@@ -286,7 +286,7 @@
                     <label class="together-item">
                         <input type="checkbox" value="{{ $tp->id }}" data-price="{{ (float) $tp->final_price }}" checked @if (! $i) disabled @endif>
                         <span class="ti-media">
-                            @if ($tp->image_url)<img src="{{ $tp->image_url }}" alt="">@else<i class="bi {{ $tp->category->icon ?? $tp->category->parent?->icon ?? 'bi-capsule' }}"></i>@endif
+                            @if ($tp->image_url)<img src="{{ $tp->image_url }}" alt="{{ $tp->name }}" loading="lazy" decoding="async">@else<i class="bi {{ $tp->category->icon ?? $tp->category->parent?->icon ?? 'bi-capsule' }}"></i>@endif
                         </span>
                         <span class="ti-name">{{ $i ? '' : __('store.this_item').': ' }}{{ $tp->name }}</span>
                         <span class="ti-price">{{ number_format((float) $tp->final_price, 2) }} {{ __('admin.currency') }}</span>

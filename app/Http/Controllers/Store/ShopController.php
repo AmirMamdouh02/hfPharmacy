@@ -25,7 +25,7 @@ class ShopController extends Controller
         $sort = in_array($filters['sort'] ?? null, self::SORTS, true) ? $filters['sort'] : 'popular';
         $term = trim((string) ($filters['q'] ?? ''));
 
-        $query = Product::visible()->withAvailability()->with(['category.parent', 'brand'])
+        $query = Product::visible()->joinListingStats($sort === 'popular')
             ->when($category, function (Builder $q) use ($category) {
                 $ids = $category->children()->where('is_active', true)->pluck('id')->push($category->id);
                 $q->whereIn('category_id', $ids);
@@ -41,17 +41,22 @@ class ShopController extends Controller
                 ->whereHas('branch', fn ($b) => $b->where('is_active', true))));
 
         // المتوفر الأول (الدليل فيه آلاف الأصناف من غير مخزون)، وبعدين الترتيب اللي العميل اختاره
-        $query->orderByRaw('COALESCE(available_qty, 0) > 0 DESC');
+        $query->orderByRaw('COALESCE(av.qty, 0) > 0 DESC');
 
         match ($sort) {
-            'newest' => $query->latest('products.id'),
-            'price_asc' => $query->orderByRaw('COALESCE(sale_price, price) ASC'),
-            'price_desc' => $query->orderByRaw('COALESCE(sale_price, price) DESC'),
-            'discount' => $query->orderByRaw('CASE WHEN sale_price IS NULL THEN 0 ELSE (price - sale_price) / price END DESC'),
-            default => $query->withSum('orderItems as sold', 'quantity')->orderByDesc('is_featured')->orderByDesc('sold'),
+            'newest' => $query,
+            'price_asc' => $query->orderByRaw('COALESCE(products.sale_price, products.price) ASC'),
+            'price_desc' => $query->orderByRaw('COALESCE(products.sale_price, products.price) DESC'),
+            'discount' => $query->orderByRaw('CASE WHEN products.sale_price IS NULL THEN 0 ELSE (products.price - products.sale_price) / products.price END DESC'),
+            default => $query->orderByDesc('products.is_featured')->orderByRaw('COALESCE(sd.sold, 0) DESC'),
         };
+        $query->orderByDesc('products.id'); // ترتيب ثابت بين الصفحات
 
-        $products = $query->paginate(16)->withQueryString();
+        // بنرتّب ونقسّم الصفحات على الـ id بس (أخف بكتير من ترتيب صفوف كاملة)، وبعدين نجيب الـ 16 منتج
+        $products = $query->paginate(16, ['products.id'])->withQueryString();
+        $ids = $products->getCollection()->pluck('id')->all();
+        $products->setCollection(Product::withAvailability()->with(['category.parent', 'brand'])->whereKey($ids)->get()
+            ->sortBy(fn (Product $p) => array_search($p->id, $ids, true))->values());
 
         // أكتر الماركات في القسم الحالي (للفلتر) + اللي متعلّم عليها
         $selected = array_map('intval', (array) ($filters['brand'] ?? []));
@@ -149,7 +154,8 @@ class ShopController extends Controller
             ->orWhere('active_ingredient', 'like', $like)
             ->orWhere('sku', $term)
             ->orWhere('barcode', $term)
-            ->orWhereHas('brand', fn ($b) => $b->where('name_ar', 'like', $like)->orWhere('name_en', 'like', $like)));
+            // IN على الماركات المطابقة (جدول صغير) بدل whereHas لكل منتج
+            ->orWhereIn('products.brand_id', Brand::query()->where(fn ($b) => $b->where('name_ar', 'like', $like)->orWhere('name_en', 'like', $like))->select('id')));
     }
 
     private function escape(string $term): string

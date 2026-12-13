@@ -3,7 +3,7 @@
 <article class="post-card {{ $big ? 'big' : '' }}">
     <a href="{{ $url }}" class="post-cover" tabindex="-1" aria-hidden="true">
         @if ($post->coverUrl())
-            <img src="{{ $post->coverUrl() }}" alt="" loading="lazy">
+            <img src="{{ $post->coverUrl() }}" alt="{{ $post->title }}" loading="lazy" decoding="async">
         @else
             <span class="post-cover-art cat-{{ $post->category }}"><i class="bi {{ \App\Models\Post::CATEGORIES[$post->category] ?? 'bi-journal-text' }}"></i></span>
         @endif

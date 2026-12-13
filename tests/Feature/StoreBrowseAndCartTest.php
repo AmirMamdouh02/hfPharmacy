@@ -121,6 +121,33 @@ class StoreBrowseAndCartTest extends TestCase
         $this->assertSame(['RxOnly', 'OnSale', 'OutOfStock'], $names($this->get('/shop?min=50&max=150&sort=price_asc')));
     }
 
+    public function test_popular_sort_puts_in_stock_featured_and_best_sellers_first_and_hides_inactive(): void
+    {
+        $this->product('OutOfStock', [], []);
+        $this->product('Plain', [], ['nasr' => 5]);
+        $seller = $this->product('Seller', [], ['nasr' => 5]);
+        $this->product('Featured', ['is_featured' => true], ['nasr' => 5]);
+        $order = \App\Models\Order::create(['user_id' => \App\Models\User::factory()->create()->id, 'branch_id' => $this->nasr->id, 'status' => 'delivered',
+            'customer_name' => 'x', 'customer_phone' => '010', 'subtotal' => 300, 'total' => 300]);
+        \App\Models\OrderItem::create(['order_id' => $order->id, 'product_id' => $seller->id, 'product_name' => 'Seller', 'unit_price' => 100, 'quantity' => 3, 'total' => 300]);
+
+        $offBrand = Brand::create(['name_ar' => 'قديمة', 'name_en' => 'Old', 'slug' => 'old', 'is_active' => false]);
+        $this->product('HiddenBrand', ['brand_id' => $offBrand->id], ['nasr' => 5]);
+        $offParent = Category::create(['name_ar' => 'مقفول', 'name_en' => 'Closed', 'slug' => 'closed', 'is_active' => false]);
+        $child = Category::create(['parent_id' => $offParent->id, 'name_ar' => 'فرعي', 'name_en' => 'Child', 'slug' => 'child']);
+        $this->product('HiddenCategory', ['category_id' => $child->id], ['nasr' => 5]);
+        $this->product('NoBrand', ['brand_id' => null], ['nasr' => 5]);
+
+        $names = $this->get('/shop')->assertOk()->viewData('products')->pluck('name_en')->all();
+
+        $this->assertSame(['Featured', 'Seller'], array_slice($names, 0, 2));
+        $this->assertSame('OutOfStock', end($names));
+        $this->assertContains('NoBrand', $names);
+        $this->assertNotContains('HiddenBrand', $names);
+        $this->assertNotContains('HiddenCategory', $names);
+        $this->assertSame(5, $this->get('/shop')->viewData('products')->total());
+    }
+
     public function test_search_suggest_json(): void
     {
         $this->product('Panadol Advance', [], ['nasr' => 3]);

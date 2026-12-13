@@ -46,9 +46,11 @@ class Brand extends Model
     {
         $counts = $categoryIds === null
             ? collect(self::visibleCounts())->sortDesc()->take($limit)
-            : Product::visible()->whereNotNull('brand_id')->whereIn('category_id', $categoryIds)
-                ->groupBy('brand_id')->selectRaw('brand_id, COUNT(*) AS n')
-                ->orderByDesc('n')->limit($limit)->pluck('n', 'brand_id');
+            : collect(\Illuminate\Support\Facades\Cache::remember(
+                'store.brand_counts.'.md5(collect($categoryIds)->sort()->implode(',').'|'.$limit), 600,
+                fn () => Product::visible()->whereNotNull('brand_id')->whereIn('category_id', $categoryIds)
+                    ->groupBy('brand_id')->selectRaw('brand_id, COUNT(*) AS n')
+                    ->orderByDesc('n')->limit($limit)->pluck('n', 'brand_id')->all()));
 
         return static::whereIn('id', $counts->keys())->get()
             ->each(fn (self $b) => $b->products_total = (int) $counts[$b->id])

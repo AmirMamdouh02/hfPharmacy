@@ -104,6 +104,33 @@ class SeoTest extends TestCase
         $this->assertSame('Mo-Su 00:00-23:59', $org['department'][0]['openingHours']);
     }
 
+    public function test_branch_schema_has_hours_phone_and_map_for_local_search(): void
+    {
+        Branch::create([
+            'name_ar' => 'فرع المعادي', 'name_en' => 'Maadi', 'slug' => 'maadi', 'working_hours' => '09:00 - 03:00', 'phone' => '0223428026',
+            'city_ar' => 'القاهرة', 'city_en' => 'Cairo', 'address_ar' => 'شارع 9', 'address_en' => 'Road 9',
+            'latitude' => 29.96, 'longitude' => 31.25,
+        ]);
+
+        $ld = collect($this->jsonLd($this->get('/branches')->assertOk()->getContent()))->pluck('@graph')->flatten(1);
+        $maadi = $ld->firstWhere('@id', route('store.branches').'#branch-maadi');
+
+        $this->assertSame('Pharmacy', $maadi['@type']);
+        $this->assertSame('+20223428026', $maadi['telephone']);
+        $this->assertSame('09:00', $maadi['openingHoursSpecification'][0]['opens']);
+        $this->assertSame('03:00', $maadi['openingHoursSpecification'][0]['closes']);
+        $this->assertCount(7, $maadi['openingHoursSpecification'][0]['dayOfWeek']);
+        $this->assertStringContainsString('google.com/maps?q=29.96,31.25', $maadi['hasMap']);
+        $this->assertSame(url('/').'#organization', $maadi['parentOrganization']['@id']);
+    }
+
+    public function test_product_cards_use_the_product_name_as_image_alt(): void
+    {
+        $this->product->update(['image' => 'products/panadol.webp']);
+
+        $this->get('/shop')->assertOk()->assertSee('alt="بنادول إكسترا"', false);
+    }
+
     public function test_faq_page_has_faq_schema(): void
     {
         $ld = $this->jsonLd($this->get('/faq')->assertOk()->getContent());

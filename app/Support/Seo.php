@@ -110,11 +110,16 @@ class Seo
     /** بيانات صيدلية لكل فرع (LocalBusiness > Pharmacy) */
     public static function branchSchema(\App\Models\Branch $b, string $storeName): array
     {
+        $url = route('store.branches').'#branch-'.$b->slug;
+        [$opens, $closes] = self::branchHours($b->working_hours);
+
         return array_filter([
             '@type' => 'Pharmacy',
+            '@id' => $url,
             'name' => $storeName.' - '.$b->name,
-            'url' => route('store.page', 'contact'),
-            'telephone' => $b->phone,
+            'url' => $url,
+            'image' => ImageField::url(\App\Models\Setting::get('store_logo')) ?: asset('images/apple-touch-icon.png'),
+            'telephone' => self::phone($b->phone),
             'address' => array_filter([
                 '@type' => 'PostalAddress',
                 'streetAddress' => $b->address,
@@ -124,9 +129,50 @@ class Seo
             'geo' => $b->latitude && $b->longitude
                 ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $b->latitude, 'longitude' => (float) $b->longitude]
                 : null,
-            'openingHours' => $b->working_hours === '24/7' ? 'Mo-Su 00:00-23:59' : null,
+            'hasMap' => $b->latitude && $b->longitude
+                ? 'https://www.google.com/maps?q='.(float) $b->latitude.','.(float) $b->longitude
+                : null,
+            'openingHours' => $opens ? 'Mo-Su '.$opens.'-'.$closes : null,
+            // لو بيقفل بعد نص الليل (09:00 - 03:00) جوجل بيفهم إن closes في اليوم اللي بعده
+            'openingHoursSpecification' => $opens ? [[
+                '@type' => 'OpeningHoursSpecification',
+                'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                'opens' => $opens,
+                'closes' => $closes,
+            ]] : null,
+            'areaServed' => $b->city,
             'currenciesAccepted' => 'EGP',
+            'parentOrganization' => ['@id' => url('/').'#organization'],
         ]);
+    }
+
+    /** "24/7" أو "09:00 - 03:00" → [opens, closes] */
+    private static function branchHours(?string $hours): array
+    {
+        $hours = trim((string) $hours);
+        if ($hours === '24/7') {
+            return ['00:00', '23:59'];
+        }
+        if (preg_match('/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/', $hours, $m)) {
+            return [sprintf('%02d:%s', $m[1], $m[2]), sprintf('%02d:%s', $m[3], $m[4])];
+        }
+
+        return [null, null];
+    }
+
+    /** رقم مصري بالصيغة الدولية: 0244292230 → +20244292230 */
+    public static function phone(?string $phone): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+        if ($digits === '') {
+            return null;
+        }
+
+        return match (true) {
+            str_starts_with($digits, '20') && strlen($digits) >= 11 => '+'.$digits,
+            str_starts_with($digits, '0') => '+20'.substr($digits, 1),
+            default => $phone,
+        };
     }
 
     /** لينك بنفس لغة الصفحة الحالية (الإنجليزي بياخد ?lang=en) */

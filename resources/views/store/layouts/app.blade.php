@@ -61,13 +61,21 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    @php
+        $fontUrl = 'https://fonts.googleapis.com/css2?family='.($isRtl ? 'Cairo' : 'Nunito').':wght@400;600;700;800&display=swap';
+    @endphp
+    {{-- خط اللغة الحالية بس، ومن غير ما يوقّف رسم الصفحة --}}
+    <link rel="preload" as="style" href="{{ $fontUrl }}">
+    <link href="{{ $fontUrl }}" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="{{ $fontUrl }}" rel="stylesheet"></noscript>
     @if ($isRtl)
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     @else
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     @endif
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"></noscript>
     <link href="{{ asset('assets/store/css/store.css') }}?v={{ filemtime(public_path('assets/store/css/store.css')) }}" rel="stylesheet">
     @stack('styles')
 </head>
@@ -106,7 +114,7 @@
 
         <a href="{{ route('store.home') }}" class="store-logo d-flex align-items-center gap-2" aria-label="{{ $s['name'] }}">
             @if ($s['logo'])
-                <img src="{{ $s['logo'] }}" alt="{{ $s['name'] }}">
+                <img src="{{ $s['logo'] }}" alt="{{ $s['name'] }}" fetchpriority="high">
             @else
                 <span class="logo-mark"><i class="bi bi-capsule-pill"></i></span>
                 <span class="logo-text">{{ $s['name'] }}<span class="logo-sub d-none d-sm-block">{{ __('store.slide_main_tag') }}</span></span>

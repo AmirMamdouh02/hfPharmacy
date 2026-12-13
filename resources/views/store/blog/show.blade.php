@@ -78,7 +78,7 @@
         <div class="row g-4 justify-content-center">
             <div class="col-lg-8">
                 @if ($post->coverUrl())
-                    <img src="{{ $post->coverUrl() }}" alt="{{ $post->title }}" class="article-cover">
+                    <img src="{{ $post->coverUrl() }}" alt="{{ $post->title }}" class="article-cover" fetchpriority="high">
                 @endif
                 <div class="article-body" dir="auto">{!! $post->html() !!}</div>
 

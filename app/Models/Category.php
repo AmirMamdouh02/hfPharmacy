@@ -39,4 +39,12 @@ class Category extends Model
     {
         return $this->hasMany(Product::class);
     }
+
+    /** عدد المنتجات الظاهرة في كل قسم [category_id => n]، متخزّن 10 دقايق */
+    public static function visibleProductCounts(): array
+    {
+        return \Illuminate\Support\Facades\Cache::remember('store.category_counts', 600, fn () => Product::visible()
+            ->groupBy('category_id')->selectRaw('category_id, COUNT(*) AS n')->pluck('n', 'category_id')
+            ->map(fn ($n) => (int) $n)->all());
+    }
 }
