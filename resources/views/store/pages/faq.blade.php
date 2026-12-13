@@ -6,7 +6,7 @@
 @endphp
 
 @section('title', $title)
-@section('description', $faq['intro'])
+@section('description', $faq['meta'] ?? $faq['intro'])
 
 @push('jsonld')
     {{ \App\Support\Seo::jsonLd([

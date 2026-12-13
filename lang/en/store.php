@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'meta_description' => ':name — order medicines and health products online, delivered from your nearest branch.',
+    'meta_description' => ':name: online pharmacy in Egypt. Order medicines at official prices, plus skincare, vitamins and mother & baby products, delivered from your nearest branch.',
     'menu' => 'Menu',
     'search' => 'Search',
     'search_placeholder' => 'Search medicines, ingredients or products...',
@@ -16,7 +16,7 @@ return [
     'brands_page' => [
         'title' => 'All brands and companies',
         'subtitle' => ':count companies and brands: medicines, care and supplies. Pick a company to see all its products.',
-        'meta' => 'Browse products from :count pharmaceutical and care companies in Egypt and order online.',
+        'meta' => 'Browse products from :count pharmaceutical and care companies in Egypt, local and international, and order online at pharmacy prices with home delivery.',
         'search' => 'Search a company or brand…',
         'letters' => 'Letters',
         'popular' => 'Popular',
@@ -221,6 +221,10 @@ return [
     'product_meta' => ':name :extra for EGP :price at :store. Genuine product, fast home delivery or branch pickup.',
     'drug_meta' => ':name :active for EGP :price at :store, genuine with fast delivery. :use',
     'brand_meta' => 'All genuine :brand products at :store at the best price, delivered to your door.',
+    'brand_title' => ':brand: all genuine products at pharmacy prices',
+    'all_products_title' => 'All products: medicines, skincare and health essentials online',
+    'read_more_blog' => 'Read more on our blog:',
+    'cat_faq' => ':name: frequently asked questions',
     'page_n' => 'Page :n',
     // ===== Hero =====
     'hx_badge' => 'Licensed pharmacy · :count branches near you',

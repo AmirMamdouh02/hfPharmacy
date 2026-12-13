@@ -5,6 +5,8 @@ return [
     'ends_at_hint' => 'After this time the price returns to normal automatically, and customers see a countdown.',
     'title' => 'Offers & deals',
     'title_in' => ':name offers',
+    'meta_empty' => 'H&F Pharmacies deals and discounts on medicines, skincare and mother & baby products. Check back here to catch new offers as they launch.',
+    'headline_empty' => 'New offers coming soon, stay tuned',
     'meta' => ':count offers with up to :max% off medicines, skincare and mother & baby products from H&F Pharmacies.',
     'kicker' => 'Real deals on genuine products',
     'headline' => 'Save up to :max on your order',

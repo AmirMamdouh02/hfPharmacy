@@ -9,8 +9,8 @@
     $openCount = $branches->filter(fn ($b) => $b->openStatus()['open'] ?? false)->count();
 @endphp
 
-@section('title', __('store_branches.title'))
-@section('description', __('store_branches.meta', ['count' => $branches->count(), 'list' => $branches->pluck('name')->implode('، ')]))
+@section('title', __('store_branches.seo_title'))
+@section('description', __('store_branches.meta', ['count' => $branches->count(), 'list' => $branches->pluck('name')->implode(app()->getLocale() === 'ar' ? '، ' : ', ')]))
 
 @push('jsonld')
     {{ \App\Support\Seo::jsonLd(['@graph' => $branches->map(fn ($b) => \App\Support\Seo::branchSchema($b, $storeName))->values()->all()]) }}

@@ -9,7 +9,7 @@
 @endphp
 
 @section('title', $title)
-@section('description', __('pages.still_need_help_text').' '.$branches->pluck('name')->implode('، '))
+@section('description', __('pages.still_need_help_text').' '.$branches->pluck('name')->implode(app()->getLocale() === 'ar' ? '، ' : ', '))
 
 @push('jsonld')
     {{ \App\Support\Seo::jsonLd(['@graph' => $branches->map(fn ($b) => \App\Support\Seo::branchSchema($b, (\App\Models\Setting::get('store_name_'.app()->getLocale()) ?: __('admin.brand'))))->values()->all()]) }}

@@ -8,11 +8,26 @@
 
 @php
     $storeName = (\App\Models\Setting::get('store_name_'.app()->getLocale()) ?: __('admin.brand'));
-    $seoDesc = $brand
-        ? __('store.brand_meta', ['brand' => $brand->name, 'store' => $storeName])
-        : __('store.shop_meta', ['what' => $category ? $category->name.($category->children->isNotEmpty() ? ' ('.$category->children->pluck('name')->take(4)->implode('، ').')' : '') : $title, 'name' => $storeName]);
+    $sep = app()->getLocale() === 'ar' ? '، ' : ', ';
+    // محتوى سيو مكتوب للقسم (lang/*/category_seo.php)، وبلوك المحتوى بيظهر في أول صفحة من غير فلاتر بس
+    $catSeo = $category && \Illuminate\Support\Facades\Lang::has('category_seo.'.$category->slug) ? __('category_seo.'.$category->slug) : null;
+    $showSeoBlock = $catSeo && $products->currentPage() === 1 && request()->except(['page', 'lang']) === [];
+    $seoDesc = match (true) {
+        (bool) $catSeo => $catSeo['meta'],
+        (bool) $brand => __('store.brand_meta', ['brand' => $brand->name, 'store' => $storeName]),
+        default => __('store.shop_meta', ['what' => $category ? $category->name.($category->children->isNotEmpty() ? ' ('.$category->children->pluck('name')->take(4)->implode($sep).')' : '') : $title, 'name' => $storeName]),
+    };
+    $titleTag = match (true) {
+        (bool) $catSeo => $catSeo['title'],
+        (bool) $brand => __('store.brand_title', ['brand' => $brand->name]),
+        ! $category && $term === '' && ! ($filters['offers'] ?? null) => __('store.all_products_title'),
+        default => $title,
+    };
     // رقم الصفحة في العنوان علشان ما يبقاش فيه عناوين متكررة
-    $pageTitle = $title.($products->currentPage() > 1 ? ' - '.__('store.page_n', ['n' => $products->currentPage()]) : '');
+    $pageTitle = $titleTag.($products->currentPage() > 1 ? ' - '.__('store.page_n', ['n' => $products->currentPage()]) : '');
+    $seoPosts = $showSeoBlock && ! empty($catSeo['posts'])
+        ? \App\Models\Post::published()->whereIn('slug', $catSeo['posts'])->get()->sortBy(fn ($p) => array_search($p->slug, $catSeo['posts'], true))
+        : collect();
     $crumbs = [['name' => __('admin.home'), 'item' => route('store.home')]];
     if ($category?->parent) $crumbs[] = ['name' => $category->parent->name, 'item' => route('store.category', $category->parent->slug)];
     if ($category || $brand) $crumbs[] = ['name' => $title, 'item' => $base];
@@ -22,6 +37,15 @@
 @section('description', $seoDesc)
 @if ($products->isNotEmpty())
     @section('og_image', $products->first()->image_url ?? '')
+@endif
+
+@if ($showSeoBlock && ! empty($catSeo['faq']))
+    @push('jsonld')
+        {{ \App\Support\Seo::jsonLd([
+            '@type' => 'FAQPage',
+            'mainEntity' => collect($catSeo['faq'])->map(fn ($f) => ['@type' => 'Question', 'name' => $f['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']]])->all(),
+        ]) }}
+    @endpush
 @endif
 
 @if (count($crumbs) > 1)
@@ -68,6 +92,7 @@
         <div class="min-w-0">
             <h1 class="page-title">{{ $title }}</h1>
             <div class="text-muted small">{{ __('store.n_products', ['count' => $products->total()]) }}</div>
+            @if ($catSeo)<p class="shop-intro">{{ $catSeo['intro'] }}</p>@endif
         </div>
     </div>
 
@@ -190,5 +215,31 @@
             @endif
         </div>
     </div>
+
+    @if ($showSeoBlock)
+        <section class="cat-seo">
+            <h2>{{ $catSeo['heading'] }}</h2>
+            <p>{{ $catSeo['body'] }}</p>
+            @if ($seoPosts->isNotEmpty())
+                <div class="cat-seo-posts">
+                    <span><i class="bi bi-journal-text"></i> {{ __('store.read_more_blog') }}</span>
+                    @foreach ($seoPosts as $post)
+                        <a href="{{ route('store.blog.show', $post->slug) }}">{{ $post->title }}</a>
+                    @endforeach
+                </div>
+            @endif
+            @if (! empty($catSeo['faq']))
+                <h2 class="mt-4">{{ __('store.cat_faq', ['name' => $category->name]) }}</h2>
+                <div class="cat-seo-faq">
+                    @foreach ($catSeo['faq'] as $f)
+                        <details @if ($loop->first) open @endif>
+                            <summary><h3>{{ $f['q'] }}</h3></summary>
+                            <p>{{ $f['a'] }}</p>
+                        </details>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    @endif
 </div>
 @endsection

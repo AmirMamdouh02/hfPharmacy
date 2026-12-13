@@ -64,6 +64,7 @@ return [
 
     'faq_page' => [
         'intro' => 'Quick answers to the questions we get most.',
+        'meta' => 'H&F Pharmacies FAQ: how to order prescription medicines online, delivery times, payment methods, cancellations, branch pickup and keeping your data private.',
         'items' => [
             ['q' => 'How do I order a prescription medicine?', 'a' => 'Add it to your cart as usual; at checkout you will be asked to upload a photo of the prescription. Or upload the prescription on its own from "Upload prescription" and a pharmacist will prepare the order and call you with the price.'],
             ['q' => 'How long does delivery take?', 'a' => 'Usually the same day if the order is confirmed during branch hours. You will get a message when the order is confirmed and when it is out for delivery.'],

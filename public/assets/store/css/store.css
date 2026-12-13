@@ -1721,3 +1721,20 @@ html[dir="rtl"] .th-route .line { animation-direction: reverse; }
 .brand-initial { width: 38px; height: 38px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 6px; }
 .brand-name { font-weight: 800; line-height: 1.3; word-break: break-word; }
 .brand-tile small { color: #8a93ad; }
+
+/* ===== محتوى السيو في صفحات الأقسام ===== */
+.shop-intro { margin: .35rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.7; max-width: 760px; }
+.cat-seo { margin-top: 3rem; padding: 1.75rem; background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); }
+.cat-seo h2 { font-size: 1.2rem; font-weight: 800; color: var(--navy); margin-bottom: .75rem; }
+.cat-seo > p { color: var(--ink); line-height: 1.9; margin-bottom: 0; max-width: 900px; }
+.cat-seo-posts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; font-size: .9rem; }
+.cat-seo-posts span { color: var(--muted); font-weight: 700; }
+.cat-seo-posts a { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: .3rem .85rem; color: var(--primary); font-weight: 700; text-decoration: none; }
+.cat-seo-posts a:hover { border-color: var(--primary); }
+.cat-seo-faq details { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .85rem 1rem; margin-bottom: .5rem; }
+.cat-seo-faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.cat-seo-faq summary::-webkit-details-marker { display: none; }
+.cat-seo-faq summary::after { content: "+"; font-weight: 800; color: var(--primary); font-size: 1.2rem; }
+.cat-seo-faq details[open] summary::after { content: "−"; }
+.cat-seo-faq h3 { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 0; }
+.cat-seo-faq details p { margin: .6rem 0 0; color: var(--muted); line-height: 1.8; }

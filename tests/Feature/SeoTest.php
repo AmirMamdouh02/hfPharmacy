@@ -131,6 +131,33 @@ class SeoTest extends TestCase
         $this->get('/shop')->assertOk()->assertSee('alt="بنادول إكسترا"', false);
     }
 
+    public function test_category_page_has_written_seo_content_and_faq_schema_on_first_page_only(): void
+    {
+        $seo = __('category_seo.pain-relief');
+        $html = $this->get('/category/pain-relief')->assertOk()
+            ->assertSee('<title>'.e($seo['title']), false)
+            ->assertSee('<meta name="description" content="'.e($seo['meta']).'">', false)
+            ->assertSee($seo['intro'])
+            ->assertSee($seo['heading'])
+            ->assertSee($seo['faq'][0]['q'])
+            ->getContent();
+        $faq = collect($this->jsonLd($html))->firstWhere('@type', 'FAQPage');
+        $this->assertCount(count($seo['faq']), $faq['mainEntity']);
+
+        // صفحة 2 أو مع فلتر: من غير بلوك المحتوى والأسئلة (علشان ما يتكررش)
+        $this->get('/category/pain-relief?page=2')->assertOk()->assertDontSee($seo['heading'])->assertDontSee('"FAQPage"', false);
+        $this->get('/category/pain-relief?in_stock=1')->assertOk()->assertDontSee($seo['heading']);
+    }
+
+    public function test_offers_page_without_offers_has_no_zero_percent_copy(): void
+    {
+        Product::query()->update(['sale_price' => null]);
+
+        $this->get('/offers')->assertOk()
+            ->assertSee(__('offers.headline_empty'))
+            ->assertSee('<meta name="description" content="'.e(__('offers.meta_empty')).'">', false);
+    }
+
     public function test_faq_page_has_faq_schema(): void
     {
         $ld = $this->jsonLd($this->get('/faq')->assertOk()->getContent());

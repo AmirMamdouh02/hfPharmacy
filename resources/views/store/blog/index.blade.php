@@ -8,7 +8,7 @@
 @endphp
 
 @section('title', $title)
-@section('description', $category ? __('blog.category_meta', ['category' => __('blog.categories.'.$category), 'store' => \App\Models\Setting::get('store_name_'.app()->getLocale()) ?: __('admin.brand')]) : __('blog.subtitle'))
+@section('description', $category ? __('blog.category_meta', ['category' => __('blog.categories.'.$category), 'store' => \App\Models\Setting::get('store_name_'.app()->getLocale()) ?: __('admin.brand')]) : __('blog.meta'))
 @if ($q !== '')
     @section('robots', 'noindex, follow')
 @endif

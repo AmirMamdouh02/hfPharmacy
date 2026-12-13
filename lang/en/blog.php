@@ -2,6 +2,7 @@
 
 return [
     'blog' => 'Blog',
+    'meta' => 'The H&F pharmacists\' health blog: simple articles on using medicines safely, chronic conditions, mother and baby health, skincare and nutrition.',
     'title' => 'Health blog',
     'subtitle' => 'Simple health tips and information from H&F pharmacists, to help you take care of yourself and your family.',
     'category_meta' => ':category articles from :store pharmacists: simple, trustworthy health tips for you and your family.',

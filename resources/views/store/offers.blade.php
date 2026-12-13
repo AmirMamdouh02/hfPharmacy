@@ -7,7 +7,7 @@
 @endphp
 
 @section('title', $category ? __('offers.title_in', ['name' => $category->name]) : __('offers.title'))
-@section('description', __('offers.meta', ['count' => $stats['count'], 'max' => $stats['max']]))
+@section('description', $stats['count'] ? __('offers.meta', ['count' => $stats['count'], 'max' => $stats['max']]) : __('offers.meta_empty'))
 @if ($sort !== 'discount' || $products->currentPage() > 1)
     @section('robots', 'noindex, follow')
 @endif
@@ -43,7 +43,7 @@
         <div class="row align-items-center g-4">
             <div class="col-lg-7">
                 <span class="oh-kicker"><i class="bi bi-fire"></i> {{ __('offers.kicker') }}</span>
-                <h1>{!! __('offers.headline', ['max' => '<span class="oh-max" dir="ltr">'.$stats['max'].'%</span>']) !!}</h1>
+                <h1>@if ($stats['count']){!! __('offers.headline', ['max' => '<span class="oh-max" dir="ltr">'.$stats['max'].'%</span>']) !!}@else{{ __('offers.headline_empty') }}@endif</h1>
                 <p>{{ __('offers.subtitle') }}</p>
                 <div class="oh-stats">
                     <span><strong>{{ $stats['count'] }}</strong> {{ __('offers.stat_count') }}</span>

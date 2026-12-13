@@ -2,6 +2,7 @@
 
 return [
     'nav' => 'Our branches',
+    'seo_title' => 'Our branches: addresses, opening hours and phones',
     'title' => 'H&F Pharmacies branches',
     'meta' => ':count branches: :list. Addresses, opening hours, delivery areas and phone numbers.',
     'subtitle' => 'Find your nearest branch, its opening hours and delivery areas, and call it directly.',
